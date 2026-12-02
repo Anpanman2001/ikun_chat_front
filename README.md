@@ -10,7 +10,7 @@ cd D:\WorkSpace\Flutter\chat\chat-front
 flutter run
 
 # 4. 启动mysql
-sc query MySQL57
+~~sc query MySQL57~~
 
 # 5. TODO
-rules
+rules tests

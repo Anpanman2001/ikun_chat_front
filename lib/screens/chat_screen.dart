@@ -9,6 +9,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
 import '../services/chat_service.dart';
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final String userId;
@@ -84,6 +85,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _errorMessage = null;
       });
     } catch (e) {
+      if (e is UnauthorizedException) return;
       debugPrint('加载消息失败: $e');
       if (_messages.isEmpty) {
         setState(() => _errorMessage = '无法连接到服务器，请检查网络');
@@ -133,6 +135,15 @@ class _ChatScreenState extends State<ChatScreen> {
             _messages.add(msg);
             _sortMessages();
           });
+
+          if (msg.author.id != widget.userId) {
+            final nickname = msg.author.firstName ?? '未知用户';
+            final text = msg is types.TextMessage ? msg.text : '[图片]';
+            NotificationService.showNotification(
+              title: nickname,
+              body: text,
+            );
+          }
         }
       }
       if (_errorMessage != null && _messages.isNotEmpty) {
@@ -152,6 +163,16 @@ class _ChatScreenState extends State<ChatScreen> {
       _messages.add(msg);
       _sortMessages();
     });
+
+    final senderId = json['user_id']?.toString();
+    if (senderId != widget.userId) {
+      final nickname = json['sender_nickname'] ?? json['user_name'] ?? '未知用户';
+      final text = json['text'] ?? '[图片]';
+      NotificationService.showNotification(
+        title: nickname,
+        body: text,
+      );
+    }
   }
 
   types.Message _parseIncomingMessage(Map<String, dynamic> json, String id) {
@@ -220,6 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       });
     }).catchError((e) {
+      if (e is UnauthorizedException || !mounted) return;
       debugPrint('发送消息失败: $e');
       setState(() {
         final idx = _messages.indexWhere((m) => m.id == tempId);
@@ -375,6 +397,15 @@ class _ChatScreenState extends State<ChatScreen> {
                     height: 50,
                     child: Row(
                       children: [
+                        IconButton(
+                          icon: const Icon(Icons.notifications),
+                          onPressed: () {
+                            NotificationService.showNotification(
+                              title: '测试通知',
+                              body: '这是一条测试消息',
+                            );
+                          },
+                        ),
                         IconButton(
                           icon: const Icon(Icons.image_outlined),
                           onPressed: _isUploading ? null : _handleAttachmentPressed,

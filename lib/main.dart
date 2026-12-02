@@ -1,11 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'services/auth_service.dart';
+import 'services/notification_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_screen.dart';
 
-void main() {
+/// 全局导航 key，用于在任何页面收到 401/403 时跳回登录页
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.init();
+  AuthService.onSessionExpired = _navigateToLogin;
   runApp(const ChatApp());
+}
+
+void _navigateToLogin() {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
+  });
 }
 
 class ChatApp extends StatelessWidget {
@@ -15,6 +31,7 @@ class ChatApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'ikun',
+      navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true),
       builder: (context, child) => FTheme(
@@ -43,10 +60,11 @@ class _SplashGateState extends State<SplashGate> {
 
   Future<void> _checkAuth() async {
     final hasSession = await AuthService.loadSession();
+    final isValid = hasSession && await AuthService.validateSession();
 
     if (!mounted) return;
 
-    if (hasSession) {
+    if (isValid) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => MainScreen(
