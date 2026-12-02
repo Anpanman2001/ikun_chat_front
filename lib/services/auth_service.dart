@@ -16,6 +16,12 @@ class AuthService {
   static String? _cachedNickname;
   static String? _cachedAvatar;
 
+  /// 会话失效时由 main.dart 注册，统一跳转到登录页
+  static void Function()? onSessionExpired;
+
+  /// 避免多个 API 同时返回 403 时重复跳转登录页
+  static bool _sessionExpiryHandled = false;
+
   // ---- Token & User 管理 ----
 
   static String? get token => _cachedToken;
@@ -62,6 +68,7 @@ class AuthService {
     _cachedUserName = userName;
     _cachedNickname = nickname;
     _cachedAvatar = avatarUrl;
+    _sessionExpiryHandled = false;
   }
 
   /// 更新缓存的昵称
@@ -82,8 +89,21 @@ class AuthService {
     _cachedAvatar = avatarUrl;
   }
 
-  /// 退出登录，清除本地存储
+  /// 用户主动退出登录，清除本地存储（导航由调用方处理）
   static Future<void> logout() async {
+    await _clearLocalSession();
+    _sessionExpiryHandled = false;
+  }
+
+  /// token 被服务端判定失效：清除会话并通知全局跳转登录页
+  static Future<void> expireSession({bool notify = true}) async {
+    if (_sessionExpiryHandled) return;
+    _sessionExpiryHandled = true;
+    await _clearLocalSession();
+    if (notify) onSessionExpired?.call();
+  }
+
+  static Future<void> _clearLocalSession() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keyToken);
     await prefs.remove(_keyUserId);
@@ -95,6 +115,28 @@ class AuthService {
     _cachedUserName = null;
     _cachedNickname = null;
     _cachedAvatar = null;
+  }
+
+  /// 启动时校验本地 token 是否仍然有效。
+  /// 网络异常时保守返回 true，避免临时网络问题导致用户被误登出。
+  static Future<bool> validateSession() async {
+    if (_cachedToken == null) return false;
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$_baseUrl/api/user/profile'),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode == 200) return true;
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        await expireSession(notify: false);
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
   }
 
   // ---- API ----

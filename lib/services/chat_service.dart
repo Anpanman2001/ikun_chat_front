@@ -6,6 +6,11 @@ import '../models/user_model.dart';
 import '../models/game_score.dart';
 import 'auth_service.dart';
 
+/// 服务端判定 token 失效，用于终止重试并阻止错误提示
+class UnauthorizedException implements Exception {
+  const UnauthorizedException();
+}
+
 class ChatService {
   static String get baseUrl => AppConfig.serverUrl;
   static String get wsUrl => AppConfig.serverUrl;
@@ -22,6 +27,14 @@ class ChatService {
       headers['Authorization'] = 'Bearer $token';
     }
     return headers;
+  }
+
+  /// 401/403 统一触发登出，并中断后续重试
+  static void _checkUnauthorized(http.Response response) {
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      AuthService.expireSession();
+      throw const UnauthorizedException();
+    }
   }
 
   // ---- HTTP ----
@@ -79,6 +92,7 @@ class ChatService {
               headers: _headers,
             )
             .timeout(_timeout);
+        _checkUnauthorized(response);
         if (response.statusCode == 200) {
           final List<dynamic> data = jsonDecode(response.body);
           return data.map((json) {
@@ -88,6 +102,7 @@ class ChatService {
         }
         throw Exception('HTTP ${response.statusCode}');
       } catch (e) {
+        if (e is UnauthorizedException) rethrow;
         lastError = e is Exception ? e : Exception(e.toString());
         if (i < _maxRetries - 1) {
           await Future.delayed(Duration(seconds: i + 1));
@@ -114,11 +129,13 @@ class ChatService {
         final streamedResponse = await request.send().timeout(_timeout);
         final response = await http.Response.fromStream(streamedResponse);
 
+        _checkUnauthorized(response);
         if (response.statusCode == 200) {
           return jsonDecode(response.body) as Map<String, dynamic>;
         }
         throw Exception('HTTP ${response.statusCode}: ${response.body}');
       } catch (e) {
+        if (e is UnauthorizedException) rethrow;
         lastError = e is Exception ? e : Exception(e.toString());
         if (i < _maxRetries - 1) {
           await Future.delayed(Duration(seconds: i + 1));
@@ -151,12 +168,14 @@ class ChatService {
             )
             .timeout(_timeout);
 
+        _checkUnauthorized(response);
         if (response.statusCode == 201) {
           final json = Map<String, dynamic>.from(jsonDecode(response.body));
           return _parseMessage(json);
         }
         throw Exception('HTTP ${response.statusCode}');
       } catch (e) {
+        if (e is UnauthorizedException) rethrow;
         lastError = e is Exception ? e : Exception(e.toString());
         if (i < _maxRetries - 1) {
           await Future.delayed(Duration(seconds: i + 1));
@@ -178,11 +197,13 @@ class ChatService {
               headers: _headers,
             )
             .timeout(_timeout);
+        _checkUnauthorized(response);
         if (response.statusCode == 200) {
           return UserModel.fromJson(jsonDecode(response.body));
         }
         throw Exception('HTTP ${response.statusCode}');
       } catch (e) {
+        if (e is UnauthorizedException) rethrow;
         if (i >= _maxRetries - 1) rethrow;
         await Future.delayed(Duration(seconds: i + 1));
       }
@@ -204,6 +225,7 @@ class ChatService {
               body: jsonEncode({'nickname': nickname}),
             )
             .timeout(_timeout);
+        _checkUnauthorized(response);
         if (response.statusCode == 200) {
           final json = jsonDecode(response.body);
           return json['nickname'] as String;
@@ -211,6 +233,7 @@ class ChatService {
         final body = jsonDecode(response.body);
         throw Exception(body['error'] ?? '修改昵称失败');
       } catch (e) {
+        if (e is UnauthorizedException) rethrow;
         if (i >= _maxRetries - 1) rethrow;
         await Future.delayed(Duration(seconds: i + 1));
       }
@@ -232,6 +255,7 @@ class ChatService {
               body: jsonEncode({'avatar_url': avatarUrl}),
             )
             .timeout(_timeout);
+        _checkUnauthorized(response);
         if (response.statusCode == 200) {
           final json = jsonDecode(response.body);
           return json['avatar_url'] as String?;
@@ -239,6 +263,7 @@ class ChatService {
         final body = jsonDecode(response.body);
         throw Exception(body['error'] ?? '修改头像失败');
       } catch (e) {
+        if (e is UnauthorizedException) rethrow;
         if (i >= _maxRetries - 1) rethrow;
         await Future.delayed(Duration(seconds: i + 1));
       }
@@ -260,6 +285,7 @@ class ChatService {
           body: jsonEncode({'score': score}),
         )
         .timeout(_timeout);
+    _checkUnauthorized(response);
     if (response.statusCode == 201) return;
     final body = jsonDecode(response.body);
     throw Exception(body['error'] ?? '提交分数失败');
@@ -273,6 +299,7 @@ class ChatService {
           headers: _headers,
         )
         .timeout(_timeout);
+    _checkUnauthorized(response);
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
       return data
@@ -290,6 +317,7 @@ class ChatService {
           headers: _headers,
         )
         .timeout(_timeout);
+    _checkUnauthorized(response);
     if (response.statusCode == 200) {
       return jsonDecode(response.body) as Map<String, dynamic>;
     }
