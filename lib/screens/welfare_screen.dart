@@ -5,6 +5,24 @@ import 'package:flutter/material.dart';
 import 'package:scratcher/scratcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _ScratchParticle {
+  final Offset origin;
+  final Color color;
+  final DateTime createdAt;
+  final double dx;
+  final double dy;
+  final double size;
+
+  const _ScratchParticle({
+    required this.origin,
+    required this.color,
+    required this.createdAt,
+    required this.dx,
+    required this.dy,
+    required this.size,
+  });
+}
+
 /// 福利签到页：模仿乐道 App「每日乐到」刮刮卡玩法
 class WelfareScreen extends StatefulWidget {
   final String userName;
@@ -40,6 +58,8 @@ class _WelfareScreenState extends State<WelfareScreen>
   final Random _random = Random();
   late AnimationController _handController;
   late Animation<double> _handAnimation;
+  final List<_ScratchParticle> _particles = [];
+  Offset? _lastParticlePos;
 
   bool _loading = true;
   bool _hasScratchedToday = false;
@@ -148,6 +168,8 @@ class _WelfareScreenState extends State<WelfareScreen>
       _progress = 0;
       _settling = false;
       _hasStartedScratch = false;
+      _particles.clear();
+      _lastParticlePos = null;
     });
     _scratchKey.currentState?.reset();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -503,7 +525,10 @@ class _WelfareScreenState extends State<WelfareScreen>
         children: [
           SizedBox(
             height: 250,
-            child: Stack(
+            child: Listener(
+              onPointerDown: _onPointerDown,
+              onPointerMove: _onPointerMove,
+              child: Stack(
               children: [
                 Scratcher(
                   key: _scratchKey,
@@ -519,6 +544,8 @@ class _WelfareScreenState extends State<WelfareScreen>
                   onChange: _onProgressChanged,
                   child: _buildPrizeReveal(),
                 ),
+                if (_hasStartedScratch && !_hasScratchedToday)
+                  Positioned.fill(child: _buildScratchParticles()),
                 Positioned.fill(
                   child: IgnorePointer(
                     child: AnimatedOpacity(
@@ -529,6 +556,7 @@ class _WelfareScreenState extends State<WelfareScreen>
                   ),
                 ),
               ],
+              ),
             ),
           ),
           const SizedBox(height: 22),
@@ -616,6 +644,102 @@ class _WelfareScreenState extends State<WelfareScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 刮卡过程中撒出的彩色粒子，随进度渐显并轻微飘动
+  static const _particleColors = [
+    Colors.yellow,
+    Colors.purple,
+    Colors.pink,
+    Colors.blue,
+    Colors.green,
+    Colors.orange,
+    Colors.red,
+    Colors.cyan,
+  ];
+
+  void _spawnParticles(Offset position) {
+    if (_hasScratchedToday) return;
+    // 距离过近时跳过，避免粒子过密
+    if (_lastParticlePos != null &&
+        (position - _lastParticlePos!).distance < 18) {
+      return;
+    }
+    _lastParticlePos = position;
+    final now = DateTime.now();
+    final random = Random();
+    // 每次只生成 2 个粒子，从手指外圈向外扩散，中心不产生
+    for (var i = 0; i < 2; i++) {
+      final angle = random.nextDouble() * 2 * pi;
+      final radius = 16 + random.nextDouble() * 10;
+      final speed = 14 + random.nextDouble() * 14;
+      _particles.add(_ScratchParticle(
+        origin: position + Offset(
+          radius * cos(angle),
+          radius * sin(angle),
+        ),
+        color: _particleColors[random.nextInt(_particleColors.length)],
+        createdAt: now,
+        dx: speed * cos(angle),
+        dy: speed * sin(angle),
+        size: random.nextDouble() * 5 + 4,
+      ));
+    }
+    // 限制数量，防止无限增长
+    if (_particles.length > 80) {
+      _particles.removeRange(0, _particles.length - 80);
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    _spawnParticles(event.localPosition);
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    _spawnParticles(event.localPosition);
+  }
+
+  Widget _buildScratchParticles() {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _handController,
+        builder: (context, _) {
+          final now = DateTime.now();
+          // 移除超过 1 秒的粒子
+          _particles.removeWhere(
+            (p) => now.difference(p.createdAt).inMilliseconds > 1000,
+          );
+          return Stack(
+            children: _particles.map((p) {
+              final elapsed =
+                  now.difference(p.createdAt).inMilliseconds / 1000.0;
+              final life = (1 - elapsed).clamp(0.0, 1.0);
+              return Positioned(
+                left: p.origin.dx + p.dx * elapsed,
+                top: p.origin.dy + p.dy * elapsed,
+                child: Opacity(
+                  opacity: life * 0.95,
+                  child: Container(
+                    width: p.size,
+                    height: p.size,
+                    decoration: BoxDecoration(
+                      color: p.color,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                            color: p.color.withValues(alpha: 0.6),
+                            blurRadius: 8),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        },
       ),
     );
   }
