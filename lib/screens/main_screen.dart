@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'chat_screen.dart';
 import 'game_screen.dart';
 import 'profile_screen.dart';
+import 'welfare_screen.dart';
 
 class MainScreen extends StatefulWidget {
   final String userId;
@@ -29,6 +30,7 @@ class _MainScreenState extends State<MainScreen> {
     _pages = [
       ChatScreen(userId: widget.userId, userName: widget.userName),
       const GameScreen(),
+      WelfareScreen(userName: widget.userName),
       ProfileScreen(userName: widget.userName),
     ];
   }
@@ -51,6 +53,10 @@ class _MainScreenState extends State<MainScreen> {
             FBottomNavigationBarItem(
               icon: Icon(FIcons.gamepad2),
               label: Text('游戏'),
+            ),
+            FBottomNavigationBarItem(
+              icon: Icon(Icons.card_giftcard),
+              label: Text('福利'),
             ),
             FBottomNavigationBarItem(
               icon: Icon(FIcons.user),
