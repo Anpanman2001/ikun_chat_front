@@ -125,7 +125,10 @@ class AuthService {
       final response = await http
           .get(
             Uri.parse('$_baseUrl/api/user/profile'),
-            headers: _headers,
+            headers: {
+              ..._headers,
+              'Authorization': 'Bearer $_cachedToken',
+            },
           )
           .timeout(const Duration(seconds: 15));
       if (response.statusCode == 200) return true;
