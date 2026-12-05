@@ -44,6 +44,7 @@ class ChatController extends ChangeNotifier {
   final Set<String> _seenIds = {};
   io.Socket? _socket;
   Timer? _pollTimer;
+  DateTime? _lastSocketErrorLog;
   late final types.User _currentUser;
   bool _disposed = false;
 
@@ -194,7 +195,7 @@ class ChatController extends ChangeNotifier {
       notifyListeners();
     });
     _socket!.onConnectError((err) {
-      debugPrint('Socket 连接失败(将用轮询): $err');
+      _logSocketErrorThrottled(err);
     });
     _socket!.on('new_message', (data) {
       if (data != null) _addIncomingMessage(data);
@@ -204,6 +205,18 @@ class ChatController extends ChangeNotifier {
       notifyListeners();
     });
     _socket!.onReconnect((_) => _pollLatest());
+  }
+
+  void _logSocketErrorThrottled(Object err) {
+    final now = DateTime.now();
+    final last = _lastSocketErrorLog;
+    if (last != null &&
+        now.difference(last) <
+            const Duration(seconds: _Constants.socketErrorLogIntervalSeconds)) {
+      return;
+    }
+    _lastSocketErrorLog = now;
+    debugPrint('Socket 连接失败，已切换轮询兜底: $err');
   }
 
   void _startPolling() {
@@ -316,4 +329,5 @@ class ChatController extends ChangeNotifier {
 
 abstract class _Constants {
   static const int pollIntervalSeconds = 2;
+  static const int socketErrorLogIntervalSeconds = 30;
 }
