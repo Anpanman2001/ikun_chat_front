@@ -4,8 +4,10 @@ part 'game_score.freezed.dart';
 part 'game_score.g.dart';
 
 String _stringFromJson(dynamic value) => value?.toString() ?? '';
-int _intFromJson(dynamic value) =>
-    value is int ? value : int.tryParse('$value') ?? 0;
+int _intFromJson(dynamic value) {
+  if (value is num) return value.toInt();
+  return int.tryParse('$value') ?? 0;
+}
 
 /// 游戏排行榜条目
 @freezed

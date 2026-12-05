@@ -138,6 +138,7 @@ class AuthController extends ChangeNotifier {
     final result = await _api.get<Map<String, dynamic>>(
       '/api/user/profile',
       fromJson: (json) => Map<String, dynamic>.from(json as Map),
+      notifyUnauthorized: false,
     );
     return result.when(
       success: (_) async => true,

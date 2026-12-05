@@ -33,12 +33,14 @@ class ApiClient {
     required T Function(dynamic) fromJson,
     Map<String, dynamic>? queryParameters,
     bool auth = true,
+    bool notifyUnauthorized = true,
   }) => _request(
     'GET',
     path,
     fromJson: fromJson,
     queryParameters: queryParameters,
     auth: auth,
+    notifyUnauthorized: notifyUnauthorized,
   );
 
   Future<ApiResult<T>> post<T>(
@@ -74,6 +76,7 @@ class ApiClient {
     Object? data,
     Map<String, dynamic>? queryParameters,
     bool auth = true,
+    bool notifyUnauthorized = true,
   }) async {
     for (var attempt = 0; attempt <= _maxRetries; attempt++) {
       try {
@@ -91,7 +94,9 @@ class ApiClient {
       } on DioException catch (e) {
         final status = e.response?.statusCode;
         if (status == 401 || status == 403) {
-          authState.onUnauthorized?.call();
+          if (auth && notifyUnauthorized) {
+            authState.onUnauthorized?.call();
+          }
           return ApiFailure(
             _messageOf(
               e.response?.data,

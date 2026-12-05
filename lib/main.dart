@@ -137,17 +137,22 @@ class _SplashGateState extends State<SplashGate> {
 
     if (!mounted) return;
 
-    if (isValid) {
-      Navigator.of(context).pushReplacementNamed(
-        AppRoutes.main,
-        arguments: MainRouteArgs(
-          userId: AuthService.userId!,
-          userName: AuthService.userName!,
-        ),
-      );
-    } else {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.login);
-    }
+    // initState 期间仍处于首帧 build 阶段，必须等首帧结束再导航，
+    // 否则会触发 "setState() called during build" 与 navigator._debugLocked 断言。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (isValid) {
+        Navigator.of(context).pushReplacementNamed(
+          AppRoutes.main,
+          arguments: MainRouteArgs(
+            userId: AuthService.userId ?? '',
+            userName: AuthService.userName ?? '',
+          ),
+        );
+      } else {
+        Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+      }
+    });
   }
 
   @override

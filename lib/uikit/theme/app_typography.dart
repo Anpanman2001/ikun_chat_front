@@ -19,9 +19,10 @@ class AppTypography {
   final double letterSpacing;
   final String? fontFamily;
 
+  /// Flutter 的 TextStyle.height 是字号倍数，这里把像素行高换算为倍数。
   TextStyle get textStyle => TextStyle(
     fontSize: fontSize,
-    height: height,
+    height: fontSize > 0 ? height / fontSize : null,
     fontWeight: fontWeight,
     letterSpacing: letterSpacing,
     fontFamily: fontFamily,

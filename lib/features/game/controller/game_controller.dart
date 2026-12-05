@@ -34,6 +34,7 @@ class GameController extends ChangeNotifier {
   int _moleVisibleMs = 800;
   int _moleIntervalMs = 1500;
   bool _bgmPlaying = false;
+  bool _submitting = false;
   bool _disposed = false;
 
   GameState _state = const GameState();
@@ -107,6 +108,7 @@ class GameController extends ChangeNotifier {
       _comboTimer?.cancel();
       _comboTimer = Timer(const Duration(seconds: 1), () {
         if (_disposed) return;
+        _combo = 0;
         _state = _state.copyWith(comboDisplay: 0);
         notifyListeners();
       });
@@ -121,8 +123,9 @@ class GameController extends ChangeNotifier {
 
     var interval = _moleIntervalMs;
     var visible = _moleVisibleMs;
-    final score = _state.score + points;
-    if (score % 50 == 0) {
+    final oldScore = _state.score;
+    final score = oldScore + points;
+    if (oldScore ~/ 50 != score ~/ 50) {
       interval = max(500, interval - 100);
       visible = max(400, visible - 50);
     }
@@ -146,6 +149,8 @@ class GameController extends ChangeNotifier {
   }
 
   Future<void> submitScore() async {
+    if (_submitting) return;
+    _submitting = true;
     try {
       await _repository.submitScore(_state.score);
       if (_disposed) return;
@@ -158,6 +163,8 @@ class GameController extends ChangeNotifier {
         actionError: AppL10n.require.gameSubmitFailedDetail('$e'),
       );
       notifyListeners();
+    } finally {
+      _submitting = false;
     }
   }
 
@@ -234,7 +241,7 @@ class GameController extends ChangeNotifier {
     var bestScore = _state.bestScore;
     if (_state.score > bestScore) {
       bestScore = _state.score;
-      _repository.saveBestScore(bestScore);
+      unawaited(_repository.saveBestScore(bestScore));
     }
     _state = _state.copyWith(
       playing: false,

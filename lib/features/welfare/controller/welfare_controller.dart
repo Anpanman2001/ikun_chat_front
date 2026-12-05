@@ -76,9 +76,22 @@ class WelfareController extends ChangeNotifier {
   Future<void> initialize() => loadState();
 
   Future<void> loadState() async {
-    final snapshot = await _repository.loadState();
-    if (_disposed) return;
+    try {
+      final snapshot = await _repository.loadState();
+      if (_disposed) return;
+      _applyLoadedState(snapshot);
+    } catch (e) {
+      debugPrint('加载签到数据失败: $e');
+      if (_disposed) return;
+      _state = _state.copyWith(
+        loading: false,
+        actionError: AppL10n.require.welfareSaveRecordFailedDetail('$e'),
+      );
+      notifyListeners();
+    }
+  }
 
+  void _applyLoadedState(WelfareSnapshot snapshot) {
     final hasScratched = snapshot.lastScratchDate == _today;
     String todayPrize = '';
     String todayCoin = '5';
@@ -142,46 +155,51 @@ class WelfareController extends ChangeNotifier {
     final newStreak = _state.lastScratchDate == _yesterday
         ? _state.streak + 1
         : 1;
-    _state = _state.copyWith(
-      settling: true,
-      hasScratchedToday: true,
-      todayPrize: _state.pendingPrize,
-      todayCoin: _state.pendingCoin,
-      prizeIcon: _state.pendingIcon,
-      streak: newStreak,
-      progress: _Constants.maxProgress,
-      prizeWon: true,
-    );
+    // 先标记为结算中防止重复刮卡，持久化成功后再提交中奖状态。
+    _state = _state.copyWith(settling: true);
     notifyListeners();
-    _persistRecord();
+    _persistRecord(newStreak);
   }
 
-  Future<void> _persistRecord() async {
+  Future<void> _persistRecord(int newStreak) async {
     final now = DateTime.now();
     final timeStr =
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     final record = <String, dynamic>{
       'date': _today,
       'time': timeStr,
-      'prize': _state.todayPrize,
-      'coin': _state.todayCoin,
-      'icon': _state.prizeIcon,
+      'prize': _state.pendingPrize,
+      'coin': _state.pendingCoin,
+      'icon': _state.pendingIcon,
     };
     final records = [record, ..._state.records];
 
     try {
       await _repository.saveRecord(
         date: _today,
-        streak: _state.streak,
+        streak: newStreak,
         records: records,
       );
       if (_disposed) return;
-      _state = _state.copyWith(records: records);
+      _state = _state.copyWith(
+        settling: false,
+        hasScratchedToday: true,
+        todayPrize: _state.pendingPrize,
+        todayCoin: _state.pendingCoin,
+        prizeIcon: _state.pendingIcon,
+        streak: newStreak,
+        progress: _Constants.maxProgress,
+        prizeWon: true,
+        records: records,
+      );
       notifyListeners();
     } catch (e) {
       debugPrint('保存签到记录失败: $e');
       if (_disposed) return;
+      // 持久化失败则回滚，允许重新刮卡，避免出现"看到中奖但重启后丢失"。
       _state = _state.copyWith(
+        settling: false,
+        progress: 0,
         actionError: AppL10n.require.welfareSaveRecordFailedDetail('$e'),
       );
       notifyListeners();
@@ -189,8 +207,7 @@ class WelfareController extends ChangeNotifier {
   }
 
   void clearPrizeWon() => _state = _state.copyWith(prizeWon: false);
-  void clearResetRequested() =>
-      _state = _state.copyWith(resetRequested: false);
+  void clearResetRequested() => _state = _state.copyWith(resetRequested: false);
   void clearNotice() => _state = _state.copyWith(clearNotice: true);
   void clearActionError() => _state = _state.copyWith(clearActionError: true);
 

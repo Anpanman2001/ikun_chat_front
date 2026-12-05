@@ -32,6 +32,13 @@ class ChatController extends ChangeNotifier {
         _imagePicker = imagePicker ?? ImagePicker(),
         _uuid = uuid ?? const Uuid() {
     _currentUser = _buildCurrentUser();
+    _auth.addListener(_onAuthChanged);
+  }
+
+  void _onAuthChanged() {
+    if (_disposed) return;
+    _currentUser = _buildCurrentUser();
+    notifyListeners();
   }
 
   final String _userId;
@@ -256,9 +263,12 @@ class ChatController extends ChangeNotifier {
   }
 
   void _addIncomingMessage(dynamic data) {
-    final json = Map<String, dynamic>.from(data as Map);
-    final serverId = json['id'].toString();
-    if (_seenIds.contains(serverId)) return;
+    if (data is! Map) return;
+    final json = Map<String, dynamic>.from(data);
+    final rawId = json['id'];
+    if (rawId == null) return;
+    final serverId = rawId.toString();
+    if (serverId.isEmpty || _seenIds.contains(serverId)) return;
     _seenIds.add(serverId);
 
     _addLocal(ChatRepository.parseIncomingMessage(json));
@@ -286,8 +296,14 @@ class ChatController extends ChangeNotifier {
     final index = messages.indexWhere((m) => m.id == tempId);
     if (index == -1) return;
     messages[index] = serverMessage;
+    // 回显可能在 HTTP 响应之前插入同一条服务端消息，全局按 serverId 去重。
+    final deduped = <String>{};
+    final unique = <types.Message>[];
+    for (final message in messages) {
+      if (deduped.add(message.id)) unique.add(message);
+    }
     _seenIds.add(serverMessage.id);
-    _state = _state.copyWith(messages: _sorted(messages));
+    _state = _state.copyWith(messages: _sorted(unique));
     notifyListeners();
   };
 
@@ -321,6 +337,7 @@ class ChatController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _auth.removeListener(_onAuthChanged);
     _pollTimer?.cancel();
     _socket?.dispose();
     super.dispose();

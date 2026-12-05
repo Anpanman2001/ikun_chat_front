@@ -128,7 +128,7 @@ class _ProfileViewState extends State<ProfileView>
     final l10n = AppLocalizations.of(context);
     final controller = context.read<ProfileController>();
     final hasAvatar = controller.headerData.avatarUrl != null;
-    final source = await showModalBottomSheet<ImageSource>(
+    final action = await showModalBottomSheet<_AvatarAction>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Wrap(
@@ -136,12 +136,14 @@ class _ProfileViewState extends State<ProfileView>
             ListTile(
               leading: const Icon(Icons.photo_library),
               title: Text(l10n.profilePickFromGallery),
-              onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
+              onTap: () =>
+                  Navigator.of(ctx).pop(_AvatarAction.pick(ImageSource.gallery)),
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
               title: Text(l10n.profileTakePhoto),
-              onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
+              onTap: () =>
+                  Navigator.of(ctx).pop(_AvatarAction.pick(ImageSource.camera)),
             ),
             if (hasAvatar)
               ListTile(
@@ -150,23 +152,23 @@ class _ProfileViewState extends State<ProfileView>
                   l10n.profileRemoveAvatar,
                   style: const TextStyle(color: Colors.red),
                 ),
-                onTap: () => Navigator.of(ctx).pop(null),
+                onTap: () => Navigator.of(ctx).pop(_AvatarAction.remove),
               ),
           ],
         ),
       ),
     );
-    if (!mounted) return;
+    if (!mounted || action == null) return;
 
-    if (source != null) {
+    if (action.source != null) {
       final picked = await ImagePicker().pickImage(
-        source: source,
+        source: action.source!,
         maxWidth: _Constants.avatarMaxSize,
         maxHeight: _Constants.avatarMaxSize,
         imageQuality: _Constants.avatarImageQuality,
       );
       if (picked != null) await controller.uploadAvatar(picked.path);
-    } else if (hasAvatar) {
+    } else {
       await controller.updateAvatar(null);
     }
   }
@@ -210,7 +212,8 @@ class _ProfileViewState extends State<ProfileView>
     );
 
     if (confirmed != true || !mounted) return;
-    await context.read<ProfileController>().logout();
+    final success = await context.read<ProfileController>().logout();
+    if (!success || !mounted) return;
     if (mounted) {
       Navigator.of(context).pushNamedAndRemoveUntil(
         AppRoutes.login,
@@ -303,6 +306,13 @@ class _ProfileViewState extends State<ProfileView>
     }
     return widgets;
   }
+}
+
+class _AvatarAction {
+  const _AvatarAction(this.source);
+  final ImageSource? source;
+  static const remove = _AvatarAction(null);
+  static _AvatarAction pick(ImageSource source) => _AvatarAction(source);
 }
 
 abstract class _Constants {

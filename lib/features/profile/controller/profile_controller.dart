@@ -150,11 +150,21 @@ class ProfileController extends ChangeNotifier {
     }
   }
 
-  Future<void> logout() async {
+  Future<bool> logout() async {
     _state = _state.copyWith(loggingOut: true);
     notifyListeners();
     try {
       await _logout();
+      return true;
+    } catch (e) {
+      debugPrint('退出登录失败: $e');
+      if (!_disposed) {
+        _state = _state.copyWith(
+          actionError: AppL10n.require.profileUpdateFailedDetail('$e'),
+        );
+        notifyListeners();
+      }
+      return false;
     } finally {
       if (!_disposed) {
         _state = _state.copyWith(loggingOut: false);
