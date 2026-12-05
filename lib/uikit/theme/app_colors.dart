@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// 设计色板，集中管理项目内重复出现的语义色。
+import 'app_palette.dart';
+
+/// 旧版语义色门面，保留原有调用点。
+///
+/// 新代码请优先使用 [AppColorSet] + `context.appColor(...)`，
+/// 以便主题切换时自动适配亮/暗模式。
 class AppColors {
   const AppColors._();
 
-  static const Color brand = Color(0xFFF14E1F);
-  static const Color brandDark = Color(0xFFD43E12);
-  static const Color gold = Color(0xFFFFD700);
-  static const Color success = Color(0xFF4CAF50);
-  static const Color danger = Color(0xFFE53935);
-  static const Color darkBackground = Color(0xFF1A1A2E);
+  static const Color brand = AppPalette.brand500;
+  static const Color brandDark = AppPalette.brand700;
+  static const Color gold = AppPalette.gold;
+  static const Color success = AppPalette.success500;
+  static const Color danger = AppPalette.danger500;
+  static const Color darkBackground = AppPalette.neutral900;
 }

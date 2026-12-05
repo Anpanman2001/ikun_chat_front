@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme/app_color_set.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_theme_scope.dart';
 
 /// 统一的错误/空态视图，替代各页面重复的错误 Column。
 class ErrorState extends StatelessWidget {
@@ -21,7 +23,7 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final muted = context.appColor(AppColorSet.textSecondary);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -29,12 +31,12 @@ class ErrorState extends StatelessWidget {
           Icon(
             icon ?? FIcons.cloudOff,
             size: _Constants.errorIconSize,
-            color: theme.colors.mutedForeground,
+            color: muted,
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
             message,
-            style: TextStyle(color: theme.colors.mutedForeground),
+            style: TextStyle(color: muted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.lg),

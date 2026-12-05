@@ -12,6 +12,8 @@ import 'features/auth/service/auth_service.dart';
 import 'features/auth/page/login_screen.dart';
 import 'features/auth/page/register_screen.dart';
 import 'features/shell/page/main_screen.dart';
+import 'uikit/theme/app_theme_controller.dart';
+import 'uikit/theme/app_theme_scope.dart';
 
 /// 全局导航 key，用于在任何页面收到 401/403 时跳回登录页
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -63,8 +65,26 @@ class ChatApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: AuthController.instance,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: AuthController.instance),
+        ChangeNotifierProvider(create: (_) => AppThemeController()),
+      ],
+      child: const _ThemedApp(),
+    );
+  }
+}
+
+class _ThemedApp extends StatelessWidget {
+  const _ThemedApp();
+
+  @override
+  Widget build(BuildContext context) {
+    final themeController = context.watch<AppThemeController>();
+    final isDark = themeController.darkMode;
+
+    return AppThemeScope(
+      theme: themeController.theme,
       child: MaterialApp(
         title: 'ikun',
         navigatorKey: navigatorKey,
@@ -77,11 +97,15 @@ class ChatApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        theme: ThemeData(useMaterial3: true),
+        theme: ThemeData(useMaterial3: true, brightness: Brightness.light),
+        darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
+        themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
         builder: (context, child) {
           AppL10n.setCurrent(AppLocalizations.of(context));
           return FTheme(
-            data: FThemes.blue.light.touch,
+            data: isDark
+                ? FThemes.blue.dark.touch
+                : FThemes.blue.light.touch,
             child: FToaster(child: child!),
           );
         },
