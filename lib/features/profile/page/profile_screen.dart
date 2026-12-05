@@ -1,0 +1,336 @@
+import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/router/app_routes.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../uikit/widgets/error_state.dart';
+import '../../../utils/lottie_helper.dart';
+import '../controller/profile_controller.dart';
+import '../model/profile_state.dart';
+import '../widget/profile_header.dart';
+import '../widget/profile_row.dart';
+
+/// 资料页入口：注入 Controller 并触发首次加载。
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key, required this.userName});
+
+  final String userName;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => ProfileController(userName: userName)..initialize(),
+      child: ProfileView(userName: userName),
+    );
+  }
+}
+
+/// 资料页视图：读取 Controller 的 State / ViewModel，负责 UI 与交互。
+class ProfileView extends StatefulWidget {
+  const ProfileView({super.key, required this.userName});
+
+  final String userName;
+
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _avatarController;
+
+  @override
+  void initState() {
+    super.initState();
+    _avatarController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: _Constants.avatarAnimMs),
+    );
+  }
+
+  @override
+  void dispose() {
+    _avatarController.dispose();
+    super.dispose();
+  }
+
+  void _syncMessages(ProfileState state) {
+    final notice = state.notice;
+    final actionError = state.actionError;
+    if (notice == null && actionError == null) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = context.read<ProfileController>();
+      if (notice != null && controller.state.notice == notice) {
+        showFToast(context: context, title: Text(notice));
+        controller.clearNotice();
+      }
+      if (actionError != null &&
+          controller.state.actionError == actionError) {
+        showFToast(
+          context: context,
+          variant: FToastVariant.destructive,
+          title: Text(actionError),
+        );
+        controller.clearActionError();
+      }
+    });
+  }
+
+  Future<void> _editNickname() async {
+    final l10n = AppLocalizations.of(context);
+    final controller = context.read<ProfileController>();
+    final input = TextEditingController(
+      text: controller.state.profile?.nickname ?? '',
+    );
+    final result = await showFDialog<String>(
+      context: context,
+      builder: (ctx, style, animation) => FDialog(
+        title: Text(l10n.profileEditNicknameTitle),
+        body: FTextField(
+          control: FTextFieldControl.managed(controller: input),
+          hint: l10n.profileNicknameHint,
+          maxLength: _Constants.nicknameMaxLength,
+          autofocus: true,
+        ),
+        actions: [
+          FButton(
+            variant: FButtonVariant.ghost,
+            onPress: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          FButton(
+            onPress: () => Navigator.of(ctx).pop(input.text.trim()),
+            child: Text(l10n.commonConfirm),
+          ),
+        ],
+      ),
+    );
+    input.dispose();
+
+    if (result == null || result.isEmpty || !mounted) return;
+    if (result.length < _Constants.nicknameMinLength ||
+        result.length > _Constants.nicknameMaxLength) {
+      showFToast(
+        context: context,
+        variant: FToastVariant.destructive,
+        title: Text(l10n.profileNicknameLengthError),
+      );
+      return;
+    }
+    await controller.updateNickname(result);
+  }
+
+  Future<void> _editAvatar() async {
+    final l10n = AppLocalizations.of(context);
+    final controller = context.read<ProfileController>();
+    final hasAvatar = controller.headerData.avatarUrl != null;
+    final action = await showModalBottomSheet<_AvatarAction>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: Text(l10n.profilePickFromGallery),
+              onTap: () =>
+                  Navigator.of(ctx).pop(_AvatarAction.pick(ImageSource.gallery)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: Text(l10n.profileTakePhoto),
+              onTap: () =>
+                  Navigator.of(ctx).pop(_AvatarAction.pick(ImageSource.camera)),
+            ),
+            if (hasAvatar)
+              ListTile(
+                leading: const Icon(Icons.delete, color: Colors.red),
+                title: Text(
+                  l10n.profileRemoveAvatar,
+                  style: const TextStyle(color: Colors.red),
+                ),
+                onTap: () => Navigator.of(ctx).pop(_AvatarAction.remove),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+
+    if (action.source != null) {
+      final picked = await ImagePicker().pickImage(
+        source: action.source!,
+        maxWidth: _Constants.avatarMaxSize,
+        maxHeight: _Constants.avatarMaxSize,
+        imageQuality: _Constants.avatarImageQuality,
+      );
+      if (picked != null) await controller.uploadAvatar(picked.path);
+    } else {
+      await controller.updateAvatar(null);
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showFDialog<bool>(
+      context: context,
+      builder: (ctx, style, animation) => FDialog(
+        title: Text(l10n.profileLogoutTitle),
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.profileLogoutConfirm),
+            const SizedBox(height: _Constants.fieldGap),
+            SizedBox(
+              height: _Constants.logoLottieHeight,
+              child: LottieHelper.network(
+                LottieHelper.exitDoor,
+                placeholder: Icon(
+                  FIcons.logOut,
+                  size: _Constants.logoIconSize,
+                  color: FTheme.of(context).colors.mutedForeground,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          FButton(
+            variant: FButtonVariant.ghost,
+            onPress: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FButton(
+            onPress: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.profileLogoutConfirmButton),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    final success = await context.read<ProfileController>().logout();
+    if (!success || !mounted) return;
+    if (mounted) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.login,
+        (route) => false,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final controller = context.watch<ProfileController>();
+    final state = controller.state;
+    _syncMessages(state);
+
+    return FScaffold(
+      header: FHeader.nested(
+        title: Text(l10n.profileTitle),
+        titleAlignment: Alignment.center,
+      ),
+      child: state.loading
+          ? Center(child: LottieHelper.loadingIndicator(size: _Constants.loadingSize))
+          : state.errorMessage != null
+          ? ErrorState(
+              message: state.errorMessage!,
+              onRetry: controller.loadProfile,
+            )
+          : RefreshIndicator(
+              onRefresh: controller.loadProfile,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: _Constants.horizontalPadding,
+                  vertical: _Constants.verticalPadding,
+                ),
+                children: [
+                  ProfileHeader(
+                    data: controller.headerData,
+                    animation: _avatarController,
+                    onTap: _editAvatar,
+                  ),
+                  const SizedBox(height: _Constants.smallGap),
+                  GestureDetector(
+                    onLongPress: () => _avatarController.forward(from: 0),
+                    child: Center(
+                      child: Text(
+                        controller.headerData.hint,
+                        style: TextStyle(
+                          color: FTheme.of(context).colors.mutedForeground,
+                          fontSize: _Constants.hintFontSize,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: _Constants.sectionGap),
+                  ..._buildRows(controller),
+                  const Divider(height: _Constants.dividerHeight),
+                  SizedBox(
+                    width: double.infinity,
+                    height: _Constants.buttonHeight,
+                    child: FButton(
+                      variant: FButtonVariant.destructive,
+                      onPress: state.loggingOut ? null : _handleLogout,
+                      prefix: const Icon(FIcons.logOut),
+                      child: Text(
+                        state.loggingOut
+                            ? l10n.profileLoggingOut
+                            : l10n.profileLogout,
+                        style: const TextStyle(
+                          fontSize: _Constants.buttonFontSize,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  List<Widget> _buildRows(ProfileController controller) {
+    final widgets = <Widget>[];
+    for (final row in controller.rows) {
+      widgets.add(
+        ProfileRow(
+          data: row,
+          onTap: row.kind == ProfileRowKind.nickname ? _editNickname : null,
+        ),
+      );
+      widgets.add(const Divider(height: 1));
+    }
+    return widgets;
+  }
+}
+
+class _AvatarAction {
+  const _AvatarAction(this.source);
+  final ImageSource? source;
+  static const remove = _AvatarAction(null);
+  static _AvatarAction pick(ImageSource source) => _AvatarAction(source);
+}
+
+abstract class _Constants {
+  static const int avatarAnimMs = 600;
+  static const int nicknameMinLength = 2;
+  static const int nicknameMaxLength = 20;
+  static const double avatarMaxSize = 512;
+  static const int avatarImageQuality = 85;
+  static const double loadingSize = 64;
+  static const double horizontalPadding = 32;
+  static const double verticalPadding = 32;
+  static const double smallGap = 12;
+  static const double sectionGap = 32;
+  static const double dividerHeight = 32;
+  static const double buttonHeight = 48;
+  static const double buttonFontSize = 16;
+  static const double hintFontSize = 12;
+  static const double fieldGap = 12;
+  static const double logoLottieHeight = 80;
+  static const double logoIconSize = 48;
+}

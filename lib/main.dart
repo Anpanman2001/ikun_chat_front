@@ -1,11 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:forui/forui.dart';
-import 'services/auth_service.dart';
-import 'screens/login_screen.dart';
-import 'screens/main_screen.dart';
+import 'package:provider/provider.dart';
 
-void main() {
+import 'l10n/app_localizations.dart';
+import 'core/localization/app_l10n.dart';
+import 'core/router/app_routes.dart';
+import 'core/state/auth_controller.dart';
+import 'core/notification/notification_service.dart';
+import 'features/auth/service/auth_service.dart';
+import 'features/auth/page/login_screen.dart';
+import 'features/auth/page/register_screen.dart';
+import 'features/shell/page/main_screen.dart';
+import 'uikit/theme/app_theme_controller.dart';
+import 'uikit/theme/app_theme_scope.dart';
+
+/// 全局导航 key，用于在任何页面收到 401/403 时跳回登录页
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  AppL10n.setCurrent(lookupAppLocalizations(const Locale('zh')));
+  await NotificationService.init();
+  await AuthController.instance.initialize();
+  AuthService.onSessionExpired = _navigateToLogin;
   runApp(const ChatApp());
+}
+
+void _navigateToLogin() {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (_) => false,
+    );
+  });
+}
+
+Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
+  switch (settings.name) {
+    case AppRoutes.login:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const LoginScreen(),
+      );
+    case AppRoutes.register:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const RegisterScreen(),
+      );
+    case AppRoutes.main:
+      final args = settings.arguments as MainRouteArgs;
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) =>
+            MainScreen(userId: args.userId, userName: args.userName),
+      );
+    default:
+      return null;
+  }
 }
 
 class ChatApp extends StatelessWidget {
@@ -13,15 +65,53 @@ class ChatApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ikun',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
-      builder: (context, child) => FTheme(
-        data: FThemes.blue.light.touch,
-        child: FToaster(child: child!),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: AuthController.instance),
+        ChangeNotifierProvider(create: (_) => AppThemeController()),
+      ],
+      child: const _ThemedApp(),
+    );
+  }
+}
+
+class _ThemedApp extends StatelessWidget {
+  const _ThemedApp();
+
+  @override
+  Widget build(BuildContext context) {
+    final themeController = context.watch<AppThemeController>();
+    final isDark = themeController.darkMode;
+
+    return AppThemeScope(
+      theme: themeController.theme,
+      child: MaterialApp(
+        title: 'ikun',
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('zh'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: ThemeData(useMaterial3: true, brightness: Brightness.light),
+        darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
+        themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+        builder: (context, child) {
+          AppL10n.setCurrent(AppLocalizations.of(context));
+          return FTheme(
+            data: isDark
+                ? FThemes.blue.dark.touch
+                : FThemes.blue.light.touch,
+            child: FToaster(child: child!),
+          );
+        },
+        home: const SplashGate(),
+        onGenerateRoute: _onGenerateRoute,
       ),
-      home: const SplashGate(),
     );
   }
 }
@@ -42,39 +132,47 @@ class _SplashGateState extends State<SplashGate> {
   }
 
   Future<void> _checkAuth() async {
-    final hasSession = await AuthService.loadSession();
+    final auth = context.read<AuthController>();
+    final isValid = auth.isLoggedIn && await auth.validateSession();
 
     if (!mounted) return;
 
-    if (hasSession) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => MainScreen(
-            userId: AuthService.userId!,
-            userName: AuthService.userName!,
+    // initState 期间仍处于首帧 build 阶段，必须等首帧结束再导航，
+    // 否则会触发 "setState() called during build" 与 navigator._debugLocked 断言。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (isValid) {
+        Navigator.of(context).pushReplacementNamed(
+          AppRoutes.main,
+          arguments: MainRouteArgs(
+            userId: AuthService.userId ?? '',
+            userName: AuthService.userName ?? '',
           ),
-        ),
-      );
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-    }
+        );
+      } else {
+        Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return const FScaffold(
+    final l10n = AppLocalizations.of(context);
+    return FScaffold(
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FCircularProgress(),
-            SizedBox(height: 16),
-            Text('加载中...'),
+            const FCircularProgress(),
+            const SizedBox(height: _Constants.progressGap),
+            Text(l10n.commonLoading),
           ],
         ),
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double progressGap = 16;
 }
