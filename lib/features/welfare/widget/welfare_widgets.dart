@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../uikit/theme/app_colors.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
 
 /// 福利页顶栏：重置入口与抽奖记录入口。
 class WelfareTopBar extends StatelessWidget {
@@ -50,6 +51,7 @@ class WelfareLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final brand = context.appColor(AppColorSet.fillPrimary);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: _Constants.logoVerticalGap),
       child: RichText(
@@ -64,8 +66,8 @@ class WelfareLogo extends StatelessWidget {
             TextSpan(text: l10n.welfareLogoPrefix),
             TextSpan(
               text: l10n.welfareLogoAccent,
-              style: const TextStyle(
-                color: AppColors.brand,
+              style: TextStyle(
+                color: brand,
                 fontSize: _Constants.logoAccentFontSize,
                 shadows: [
                   Shadow(
@@ -94,6 +96,7 @@ class WelfareTaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final brand = context.appColor(AppColorSet.fillPrimary);
     return Container(
       padding: const EdgeInsets.all(_Constants.cardPadding),
       decoration: BoxDecoration(
@@ -120,11 +123,11 @@ class WelfareTaskCard extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.celebration,
                 size: _Constants.thumbnailIconSize,
-                color: AppColors.brand,
+                color: brand,
               ),
             ),
           ),
