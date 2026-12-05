@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme/app_spacing.dart';
 
 /// 统一的错误/空态视图，替代各页面重复的错误 Column。
@@ -27,7 +28,7 @@ class ErrorState extends StatelessWidget {
         children: [
           Icon(
             icon ?? FIcons.cloudOff,
-            size: 64,
+            size: _Constants.errorIconSize,
             color: theme.colors.mutedForeground,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -43,10 +44,14 @@ class ErrorState extends StatelessWidget {
                 : FButtonVariant.primary,
             onPress: onRetry,
             prefix: const Icon(FIcons.refreshCw),
-            child: const Text('重试'),
+            child: Text(AppLocalizations.of(context).commonRetry),
           ),
         ],
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double errorIconSize = 64;
 }

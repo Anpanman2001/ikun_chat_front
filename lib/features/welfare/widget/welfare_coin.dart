@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 /// 纯展示组件：奖品金币与彩带。
 class WelfareCoin extends StatelessWidget {
   const WelfareCoin({
@@ -17,7 +19,8 @@ class WelfareCoin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final boxSize = showConfetti ? size * 2 : size;
+    final l10n = AppLocalizations.of(context);
+    final boxSize = showConfetti ? size * _Constants.confettiBoxScale : size;
     return SizedBox(
       width: boxSize,
       height: boxSize,
@@ -69,7 +72,7 @@ class WelfareCoin extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Blue Sky Coming',
+                  l10n.welfareCoinCaption,
                   style: TextStyle(
                     fontSize: size * 0.075,
                     color: const Color(0xFFAAAAAA),
@@ -112,4 +115,8 @@ class WelfareCoin extends StatelessWidget {
       );
     });
   }
+}
+
+abstract class _Constants {
+  static const double confettiBoxScale = 2;
 }

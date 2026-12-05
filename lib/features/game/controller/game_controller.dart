@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../model/game_state.dart';
 import '../service/game_audio.dart';
 import '../service/game_repository.dart';
@@ -148,12 +149,14 @@ class GameController extends ChangeNotifier {
     try {
       await _repository.submitScore(_state.score);
       if (_disposed) return;
-      _state = _state.copyWith(notice: '分数提交成功！');
+      _state = _state.copyWith(notice: AppL10n.require.gameSubmitSuccess);
       notifyListeners();
     } catch (e) {
       debugPrint('提交分数失败: $e');
       if (_disposed) return;
-      _state = _state.copyWith(actionError: '提交失败: $e');
+      _state = _state.copyWith(
+        actionError: AppL10n.require.gameSubmitFailedDetail('$e'),
+      );
       notifyListeners();
     }
   }

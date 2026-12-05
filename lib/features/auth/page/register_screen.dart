@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/register_controller.dart';
 import '../model/register_state.dart';
@@ -40,7 +41,7 @@ class _RegisterViewState extends State<RegisterView>
     super.initState();
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: _Constants.shakeDurationMs),
     );
   }
 
@@ -62,6 +63,7 @@ class _RegisterViewState extends State<RegisterView>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       final controller = context.read<RegisterController>();
       final current = controller.state;
 
@@ -79,7 +81,7 @@ class _RegisterViewState extends State<RegisterView>
       }
       if (current.succeeded) {
         controller.clearSucceeded();
-        showFToast(context: context, title: const Text('注册成功，请登录'));
+        showFToast(context: context, title: Text(l10n.registerSuccessToast));
         Navigator.of(context).pop();
       }
     });
@@ -94,13 +96,14 @@ class _RegisterViewState extends State<RegisterView>
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<RegisterController>();
     final state = controller.state;
     _syncState(state);
 
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('注册账号'),
+        title: Text(l10n.registerTitle),
         titleAlignment: Alignment.center,
         prefixes: [
           FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
@@ -109,38 +112,40 @@ class _RegisterViewState extends State<RegisterView>
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+            padding: const EdgeInsets.symmetric(
+              horizontal: _Constants.horizontalPadding,
+            ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  height: 100,
+                  height: _Constants.artHeight,
                   child: LottieHelper.network(
                     LottieHelper.chatBubble,
                     placeholder: Icon(
                       FIcons.userPlus,
-                      size: 72,
+                      size: _Constants.artIconSize,
                       color: theme.colors.primary,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: _Constants.smallGap),
                 Text(
-                  '创建新账号',
+                  l10n.registerCreateTitle,
                   textAlign: TextAlign.center,
                   style: theme.typography.xl2.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: _Constants.sectionGap),
 
                 FTextField(
                   control: FTextFieldControl.managed(
                     controller: _usernameController,
                   ),
-                  label: const Text('用户名'),
-                  hint: '2-32 个字符',
+                  label: Text(l10n.commonUsernameLabel),
+                  hint: l10n.registerUsernameHint,
                   error: state.usernameError != null
                       ? Text(state.usernameError!)
                       : null,
@@ -148,41 +153,41 @@ class _RegisterViewState extends State<RegisterView>
                   prefixBuilder: (context, style, variants) =>
                       const Icon(FIcons.user),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: _Constants.fieldGap),
 
                 FTextField.password(
                   control: FTextFieldControl.managed(
                     controller: _passwordController,
                   ),
-                  label: const Text('密码'),
-                  hint: '至少 6 位',
+                  label: Text(l10n.commonPasswordLabel),
+                  hint: l10n.registerPasswordHint,
                   error: state.passwordError != null
                       ? Text(state.passwordError!)
                       : null,
                   textInputAction: TextInputAction.next,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: _Constants.fieldGap),
 
                 FTextField.password(
                   control: FTextFieldControl.managed(
                     controller: _confirmPasswordController,
                   ),
-                  label: const Text('确认密码'),
-                  hint: '请再次输入密码',
+                  label: Text(l10n.registerConfirmLabel),
+                  hint: l10n.commonConfirmPasswordHint,
                   error: state.confirmError != null
                       ? Text(state.confirmError!)
                       : null,
                   textInputAction: TextInputAction.done,
                   onSubmit: (_) => _register(),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: _Constants.fieldGapLarge),
 
                 AnimatedBuilder(
                   animation: _shakeController,
                   builder: (context, child) {
                     final offset =
                         (_shakeController.value * 2 - 1) *
-                        6 *
+                        _Constants.shakeAmplitude *
                         (1 - _shakeController.value).abs();
                     return Transform.translate(
                       offset: Offset(offset, 0),
@@ -190,29 +195,36 @@ class _RegisterViewState extends State<RegisterView>
                     );
                   },
                   child: SizedBox(
-                    height: 48,
+                    height: _Constants.buttonHeight,
                     child: FButton(
                       onPress: state.loading ? null : _register,
                       size: FButtonSizeVariant.lg,
                       child: state.loading
-                          ? LottieHelper.loadingIndicator(size: 28)
-                          : const Text('注 册', style: TextStyle(fontSize: 16)),
+                          ? LottieHelper.loadingIndicator(
+                              size: _Constants.buttonLoadingSize,
+                            )
+                          : Text(
+                              l10n.registerSubmit,
+                              style: const TextStyle(
+                                fontSize: _Constants.buttonFontSize,
+                              ),
+                            ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: _Constants.smallGap),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '已有账号？',
+                      l10n.registerHasAccount,
                       style: TextStyle(color: theme.colors.mutedForeground),
                     ),
                     FButton(
                       variant: FButtonVariant.ghost,
                       onPress: () => Navigator.of(context).pop(),
-                      child: const Text('返回登录'),
+                      child: Text(l10n.registerBackToLogin),
                     ),
                   ],
                 ),
@@ -223,4 +235,19 @@ class _RegisterViewState extends State<RegisterView>
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const int shakeDurationMs = 400;
+  static const double horizontalPadding = 32;
+  static const double artHeight = 100;
+  static const double artIconSize = 72;
+  static const double smallGap = 12;
+  static const double sectionGap = 32;
+  static const double fieldGap = 16;
+  static const double fieldGapLarge = 24;
+  static const double shakeAmplitude = 6;
+  static const double buttonHeight = 48;
+  static const double buttonLoadingSize = 28;
+  static const double buttonFontSize = 16;
 }

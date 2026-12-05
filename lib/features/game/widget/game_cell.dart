@@ -51,13 +51,18 @@ class GameCell extends StatelessWidget {
         color: state == 3 ? Colors.orange[300] : Colors.brown[400],
         shape: BoxShape.circle,
         boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: _Constants.shadowBlur,
+            offset: Offset(0, _Constants.shadowOffsetY),
+          ),
         ],
       ),
       child: Center(
-        child: state == 3
-            ? const Text('💥', style: TextStyle(fontSize: 32))
-            : const Text('🐹', style: TextStyle(fontSize: 32)),
+        child: Text(
+          state == 3 ? '💥' : '🐹',
+          style: const TextStyle(fontSize: _Constants.moleFontSize),
+        ),
       ),
     );
 
@@ -77,4 +82,10 @@ class GameCell extends StatelessWidget {
     4 => 0.2,
     _ => 1.0,
   };
+}
+
+abstract class _Constants {
+  static const double moleFontSize = 32;
+  static const double shadowBlur = 4;
+  static const double shadowOffsetY = 2;
 }

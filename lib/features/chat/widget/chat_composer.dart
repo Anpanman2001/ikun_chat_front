@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// 聊天输入区的展示数据，由 Controller 生成。
 class ChatComposerData {
-  const ChatComposerData({required this.isUploading, this.hint = '输入消息...'});
+  const ChatComposerData({required this.isUploading, required this.hint});
 
   final bool isUploading;
   final String hint;
@@ -44,7 +44,7 @@ class _ChatComposerState extends State<ChatComposer> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 50,
+      height: _Constants.composerHeight,
       child: Row(
         children: [
           IconButton(
@@ -59,7 +59,9 @@ class _ChatComposerState extends State<ChatComposer> {
               decoration: InputDecoration(
                 hintText: widget.data.hint,
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: _Constants.inputPadding,
+                ),
               ),
               onSubmitted: (_) => _submit(),
             ),
@@ -69,4 +71,9 @@ class _ChatComposerState extends State<ChatComposer> {
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double composerHeight = 50;
+  static const double inputPadding = 8;
 }

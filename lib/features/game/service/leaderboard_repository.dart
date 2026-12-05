@@ -1,3 +1,4 @@
+import '../../../core/localization/app_l10n.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_result.dart';
 import '../../../models/game_score.dart';
@@ -24,10 +25,10 @@ class LeaderboardRepository {
     final listResult = results[0] as ApiResult<List<dynamic>>;
     final rankResult = results[1] as ApiResult<Map<String, dynamic>>;
 
-    final list = _unwrap(listResult, '获取排行榜失败')
+    final list = _unwrap(listResult, AppL10n.require.leaderboardLoadFailed)
         .map((e) => GameScore.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
-    final myRank = _unwrap(rankResult, '获取排名失败');
+    final myRank = _unwrap(rankResult, AppL10n.require.myRankLoadFailed);
     return (list: list, myRank: myRank);
   }
 

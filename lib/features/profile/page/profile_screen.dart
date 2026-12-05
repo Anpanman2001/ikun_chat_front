@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/profile_controller.dart';
@@ -45,7 +46,7 @@ class _ProfileViewState extends State<ProfileView>
     super.initState();
     _avatarController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: _Constants.avatarAnimMs),
     );
   }
 
@@ -80,6 +81,7 @@ class _ProfileViewState extends State<ProfileView>
   }
 
   Future<void> _editNickname() async {
+    final l10n = AppLocalizations.of(context);
     final controller = context.read<ProfileController>();
     final input = TextEditingController(
       text: controller.state.profile?.nickname ?? '',
@@ -87,22 +89,22 @@ class _ProfileViewState extends State<ProfileView>
     final result = await showFDialog<String>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
-        title: const Text('修改昵称'),
+        title: Text(l10n.profileEditNicknameTitle),
         body: FTextField(
           control: FTextFieldControl.managed(controller: input),
-          hint: '2-20 个字符',
-          maxLength: 20,
+          hint: l10n.profileNicknameHint,
+          maxLength: _Constants.nicknameMaxLength,
           autofocus: true,
         ),
         actions: [
           FButton(
             variant: FButtonVariant.ghost,
             onPress: () => Navigator.of(ctx).pop(),
-            child: const Text('取消'),
+            child: Text(l10n.commonCancel),
           ),
           FButton(
             onPress: () => Navigator.of(ctx).pop(input.text.trim()),
-            child: const Text('确定'),
+            child: Text(l10n.commonConfirm),
           ),
         ],
       ),
@@ -110,11 +112,12 @@ class _ProfileViewState extends State<ProfileView>
     input.dispose();
 
     if (result == null || result.isEmpty || !mounted) return;
-    if (result.length < 2 || result.length > 20) {
+    if (result.length < _Constants.nicknameMinLength ||
+        result.length > _Constants.nicknameMaxLength) {
       showFToast(
         context: context,
         variant: FToastVariant.destructive,
-        title: const Text('昵称长度需在 2-20 个字符之间'),
+        title: Text(l10n.profileNicknameLengthError),
       );
       return;
     }
@@ -122,6 +125,7 @@ class _ProfileViewState extends State<ProfileView>
   }
 
   Future<void> _editAvatar() async {
+    final l10n = AppLocalizations.of(context);
     final controller = context.read<ProfileController>();
     final hasAvatar = controller.headerData.avatarUrl != null;
     final source = await showModalBottomSheet<ImageSource>(
@@ -131,20 +135,20 @@ class _ProfileViewState extends State<ProfileView>
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('从相册选择'),
+              title: Text(l10n.profilePickFromGallery),
               onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text('拍照'),
+              title: Text(l10n.profileTakePhoto),
               onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
             ),
             if (hasAvatar)
               ListTile(
                 leading: const Icon(Icons.delete, color: Colors.red),
-                title: const Text(
-                  '移除头像',
-                  style: TextStyle(color: Colors.red),
+                title: Text(
+                  l10n.profileRemoveAvatar,
+                  style: const TextStyle(color: Colors.red),
                 ),
                 onTap: () => Navigator.of(ctx).pop(null),
               ),
@@ -157,9 +161,9 @@ class _ProfileViewState extends State<ProfileView>
     if (source != null) {
       final picked = await ImagePicker().pickImage(
         source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 85,
+        maxWidth: _Constants.avatarMaxSize,
+        maxHeight: _Constants.avatarMaxSize,
+        imageQuality: _Constants.avatarImageQuality,
       );
       if (picked != null) await controller.uploadAvatar(picked.path);
     } else if (hasAvatar) {
@@ -168,22 +172,23 @@ class _ProfileViewState extends State<ProfileView>
   }
 
   Future<void> _handleLogout() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showFDialog<bool>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
-        title: const Text('退出登录'),
+        title: Text(l10n.profileLogoutTitle),
         body: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('确定要退出登录吗？'),
-            const SizedBox(height: 12),
+            Text(l10n.profileLogoutConfirm),
+            const SizedBox(height: _Constants.fieldGap),
             SizedBox(
-              height: 80,
+              height: _Constants.logoLottieHeight,
               child: LottieHelper.network(
                 LottieHelper.exitDoor,
                 placeholder: Icon(
                   FIcons.logOut,
-                  size: 48,
+                  size: _Constants.logoIconSize,
                   color: FTheme.of(context).colors.mutedForeground,
                 ),
               ),
@@ -194,11 +199,11 @@ class _ProfileViewState extends State<ProfileView>
           FButton(
             variant: FButtonVariant.ghost,
             onPress: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
+            child: Text(l10n.commonCancel),
           ),
           FButton(
             onPress: () => Navigator.of(ctx).pop(true),
-            child: const Text('确定退出'),
+            child: Text(l10n.profileLogoutConfirmButton),
           ),
         ],
       ),
@@ -216,18 +221,18 @@ class _ProfileViewState extends State<ProfileView>
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<ProfileController>();
     final state = controller.state;
     _syncMessages(state);
 
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('我的'),
+        title: Text(l10n.profileTitle),
         titleAlignment: Alignment.center,
       ),
       child: state.loading
-          ? Center(child: LottieHelper.loadingIndicator(size: 64))
+          ? Center(child: LottieHelper.loadingIndicator(size: _Constants.loadingSize))
           : state.errorMessage != null
           ? ErrorState(
               message: state.errorMessage!,
@@ -237,8 +242,8 @@ class _ProfileViewState extends State<ProfileView>
               onRefresh: controller.loadProfile,
               child: ListView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 32,
+                  horizontal: _Constants.horizontalPadding,
+                  vertical: _Constants.verticalPadding,
                 ),
                 children: [
                   ProfileHeader(
@@ -246,33 +251,36 @@ class _ProfileViewState extends State<ProfileView>
                     animation: _avatarController,
                     onTap: _editAvatar,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: _Constants.smallGap),
                   GestureDetector(
-                    onLongPress: () =>
-                        _avatarController.forward(from: 0),
+                    onLongPress: () => _avatarController.forward(from: 0),
                     child: Center(
                       child: Text(
                         controller.headerData.hint,
                         style: TextStyle(
-                          color: theme.colors.mutedForeground,
-                          fontSize: 12,
+                          color: FTheme.of(context).colors.mutedForeground,
+                          fontSize: _Constants.hintFontSize,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: _Constants.sectionGap),
                   ..._buildRows(controller),
-                  const Divider(height: 32),
+                  const Divider(height: _Constants.dividerHeight),
                   SizedBox(
                     width: double.infinity,
-                    height: 48,
+                    height: _Constants.buttonHeight,
                     child: FButton(
                       variant: FButtonVariant.destructive,
                       onPress: state.loggingOut ? null : _handleLogout,
                       prefix: const Icon(FIcons.logOut),
                       child: Text(
-                        state.loggingOut ? '退出中...' : '退出登录',
-                        style: const TextStyle(fontSize: 16),
+                        state.loggingOut
+                            ? l10n.profileLoggingOut
+                            : l10n.profileLogout,
+                        style: const TextStyle(
+                          fontSize: _Constants.buttonFontSize,
+                        ),
                       ),
                     ),
                   ),
@@ -295,4 +303,24 @@ class _ProfileViewState extends State<ProfileView>
     }
     return widgets;
   }
+}
+
+abstract class _Constants {
+  static const int avatarAnimMs = 600;
+  static const int nicknameMinLength = 2;
+  static const int nicknameMaxLength = 20;
+  static const double avatarMaxSize = 512;
+  static const int avatarImageQuality = 85;
+  static const double loadingSize = 64;
+  static const double horizontalPadding = 32;
+  static const double verticalPadding = 32;
+  static const double smallGap = 12;
+  static const double sectionGap = 32;
+  static const double dividerHeight = 32;
+  static const double buttonHeight = 48;
+  static const double buttonFontSize = 16;
+  static const double hintFontSize = 12;
+  static const double fieldGap = 12;
+  static const double logoLottieHeight = 80;
+  static const double logoIconSize = 48;
 }

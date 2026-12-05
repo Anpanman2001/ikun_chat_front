@@ -3,6 +3,7 @@ import 'package:flutter_chat_ui/flutter_chat_ui.dart' hide ChatState;
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../controller/chat_controller.dart';
 import '../model/chat_state.dart';
@@ -56,6 +57,7 @@ class _ChatViewState extends State<ChatView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<ChatController>();
     final state = controller.state;
     _syncMessages(state);
@@ -67,13 +69,13 @@ class _ChatViewState extends State<ChatView> {
     return Column(
       children: [
         FHeader.nested(
-          title: const Text('聊天室'),
+          title: Text(l10n.chatTitle),
           titleAlignment: Alignment.center,
           suffixes: [
             FHeaderAction(
               icon: Icon(
                 FIcons.circle,
-                size: 12,
+                size: _Constants.statusIconSize,
                 color: state.connected ? Colors.green : Colors.orange,
               ),
               onPress: () {},
@@ -103,4 +105,8 @@ class _ChatViewState extends State<ChatView> {
       ],
     );
   }
+}
+
+abstract class _Constants {
+  static const double statusIconSize = 12;
 }

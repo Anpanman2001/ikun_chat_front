@@ -157,7 +157,14 @@ Controller 不再通过 `onNotice` / `onGameOver` 等回调反向调用 view；�
 
 **跨模块 `ChatService` 静态门面已删除**（含 `lib/services/chat_service.dart` 旧路径），各 feature 只通过自己的 Repository 访问数据。
 
-验证：`flutter analyze` 无问题、`flutter test` 10 项全绿、`flutter build apk --debug` 成功。UI、交互和后端 API 契约保持不变。
+**阶段 9：i10n 与常量收敛（已完成）**
+
+- 接入 `flutter_localizations` + `intl`，`l10n.yaml` 以 `app_zh.arb` 为模板生成 `AppLocalizations`，提供中文/英文两套文案；`MaterialApp` 配置 `supportedLocales` 与四个本地化委托。
+- 所有面向用户的文案（页面标题、按钮、表单校验、toast、网络错误、通知渠道、奖品池、榜单、提示气泡等）改为 `AppLocalizations`，英文文案已逐条提供。
+- 无法直接获取 `BuildContext` 的基础设施层（网络、通知）通过 `AppL10n` 在 `MaterialApp.builder` 同步当前文案，启动期先用 `lookupAppLocalizations(Locale('zh'))` 兜底。
+- 奖品类型判断不再依赖中文文案 `contains('积分')`，改为在 State 中保存奖品图标。
+- 各 feature 的魔法数字（尺寸、时长、阈值、动画参数等）统一收进文件内的 `abstract class _Constants`；仅 `0/1`、索引、状态码等语义数字保留。
+- 验证：`flutter analyze` 无问题、`flutter test` 10 项全绿、`flutter build apk --debug` 成功。UI、交互和后端 API 契约保持不变。
 
 ---
 

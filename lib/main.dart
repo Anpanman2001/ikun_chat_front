@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import 'l10n/app_localizations.dart';
+import 'core/localization/app_l10n.dart';
 import 'core/router/app_routes.dart';
 import 'core/state/auth_controller.dart';
 import 'core/notification/notification_service.dart';
@@ -15,6 +18,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppL10n.setCurrent(lookupAppLocalizations(const Locale('zh')));
   await NotificationService.init();
   await AuthController.instance.initialize();
   AuthService.onSessionExpired = _navigateToLogin;
@@ -65,11 +69,22 @@ class ChatApp extends StatelessWidget {
         title: 'ikun',
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
+        locale: const Locale('zh'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         theme: ThemeData(useMaterial3: true),
-        builder: (context, child) => FTheme(
-          data: FThemes.blue.light.touch,
-          child: FToaster(child: child!),
-        ),
+        builder: (context, child) {
+          AppL10n.setCurrent(AppLocalizations.of(context));
+          return FTheme(
+            data: FThemes.blue.light.touch,
+            child: FToaster(child: child!),
+          );
+        },
         home: const SplashGate(),
         onGenerateRoute: _onGenerateRoute,
       ),
@@ -113,13 +128,22 @@ class _SplashGateState extends State<SplashGate> {
 
   @override
   Widget build(BuildContext context) {
-    return const FScaffold(
+    final l10n = AppLocalizations.of(context);
+    return FScaffold(
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [FCircularProgress(), SizedBox(height: 16), Text('加载中...')],
+          children: [
+            const FCircularProgress(),
+            const SizedBox(height: _Constants.progressGap),
+            Text(l10n.commonLoading),
+          ],
         ),
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double progressGap = 16;
 }

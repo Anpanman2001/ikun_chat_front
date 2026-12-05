@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/localization/app_l10n.dart';
+
 /// 本地签到数据快照，由 Repository 返回给 Controller。
 class WelfareSnapshot {
   const WelfareSnapshot({
@@ -25,16 +27,47 @@ class WelfareRepository {
   static const String streakKey = 'welfare_streak';
   static const String recordsKey = 'welfare_records';
 
-  static const List<Map<String, String>> prizePool = [
-    {'name': '25.88 元加电补贴', 'icon': '⚡', 'coin': '25'},
-    {'name': '18.88 元加电补贴', 'icon': '⚡', 'coin': '18'},
-    {'name': '15.88 元加电补贴', 'icon': '⚡', 'coin': '15'},
-    {'name': '12.88 元加电补贴', 'icon': '⚡', 'coin': '12'},
-    {'name': '5幸运好礼积分', 'icon': '🪙', 'coin': '5'},
-    {'name': '10幸运好礼积分', 'icon': '🪙', 'coin': '10'},
-    {'name': '20幸运好礼积分', 'icon': '🪙', 'coin': '20'},
-    {'name': '谢谢参与，明天再来', 'icon': '🍀', 'coin': '0'},
-  ];
+  List<Map<String, String>> get prizePool {
+    final l10n = AppL10n.require;
+    return [
+      {
+        'name': l10n.welfarePrizeSubsidy('25.88'),
+        'icon': '⚡',
+        'coin': '25',
+      },
+      {
+        'name': l10n.welfarePrizeSubsidy('18.88'),
+        'icon': '⚡',
+        'coin': '18',
+      },
+      {
+        'name': l10n.welfarePrizeSubsidy('15.88'),
+        'icon': '⚡',
+        'coin': '15',
+      },
+      {
+        'name': l10n.welfarePrizeSubsidy('12.88'),
+        'icon': '⚡',
+        'coin': '12',
+      },
+      {
+        'name': l10n.welfarePrizePoints('5'),
+        'icon': '🪙',
+        'coin': '5',
+      },
+      {
+        'name': l10n.welfarePrizePoints('10'),
+        'icon': '🪙',
+        'coin': '10',
+      },
+      {
+        'name': l10n.welfarePrizePoints('20'),
+        'icon': '🪙',
+        'coin': '20',
+      },
+      {'name': l10n.welfarePrizeTryAgain, 'icon': '🍀', 'coin': '0'},
+    ];
+  }
 
   final Future<SharedPreferences> Function() _preferences;
   final Random _random = Random();

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../model/leaderboard_state.dart';
 import '../service/leaderboard_repository.dart';
 import '../widget/leaderboard_row.dart';
@@ -28,7 +29,10 @@ class LeaderboardController extends ChangeNotifier {
   String? get myRankText {
     final rank = _state.myRank;
     if (rank == null) return null;
-    return '我的排名：第${rank['rank']}名  分数 ${rank['score']}';
+    return AppL10n.require.leaderboardMyRank(
+      '${rank['rank']}',
+      '${rank['score']}',
+    );
   }
 
   Future<void> load() async {

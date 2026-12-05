@@ -8,6 +8,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/localization/app_l10n.dart';
 import '../../../core/network/unauthorized_exception.dart';
 import '../../../core/notification/notification_service.dart';
 import '../../../core/state/auth_controller.dart';
@@ -62,6 +63,7 @@ class ChatController extends ChangeNotifier {
 
   ChatComposerData get composerData => ChatComposerData(
     isUploading: _state.isUploading,
+    hint: AppL10n.require.chatInputHint,
   );
 
   bool get showLoading => !_state.initialized;
@@ -177,7 +179,9 @@ class ChatController extends ChangeNotifier {
       if (e is UnauthorizedException) return;
       debugPrint('加载消息失败: $e');
       if (_state.messages.isEmpty) {
-        _state = _state.copyWith(errorMessage: '无法连接到服务器，请检查网络');
+        _state = _state.copyWith(
+          errorMessage: AppL10n.require.chatLoadError,
+        );
         notifyListeners();
       }
     }
@@ -204,7 +208,7 @@ class ChatController extends ChangeNotifier {
 
   void _startPolling() {
     _pollTimer = Timer.periodic(
-      const Duration(seconds: 2),
+      const Duration(seconds: _Constants.pollIntervalSeconds),
       (_) => _pollLatest(),
     );
   }
@@ -219,9 +223,12 @@ class ChatController extends ChangeNotifier {
         _seenIds.add(message.id);
         newMessages.add(message);
         if (message.author.id != _userId) {
-          final text = message is types.TextMessage ? message.text : '[图片]';
+          final l10n = AppL10n.require;
+          final text = message is types.TextMessage
+              ? message.text
+              : l10n.chatImagePlaceholder;
           NotificationService.showNotification(
-            title: message.author.firstName ?? '未知用户',
+            title: message.author.firstName ?? l10n.chatUnknownUser,
             body: text,
           );
         }
@@ -245,9 +252,12 @@ class ChatController extends ChangeNotifier {
 
     final senderId = json['user_id']?.toString();
     if (senderId != _userId) {
+      final l10n = AppL10n.require;
       NotificationService.showNotification(
-        title: json['sender_nickname'] ?? json['user_name'] ?? '未知用户',
-        body: json['text'] ?? '[图片]',
+        title: json['sender_nickname'] ??
+            json['user_name'] ??
+            l10n.chatUnknownUser,
+        body: json['text'] ?? l10n.chatImagePlaceholder,
       );
     }
   }
@@ -279,9 +289,12 @@ class ChatController extends ChangeNotifier {
           ? (message as types.ImageMessage).copyWith(metadata: {'failed': true})
           : (message as types.TextMessage).copyWith(metadata: {'failed': true});
     }
+    final l10n = AppL10n.require;
     _state = _state.copyWith(
       messages: messages,
-      actionError: isImage ? '图片发送失败，请重试' : '发送失败，请重试',
+      actionError: isImage
+          ? l10n.chatImageSendFailed
+          : l10n.chatSendFailed,
     );
     notifyListeners();
   }
@@ -299,4 +312,8 @@ class ChatController extends ChangeNotifier {
     _socket?.dispose();
     super.dispose();
   }
+}
+
+abstract class _Constants {
+  static const int pollIntervalSeconds = 2;
 }

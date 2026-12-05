@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 /// 奖品预览展示数据，由 Controller 生成。
 class WelfarePrizePreviewData {
   const WelfarePrizePreviewData({required this.amounts});
@@ -15,6 +17,7 @@ class WelfarePrizePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 88,
       child: ListView.separated(
@@ -38,17 +41,20 @@ class WelfarePrizePreview extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '加电补贴',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+              Text(
+                l10n.welfareSubsidyLabel,
+                style: const TextStyle(
+                  fontSize: _Constants.labelFontSize,
+                  color: Colors.grey,
+                ),
               ),
               const Spacer(),
               Row(
                 children: [
                   Text(
-                    '¥${data.amounts[i]}',
+                    l10n.welfarePrizeAmount(data.amounts[i]),
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: _Constants.amountFontSize,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFFF14E1F),
                     ),
@@ -63,4 +69,9 @@ class WelfarePrizePreview extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double labelFontSize = 12;
+  static const double amountFontSize = 17;
 }

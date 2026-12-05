@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
+
 /// 单条抽奖记录的展示数据，由 Controller 生成。
 class WelfareRecordData {
   const WelfareRecordData({
@@ -23,6 +25,7 @@ class WelfareRecordsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
@@ -34,9 +37,12 @@ class WelfareRecordsDialog extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  '抽奖记录',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.welfareRecordsTitle,
+                  style: const TextStyle(
+                    fontSize: _Constants.titleFontSize,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
@@ -50,12 +56,14 @@ class WelfareRecordsDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             if (records.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 30),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: _Constants.emptyPadding,
+                ),
                 child: Center(
                   child: Text(
-                    '暂无记录，快去刮一张吧',
-                    style: TextStyle(color: Colors.grey),
+                    l10n.welfareNoRecords,
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ),
               )
@@ -84,4 +92,9 @@ class WelfareRecordsDialog extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double titleFontSize = 18;
+  static const double emptyPadding = 30;
 }

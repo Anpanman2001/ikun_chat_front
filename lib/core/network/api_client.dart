@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../config/app_config.dart';
+import '../localization/app_l10n.dart';
 import 'api_result.dart';
 import 'auth_state.dart';
 
@@ -92,7 +93,10 @@ class ApiClient {
         if (status == 401 || status == 403) {
           authState.onUnauthorized?.call();
           return ApiFailure(
-            _messageOf(e.response?.data, '登录已过期，请重新登录'),
+            _messageOf(
+              e.response?.data,
+              AppL10n.current?.errorSessionExpired ?? '登录已过期，请重新登录',
+            ),
             statusCode: status,
           );
         }
@@ -103,28 +107,43 @@ class ApiClient {
         }
         return ApiFailure(message, statusCode: status);
       } catch (e) {
-        return ApiFailure('请求失败：$e');
+        final l10n = AppL10n.current;
+        return ApiFailure(
+          l10n == null
+              ? '请求失败：$e'
+              : l10n.errorRequestFailedDetail('$e'),
+        );
       }
     }
-    return const ApiFailure('请求失败');
+    return ApiFailure(AppL10n.current?.errorRequestFailed ?? '请求失败');
   }
 
   bool _shouldRetry(DioException e) =>
       e.type == DioExceptionType.connectionTimeout ||
       e.type == DioExceptionType.receiveTimeout ||
       e.type == DioExceptionType.connectionError ||
-      (e.response?.statusCode ?? 0) >= 500;
+      (e.response?.statusCode ?? 0) >= _Constants.serverErrorMinStatus;
 
-  String _networkMessage(DioException e) => switch (e.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout => '连接超时，请检查网络',
-    DioExceptionType.receiveTimeout => '服务器响应超时',
-    DioExceptionType.connectionError => '网络连接失败，请检查网络',
-    _ => '请求失败，请稍后重试',
-  };
+  String _networkMessage(DioException e) {
+    final l10n = AppL10n.current;
+    return switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout =>
+        l10n?.errorConnectionTimeout ?? '连接超时，请检查网络',
+      DioExceptionType.receiveTimeout =>
+        l10n?.errorServerTimeout ?? '服务器响应超时',
+      DioExceptionType.connectionError =>
+        l10n?.errorNetworkUnavailable ?? '网络连接失败，请检查网络',
+      _ => l10n?.errorRetryLater ?? '请求失败，请稍后重试',
+    };
+  }
 
   static String _messageOf(dynamic body, String fallback) {
     if (body is Map && body['error'] != null) return body['error'].toString();
     return fallback;
   }
+}
+
+abstract class _Constants {
+  static const int serverErrorMinStatus = 500;
 }

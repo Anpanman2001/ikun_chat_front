@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../../../core/network/api_client.dart';
 
 /// 游戏页数据入口：成绩接口与本地最高分，可注入依赖便于测试。
@@ -34,7 +35,7 @@ class GameRepository {
     result.when(
       success: (_) => null,
       failure: (status, message) => throw Exception(
-        message.isEmpty ? '提交分数失败' : message,
+        message.isEmpty ? AppL10n.require.gameSubmitFailed : message,
       ),
     );
   }

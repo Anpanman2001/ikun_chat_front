@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../utils/lottie_helper.dart';
 
 /// 游戏顶部状态区展示数据，由 Controller 生成。
@@ -27,14 +28,15 @@ class GameHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
-    final urgent = data.timeLeft <= 10;
+    final l10n = AppLocalizations.of(context);
+    final urgent = data.timeLeft <= _Constants.urgentTimeSeconds;
 
     return Column(
       children: [
         Row(
           children: [
             Text(
-              '分数: ${data.score}',
+              l10n.gameHeaderScore(data.score),
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -43,16 +45,16 @@ class GameHeader extends StatelessWidget {
             const Spacer(),
             if (data.playing && urgent)
               SizedBox(
-                width: 36,
-                height: 36,
+                width: _Constants.heartIconSize,
+                height: _Constants.heartIconSize,
                 child: LottieHelper.network(
                   LottieHelper.heartBeat,
-                  width: 36,
-                  height: 36,
+                  width: _Constants.heartIconSize,
+                  height: _Constants.heartIconSize,
                 ),
               ),
             Text(
-              '时间: ${data.timeLeft}s',
+              l10n.gameHeaderTime(data.timeLeft),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -65,7 +67,7 @@ class GameHeader extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: SizedBox(
-            height: 6,
+            height: _Constants.progressHeight,
             child: Stack(
               children: [
                 Container(
@@ -93,4 +95,10 @@ class GameHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract class _Constants {
+  static const int urgentTimeSeconds = 10;
+  static const double heartIconSize = 36;
+  static const double progressHeight = 6;
 }

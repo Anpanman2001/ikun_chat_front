@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import 'welfare_coin.dart';
 
 /// 中奖弹窗展示数据，由 Controller 生成。
@@ -23,10 +24,18 @@ class WelfarePrizeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_Constants.dialogRadius),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        padding: const EdgeInsets.fromLTRB(
+          _Constants.horizontalPadding,
+          _Constants.topPadding,
+          _Constants.horizontalPadding,
+          _Constants.bottomPadding,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -37,36 +46,46 @@ class WelfarePrizeDialog extends StatelessWidget {
                   onTap: () => Navigator.of(context).pop(),
                   child: const Icon(
                     Icons.close,
-                    size: 20,
+                    size: _Constants.closeIconSize,
                     color: Colors.grey,
                   ),
                 ),
               ),
-              WelfareCoin(number: data.coin, size: 90, showConfetti: true),
-              const SizedBox(height: 20),
-              const Text(
-                '恭喜你获得',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+              WelfareCoin(
+                number: data.coin,
+                size: _Constants.coinSize,
+                showConfetti: true,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: _Constants.sectionGap),
+              Text(
+                l10n.welfarePrizeWonTitle,
+                style: const TextStyle(
+                  fontSize: _Constants.subtitleFontSize,
+                  color: Colors.grey,
+                ),
+              ),
+              const SizedBox(height: _Constants.smallGap),
               Text(
                 data.prize,
                 style: const TextStyle(
-                  fontSize: 20,
+                  fontSize: _Constants.prizeFontSize,
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 10),
-              const Text.rich(
+              const SizedBox(height: _Constants.fieldGap),
+              Text.rich(
                 TextSpan(
-                  text: '积分可在惊喜商城兑换各类精品 ',
-                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                  text: '${l10n.welfarePointsHint} ',
+                  style: const TextStyle(
+                    fontSize: _Constants.hintFontSize,
+                    color: Colors.grey,
+                  ),
                   children: [
                     TextSpan(
-                      text: '查看奖品',
-                      style: TextStyle(
-                        color: Color(0xFFF14E1F),
+                      text: l10n.welfareViewPrizes,
+                      style: const TextStyle(
+                        color: _Constants.accentColor,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -74,26 +93,35 @@ class WelfarePrizeDialog extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: _Constants.fieldGapLarge),
               Text(
-                '再连续抽奖 ${7 - data.streak} 天，得1次额外抽奖机会！',
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
+                l10n.welfareStreakHint(
+                  _Constants.streakTarget - data.streak,
+                ),
+                style: const TextStyle(
+                  fontSize: _Constants.hintFontSize,
+                  color: Colors.grey,
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: _Constants.sectionGap),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(
+                        _Constants.buttonRadius,
+                      ),
                     ),
                     side: const BorderSide(color: Colors.grey),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: _Constants.buttonVerticalPadding,
+                    ),
                   ),
-                  child: const Text(
-                    '分享喜悦',
-                    style: TextStyle(color: Colors.black87),
+                  child: Text(
+                    l10n.welfareShareJoy,
+                    style: const TextStyle(color: Colors.black87),
                   ),
                 ),
               ),
@@ -103,4 +131,24 @@ class WelfarePrizeDialog extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double dialogRadius = 20;
+  static const double horizontalPadding = 24;
+  static const double topPadding = 28;
+  static const double bottomPadding = 24;
+  static const double closeIconSize = 20;
+  static const double coinSize = 90;
+  static const double sectionGap = 20;
+  static const double subtitleFontSize = 14;
+  static const double smallGap = 6;
+  static const double prizeFontSize = 20;
+  static const double fieldGap = 10;
+  static const double fieldGapLarge = 14;
+  static const double hintFontSize = 13;
+  static const Color accentColor = Color(0xFFF14E1F);
+  static const int streakTarget = 7;
+  static const double buttonRadius = 28;
+  static const double buttonVerticalPadding = 14;
 }

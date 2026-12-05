@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../model/login_state.dart';
 import '../service/auth_repository.dart';
 
@@ -47,7 +48,7 @@ class LoginController extends ChangeNotifier {
         _state = _state.copyWith(
           loading: false,
           validationFailed: true,
-          failureMessage: result.errorMessage ?? '登录失败',
+          failureMessage: result.errorMessage ?? AppL10n.require.loginFailed,
         );
       }
     } catch (e) {
@@ -56,20 +57,22 @@ class LoginController extends ChangeNotifier {
       _state = _state.copyWith(
         loading: false,
         validationFailed: true,
-        failureMessage: '登录失败: $e',
+        failureMessage: AppL10n.require.loginFailedDetail('$e'),
       );
     }
     notifyListeners();
   }
 
   bool _validate({required String username, required String password}) {
+    final l10n = AppL10n.require;
     final trimmed = username.trim();
     final usernameError = trimmed.isEmpty
-        ? '请输入坤名'
-        : trimmed.length < 2
-        ? '用户名至少 2 个字符'
+        ? l10n.loginUsernameRequired
+        : trimmed.length < _Constants.usernameMinLength
+        ? l10n.loginUsernameTooShort
         : null;
-    final passwordError = password.isEmpty ? '请输入密码' : null;
+    final passwordError =
+        password.isEmpty ? l10n.commonPasswordRequired : null;
 
     _state = _state.copyWith(
       usernameError: usernameError,
@@ -90,4 +93,8 @@ class LoginController extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+abstract class _Constants {
+  static const int usernameMinLength = 2;
 }

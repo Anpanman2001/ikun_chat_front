@@ -1,5 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../localization/app_l10n.dart';
+
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
@@ -14,10 +16,11 @@ class NotificationService {
 
     await _plugin.initialize(initSettings);
 
-    const channel = AndroidNotificationChannel(
+    final l10n = AppL10n.require;
+    final channel = AndroidNotificationChannel(
       'chat_messages',
-      '聊天消息',
-      description: '收到新聊天消息时通知',
+      l10n.notificationChannelName,
+      description: l10n.notificationChannelDesc,
       importance: Importance.high,
     );
 
@@ -36,20 +39,27 @@ class NotificationService {
   }) async {
     if (!_initialized) return;
 
-    const androidDetails = AndroidNotificationDetails(
+    final l10n = AppL10n.require;
+    final androidDetails = AndroidNotificationDetails(
       'chat_messages',
-      '聊天消息',
-      channelDescription: '收到新聊天消息时通知',
+      l10n.notificationChannelName,
+      channelDescription: l10n.notificationChannelDesc,
       importance: Importance.high,
       priority: Priority.high,
     );
-    const details = NotificationDetails(android: androidDetails);
+    final details = NotificationDetails(android: androidDetails);
 
     await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch.remainder(100000),
+      DateTime.now().millisecondsSinceEpoch.remainder(
+        _Constants.notificationIdModulo,
+      ),
       title,
       body,
       details,
     );
   }
+}
+
+abstract class _Constants {
+  static const int notificationIdModulo = 100000;
 }

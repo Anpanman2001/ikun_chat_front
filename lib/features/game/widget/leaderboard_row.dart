@@ -26,19 +26,25 @@ class LeaderboardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: _Constants.rowGap),
+      padding: const EdgeInsets.symmetric(
+        horizontal: _Constants.horizontalPadding,
+        vertical: _Constants.verticalPadding,
+      ),
       decoration: BoxDecoration(
         color: data.color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(_Constants.rowRadius),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 36,
+            width: _Constants.medalWidth,
             child: Text(
               data.medal,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: _Constants.medalFontSize,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(child: Text(data.nickname)),
@@ -66,4 +72,13 @@ extension LeaderboardRowMapper on GameScore {
         ? Colors.brown.shade100
         : null,
   );
+}
+
+abstract class _Constants {
+  static const double rowGap = 3;
+  static const double horizontalPadding = 12;
+  static const double verticalPadding = 6;
+  static const double rowRadius = 8;
+  static const double medalWidth = 36;
+  static const double medalFontSize = 16;
 }

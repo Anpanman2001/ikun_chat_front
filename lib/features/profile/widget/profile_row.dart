@@ -36,13 +36,24 @@ class ProfileRow extends StatelessWidget {
       prefix: Icon(data.icon),
       title: Text(
         data.label,
-        style: TextStyle(color: theme.colors.mutedForeground, fontSize: 14),
+        style: TextStyle(
+          color: theme.colors.mutedForeground,
+          fontSize: _Constants.labelFontSize,
+        ),
       ),
-      subtitle: Text(data.value, style: const TextStyle(fontSize: 16)),
+      subtitle: Text(
+        data.value,
+        style: const TextStyle(fontSize: _Constants.valueFontSize),
+      ),
       suffix: data.showChevron
           ? Icon(FIcons.chevronRight, color: theme.colors.mutedForeground)
           : null,
       onPress: onTap,
     );
   }
+}
+
+abstract class _Constants {
+  static const double labelFontSize = 14;
+  static const double valueFontSize = 16;
 }

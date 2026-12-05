@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_colors.dart';
 
 /// 福利页顶栏：重置入口与抽奖记录入口。
@@ -15,18 +16,26 @@ class WelfareTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
           onTap: onReset,
-          child: const Icon(Icons.restart_alt, size: 20, color: Colors.grey),
+          child: const Icon(
+            Icons.restart_alt,
+            size: _Constants.resetIconSize,
+            color: Colors.grey,
+          ),
         ),
         GestureDetector(
           onTap: onRecords,
-          child: const Text(
-            '抽奖记录',
-            style: TextStyle(fontSize: 15, color: Colors.black87),
+          child: Text(
+            l10n.welfareRecordsTitle,
+            style: const TextStyle(
+              fontSize: _Constants.recordsFontSize,
+              color: Colors.black87,
+            ),
           ),
         ),
       ],
@@ -40,33 +49,34 @@ class WelfareLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(vertical: _Constants.logoVerticalGap),
       child: RichText(
         text: TextSpan(
           style: const TextStyle(
-            fontSize: 46,
+            fontSize: _Constants.logoFontSize,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF4A4A4A),
-            letterSpacing: 2,
+            color: _Constants.logoColor,
+            letterSpacing: _Constants.logoLetterSpacing,
           ),
-          children: const [
-            TextSpan(text: '每日'),
+          children: [
+            TextSpan(text: l10n.welfareLogoPrefix),
             TextSpan(
-              text: '乐',
-              style: TextStyle(
+              text: l10n.welfareLogoAccent,
+              style: const TextStyle(
                 color: AppColors.brand,
-                fontSize: 50,
+                fontSize: _Constants.logoAccentFontSize,
                 shadows: [
                   Shadow(
-                    color: Color(0xFFB83300),
+                    color: _Constants.logoShadowColor,
                     offset: Offset(1, 3),
                     blurRadius: 4,
                   ),
                 ],
               ),
             ),
-            TextSpan(text: '到'),
+            TextSpan(text: l10n.welfareLogoSuffix),
           ],
         ),
       ),
@@ -83,37 +93,42 @@ class WelfareTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(_Constants.cardPadding),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(_Constants.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: Colors.orange.withValues(alpha: _Constants.shadowAlpha),
+            blurRadius: _Constants.shadowBlur,
+            offset: const Offset(0, _Constants.shadowOffsetY),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 62,
-            height: 62,
+            width: _Constants.thumbnailSize,
+            height: _Constants.thumbnailSize,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(_Constants.thumbnailRadius),
               gradient: const LinearGradient(
-                colors: [Color(0xFFFFD9C0), Color(0xFFFFB98A)],
+                colors: [_Constants.gradientStart, _Constants.gradientEnd],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
             ),
             child: const Center(
-              child: Icon(Icons.celebration, size: 30, color: AppColors.brand),
+              child: Icon(
+                Icons.celebration,
+                size: _Constants.thumbnailIconSize,
+                color: AppColors.brand,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: _Constants.fieldGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,39 +136,80 @@ class WelfareTaskCard extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: _Constants.titleFontSize,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  '得积分，规则详情 ›',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                const SizedBox(height: _Constants.smallGap),
+                Text(
+                  l10n.welfareTaskPointsHint,
+                  style: const TextStyle(
+                    fontSize: _Constants.hintFontSize,
+                    color: Colors.grey,
+                  ),
                 ),
-                const Text(
-                  '需2026/12/04 00:00前完成',
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                Text(
+                  l10n.welfareTaskDeadline,
+                  style: const TextStyle(
+                    fontSize: _Constants.deadlineFontSize,
+                    color: Colors.grey,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: _Constants.smallGap),
           ElevatedButton(
             onPressed: onClaim,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.black87,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(_Constants.buttonRadius),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: _Constants.buttonHorizontalPadding,
+                vertical: _Constants.buttonVerticalPadding,
+              ),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text('领取任务', style: TextStyle(fontSize: 12)),
+            child: Text(
+              l10n.welfareClaimTask,
+              style: const TextStyle(fontSize: _Constants.hintFontSize),
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double resetIconSize = 20;
+  static const double recordsFontSize = 15;
+  static const double logoVerticalGap = 18;
+  static const double logoFontSize = 46;
+  static const double logoAccentFontSize = 50;
+  static const double logoLetterSpacing = 2;
+  static const Color logoColor = Color(0xFF4A4A4A);
+  static const Color logoShadowColor = Color(0xFFB83300);
+  static const double cardPadding = 12;
+  static const double cardRadius = 14;
+  static const double shadowAlpha = 0.06;
+  static const double shadowBlur = 8;
+  static const double shadowOffsetY = 3;
+  static const double thumbnailSize = 62;
+  static const double thumbnailRadius = 10;
+  static const double thumbnailIconSize = 30;
+  static const Color gradientStart = Color(0xFFFFD9C0);
+  static const Color gradientEnd = Color(0xFFFFB98A);
+  static const double fieldGap = 12;
+  static const double smallGap = 4;
+  static const double titleFontSize = 14;
+  static const double hintFontSize = 12;
+  static const double deadlineFontSize = 11;
+  static const double buttonRadius = 18;
+  static const double buttonHorizontalPadding = 14;
+  static const double buttonVerticalPadding = 8;
 }

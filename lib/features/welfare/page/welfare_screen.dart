@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:scratcher/scratcher.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../controller/welfare_controller.dart';
 import '../model/welfare_state.dart';
 import '../widget/welfare_coin.dart';
@@ -84,9 +85,12 @@ class _WelfareViewState extends State<WelfareView>
     super.initState();
     _handController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: const Duration(milliseconds: _Constants.handAnimMs),
     )..repeat();
-    _handAnimation = Tween<double>(begin: -70, end: 70).animate(
+    _handAnimation = Tween<double>(
+      begin: _Constants.handBegin,
+      end: _Constants.handEnd,
+    ).animate(
       CurvedAnimation(parent: _handController, curve: Curves.easeInOut),
     );
   }
@@ -117,9 +121,8 @@ class _WelfareViewState extends State<WelfareView>
         showDialog(
           context: context,
           barrierDismissible: true,
-          builder: (ctx) => WelfarePrizeDialog(
-            data: controller.prizeDialogData,
-          ),
+          builder: (ctx) =>
+              WelfarePrizeDialog(data: controller.prizeDialogData),
         );
       }
       if (current.resetRequested) {
@@ -132,15 +135,15 @@ class _WelfareViewState extends State<WelfareView>
         _scratchKey.currentState?.reset();
       }
       if (current.notice != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(current.notice!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(current.notice!)));
         controller.clearNotice();
       }
       if (current.actionError != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(current.actionError!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(current.actionError!)));
         controller.clearActionError();
       }
     });
@@ -151,7 +154,7 @@ class _WelfareViewState extends State<WelfareView>
     if (context == null) return;
     Scrollable.ensureVisible(
       context,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: _Constants.scrollAnimMs),
       curve: Curves.easeInOut,
     );
   }
@@ -159,24 +162,25 @@ class _WelfareViewState extends State<WelfareView>
   void _showRecords(WelfareController controller) {
     showDialog(
       context: context,
-      builder: (ctx) =>
-          WelfareRecordsDialog(records: controller.recordRows),
+      builder: (ctx) => WelfareRecordsDialog(records: controller.recordRows),
     );
   }
 
   void _spawnParticles(Offset position, bool hasScratchedToday) {
     if (hasScratchedToday) return;
     if (_lastParticlePos != null &&
-        (position - _lastParticlePos!).distance < 18) {
+        (position - _lastParticlePos!).distance < _Constants.spawnDistance) {
       return;
     }
     _lastParticlePos = position;
     final now = DateTime.now();
     final random = Random();
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < _Constants.particlesPerMove; i++) {
       final angle = random.nextDouble() * 2 * pi;
-      final radius = 16 + random.nextDouble() * 10;
-      final speed = 14 + random.nextDouble() * 14;
+      final radius = _Constants.particleRadius +
+          random.nextDouble() * _Constants.particleRadiusJitter;
+      final speed = _Constants.particleSpeed +
+          random.nextDouble() * _Constants.particleSpeedJitter;
       _particles.add(
         _ScratchParticle(
           origin: position + Offset(radius * cos(angle), radius * sin(angle)),
@@ -184,18 +188,20 @@ class _WelfareViewState extends State<WelfareView>
           createdAt: now,
           dx: speed * cos(angle),
           dy: speed * sin(angle),
-          size: random.nextDouble() * 5 + 4,
+          size: random.nextDouble() * _Constants.particleSizeJitter +
+              _Constants.particleSize,
         ),
       );
     }
-    if (_particles.length > 80) {
-      _particles.removeRange(0, _particles.length - 80);
+    if (_particles.length > _Constants.maxParticles) {
+      _particles.removeRange(0, _particles.length - _Constants.maxParticles);
     }
     if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<WelfareController>();
     final state = controller.state;
     _syncState(state);
@@ -204,7 +210,7 @@ class _WelfareViewState extends State<WelfareView>
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFFFF6EC), Color(0xFFFFE6CC), Color(0xFFFFF7F0)],
+            colors: [_Constants.bgStart, _Constants.bgMid, _Constants.bgEnd],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -214,58 +220,75 @@ class _WelfareViewState extends State<WelfareView>
               ? const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(
                   controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: _Constants.horizontalPadding,
+                  ),
                   child: Column(
                     children: [
-                      const SizedBox(height: 8),
+                      const SizedBox(height: _Constants.smallGap),
                       WelfareTopBar(
                         onReset: controller.resetAll,
                         onRecords: () => _showRecords(controller),
                       ),
                       const WelfareLogo(),
                       WelfareTipBubble(data: controller.tipData),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: _Constants.sectionGap),
                       _buildScratchCard(controller, state),
-                      const SizedBox(height: 16),
-                      const Text(
-                        '有机会刮出以下奖品',
-                        style: TextStyle(fontSize: 13, color: Colors.grey),
+                      const SizedBox(height: _Constants.fieldGap),
+                      Text(
+                        l10n.welfarePrizeListHint,
+                        style: const TextStyle(
+                          fontSize: _Constants.hintFontSize,
+                          color: Colors.grey,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: _Constants.fieldGap),
                       WelfarePrizePreview(data: controller.prizePreviewData),
-                      const SizedBox(height: 14),
-                      const Text(
-                        '每日1次抽奖机会，详见活动规则',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      const SizedBox(height: _Constants.fieldGap),
+                      Text(
+                        l10n.welfareDailyChanceHint,
+                        style: const TextStyle(
+                          fontSize: _Constants.deadlineFontSize,
+                          color: Colors.grey,
+                        ),
                       ),
-                      const Text(
-                        '本次活动时间：2026年7月1日-2026年12月31日',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                      Text(
+                        l10n.welfareActivityPeriod,
+                        style: const TextStyle(
+                          fontSize: _Constants.tinyFontSize,
+                          color: Colors.grey,
+                        ),
                       ),
-                      const SizedBox(height: 24),
-                      Container(key: _tasksKey, child: _buildTasksSection()),
+                      const SizedBox(height: _Constants.sectionGap),
+                      Container(key: _tasksKey, child: _buildTasksSection(l10n)),
                       if (state.hasScratchedToday) ...[
-                        const SizedBox(height: 20),
+                        const SizedBox(height: _Constants.sectionGap),
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFF0531F),
+                              backgroundColor: _Constants.accentColor,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28),
+                                borderRadius: BorderRadius.circular(
+                                  _Constants.shareButtonRadius,
+                                ),
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: _Constants.shareButtonPadding,
+                              ),
                             ),
-                            child: const Text(
-                              '分享给好友',
-                              style: TextStyle(fontSize: 16),
+                            child: Text(
+                              l10n.welfareShare,
+                              style: const TextStyle(
+                                fontSize: _Constants.shareFontSize,
+                              ),
                             ),
                           ),
                         ),
                       ],
-                      const SizedBox(height: 24),
+                      const SizedBox(height: _Constants.sectionGap),
                     ],
                   ),
                 ),
@@ -280,12 +303,12 @@ class _WelfareViewState extends State<WelfareView>
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(_Constants.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.12),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+            color: Colors.orange.withValues(alpha: _Constants.cardShadowAlpha),
+            blurRadius: _Constants.cardShadowBlur,
+            offset: const Offset(0, _Constants.cardShadowOffsetY),
           ),
         ],
       ),
@@ -293,7 +316,7 @@ class _WelfareViewState extends State<WelfareView>
       child: Column(
         children: [
           SizedBox(
-            height: 250,
+            height: _Constants.scratchHeight,
             child: Listener(
               onPointerDown: (event) =>
                   _spawnParticles(event.localPosition, false),
@@ -303,10 +326,10 @@ class _WelfareViewState extends State<WelfareView>
                 children: [
                   Scratcher(
                     key: _scratchKey,
-                    brushSize: 34,
-                    threshold: 45,
+                    brushSize: _Constants.brushSize,
+                    threshold: _Constants.scratchThreshold,
                     accuracy: ScratchAccuracy.low,
-                    color: const Color(0xFFF0531F),
+                    color: _Constants.accentColor,
                     onScratchStart: () {
                       if (!_hasStartedScratch) {
                         setState(() => _hasStartedScratch = true);
@@ -321,7 +344,9 @@ class _WelfareViewState extends State<WelfareView>
                     child: IgnorePointer(
                       child: AnimatedOpacity(
                         opacity: (1 - state.progress / 100).clamp(0.0, 1.0),
-                        duration: const Duration(milliseconds: 200),
+                        duration: const Duration(
+                          milliseconds: _Constants.fadeAnimMs,
+                        ),
                         child: _buildCoverHint(),
                       ),
                     ),
@@ -330,57 +355,63 @@ class _WelfareViewState extends State<WelfareView>
               ),
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: _Constants.cardBottomGap),
         ],
       ),
     );
   }
 
   Widget _buildCompletedCard(WelfareState state) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF0531F),
-        borderRadius: BorderRadius.circular(18),
+        color: _Constants.accentColor,
+        borderRadius: BorderRadius.circular(_Constants.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+            color: Colors.orange.withValues(alpha: _Constants.cardShadowAlpha),
+            blurRadius: _Constants.cardShadowBlur,
+            offset: const Offset(0, _Constants.cardShadowOffsetY),
           ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          const SizedBox(height: 48),
-          const Text(
-            '今日份快乐已送达',
-            style: TextStyle(
+          const SizedBox(height: _Constants.completedTopGap),
+          Text(
+            l10n.welfareCompletedTitle,
+            style: const TextStyle(
               color: Colors.white,
-              fontSize: 20,
+              fontSize: _Constants.completedTitleFontSize,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: _Constants.fieldGap),
           OutlinedButton(
             onPressed: _scrollToTasks,
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Colors.white),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(_Constants.pillRadius),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: _Constants.moreChancesHorizontalPadding,
+                vertical: _Constants.smallGap,
+              ),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
-              '获得更多抽奖机会',
-              style: TextStyle(color: Colors.white, fontSize: 13),
+            child: Text(
+              l10n.welfareMoreChances,
+              style: const TextStyle(color: Colors.white, fontSize: _Constants.hintFontSize),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: _Constants.cardBottomGap),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(
+              horizontal: _Constants.horizontalPadding,
+            ),
             child: Row(
               children: const [
                 SizedBox(width: 10),
@@ -390,31 +421,34 @@ class _WelfareViewState extends State<WelfareView>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: _Constants.horizontalPadding,
+              vertical: _Constants.cardBottomGap,
+            ),
             child: Row(
               children: [
                 Container(
-                  width: 72,
-                  height: 72,
+                  width: _Constants.completedCoinBox,
+                  height: _Constants.completedCoinBox,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(_Constants.smallRadius),
                   ),
                   child: Center(
                     child: WelfareCoin(
                       number: state.todayCoin,
-                      size: 52,
+                      size: _Constants.completedCoinSize,
                       showConfetti: false,
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: _Constants.fieldGap),
                 Expanded(
                   child: Text(
-                    '恭喜！${widget.userName}',
+                    l10n.welfareCongrats(widget.userName),
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 17,
+                      fontSize: _Constants.completedNameFontSize,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -434,18 +468,21 @@ class _WelfareViewState extends State<WelfareView>
         builder: (context, _) {
           final now = DateTime.now();
           _particles.removeWhere(
-            (p) => now.difference(p.createdAt).inMilliseconds > 1000,
+            (p) =>
+                now.difference(p.createdAt).inMilliseconds >
+                _Constants.particleLifeMs,
           );
           return Stack(
             children: _particles.map((p) {
               final elapsed =
-                  now.difference(p.createdAt).inMilliseconds / 1000.0;
+                  now.difference(p.createdAt).inMilliseconds /
+                  _Constants.particleLifeMs;
               final life = (1 - elapsed).clamp(0.0, 1.0);
               return Positioned(
                 left: p.origin.dx + p.dx * elapsed,
                 top: p.origin.dy + p.dy * elapsed,
                 child: Opacity(
-                  opacity: life * 0.95,
+                  opacity: life * _Constants.particleOpacity,
                   child: Container(
                     width: p.size,
                     height: p.size,
@@ -454,8 +491,10 @@ class _WelfareViewState extends State<WelfareView>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: p.color.withValues(alpha: 0.6),
-                          blurRadius: 8,
+                          color: p.color.withValues(
+                            alpha: _Constants.particleGlowAlpha,
+                          ),
+                          blurRadius: _Constants.particleGlowBlur,
                         ),
                       ],
                     ),
@@ -470,23 +509,24 @@ class _WelfareViewState extends State<WelfareView>
   }
 
   Widget _buildCoverHint() {
+    final l10n = AppLocalizations.of(context);
     return Stack(
       children: [
         Positioned.fill(
           child: Opacity(
-            opacity: 0.10,
+            opacity: _Constants.watermarkOpacity,
             child: GridView.count(
-              crossAxisCount: 3,
+              crossAxisCount: _Constants.watermarkColumns,
               physics: const NeverScrollableScrollPhysics(),
               children: List.generate(
-                12,
+                _Constants.watermarkCount,
                 (i) => Center(
                   child: Transform.rotate(
-                    angle: -0.5,
-                    child: const Text(
-                      'ONVO',
-                      style: TextStyle(
-                        fontSize: 42,
+                    angle: _Constants.watermarkAngle,
+                    child: Text(
+                      l10n.welfareWatermark,
+                      style: const TextStyle(
+                        fontSize: _Constants.watermarkFontSize,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
                         letterSpacing: 4,
@@ -504,7 +544,7 @@ class _WelfareViewState extends State<WelfareView>
             children: [
               AnimatedOpacity(
                 opacity: _hasStartedScratch ? 0 : 1,
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: _Constants.fadeAnimMs),
                 child: AnimatedBuilder(
                   animation: _handAnimation,
                   builder: (context, child) {
@@ -515,26 +555,28 @@ class _WelfareViewState extends State<WelfareView>
                   },
                   child: const Icon(
                     Icons.touch_app,
-                    size: 54,
+                    size: _Constants.handIconSize,
                     color: Colors.white,
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: _Constants.dividerGap),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 5,
+                  horizontal: _Constants.scratchLabelHorizontalPadding,
+                  vertical: _Constants.scratchLabelVerticalPadding,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(20),
+                  color: Colors.white.withValues(
+                    alpha: _Constants.scratchLabelAlpha,
+                  ),
+                  borderRadius: BorderRadius.circular(_Constants.pillRadius),
                 ),
-                child: const Text(
-                  '刮奖区',
-                  style: TextStyle(
+                child: Text(
+                  l10n.welfareScratchArea,
+                  style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 17,
+                    fontSize: _Constants.scratchLabelFontSize,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -547,38 +589,113 @@ class _WelfareViewState extends State<WelfareView>
   }
 
   Widget _buildPrizeReveal(WelfareState state) {
-    final coin = state.hasScratchedToday ? state.todayCoin : state.pendingCoin;
+    final coin =
+        state.hasScratchedToday ? state.todayCoin : state.pendingCoin;
     return Container(
-      color: const Color(0xFFFFF0E2),
+      color: _Constants.revealColor,
       child: Center(
         child: WelfareCoin(
           number: coin,
-          size: 118,
+          size: _Constants.revealCoinSize,
           showConfetti: state.hasScratchedToday,
         ),
       ),
     );
   }
 
-  Widget _buildTasksSection() {
+  Widget _buildTasksSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
+          children: [
             Text(
-              '做任务领福利',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              l10n.welfareTasksTitle,
+              style: const TextStyle(
+                fontSize: _Constants.tasksTitleFontSize,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            Text('历史任务', style: TextStyle(fontSize: 14, color: Colors.grey)),
+            Text(
+              l10n.welfareHistoryTasks,
+              style: const TextStyle(
+                fontSize: _Constants.fieldGap,
+                color: Colors.grey,
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 14),
-        const WelfareTaskCard(title: '分享L60交付12万台海报'),
-        const SizedBox(height: 12),
-        const WelfareTaskCard(title: '分享11月交付量海报'),
+        const SizedBox(height: _Constants.fieldGap),
+        WelfareTaskCard(title: l10n.welfareTaskShareL60),
+        const SizedBox(height: _Constants.smallGap),
+        WelfareTaskCard(title: l10n.welfareTaskShareNov),
       ],
     );
   }
+}
+
+abstract class _Constants {
+  static const int handAnimMs = 2200;
+  static const double handBegin = -70;
+  static const double handEnd = 70;
+  static const int scrollAnimMs = 400;
+  static const double spawnDistance = 18;
+  static const int particlesPerMove = 2;
+  static const double particleRadius = 16;
+  static const double particleRadiusJitter = 10;
+  static const double particleSpeed = 14;
+  static const double particleSpeedJitter = 14;
+  static const double particleSizeJitter = 5;
+  static const double particleSize = 4;
+  static const int maxParticles = 80;
+  static const int particleLifeMs = 1000;
+  static const double particleOpacity = 0.95;
+  static const double particleGlowAlpha = 0.6;
+  static const double particleGlowBlur = 8;
+  static const Color bgStart = Color(0xFFFFF6EC);
+  static const Color bgMid = Color(0xFFFFE6CC);
+  static const Color bgEnd = Color(0xFFFFF7F0);
+  static const Color accentColor = Color(0xFFF0531F);
+  static const double horizontalPadding = 20;
+  static const double smallGap = 8;
+  static const double sectionGap = 24;
+  static const double fieldGap = 16;
+  static const double hintFontSize = 13;
+  static const double deadlineFontSize = 12;
+  static const double tinyFontSize = 11;
+  static const double cardRadius = 18;
+  static const double cardShadowAlpha = 0.12;
+  static const double cardShadowBlur = 16;
+  static const double cardShadowOffsetY = 8;
+  static const double scratchHeight = 250;
+  static const double brushSize = 34;
+  static const double scratchThreshold = 45;
+  static const int fadeAnimMs = 200;
+  static const double cardBottomGap = 22;
+  static const double completedTopGap = 48;
+  static const double completedTitleFontSize = 20;
+  static const double pillRadius = 24;
+  static const double moreChancesHorizontalPadding = 20;
+  static const double completedCoinBox = 72;
+  static const double completedCoinSize = 52;
+  static const double completedNameFontSize = 17;
+  static const double smallRadius = 8;
+  static const double shareButtonRadius = 28;
+  static const double shareButtonPadding = 16;
+  static const double shareFontSize = 16;
+  static const double watermarkOpacity = 0.10;
+  static const int watermarkColumns = 3;
+  static const int watermarkCount = 12;
+  static const double watermarkAngle = -0.5;
+  static const double watermarkFontSize = 42;
+  static const double handIconSize = 54;
+  static const double dividerGap = 6;
+  static const double scratchLabelHorizontalPadding = 16;
+  static const double scratchLabelVerticalPadding = 5;
+  static const double scratchLabelAlpha = 0.22;
+  static const double scratchLabelFontSize = 17;
+  static const Color revealColor = Color(0xFFFFF0E2);
+  static const double revealCoinSize = 118;
+  static const double tasksTitleFontSize = 18;
 }

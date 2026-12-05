@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
+import '../../../utils/lottie_helper.dart';
 import '../controller/game_controller.dart';
 import '../model/game_state.dart';
 import '../widget/game_cell.dart';
 import '../widget/game_header.dart';
 import '../widget/leaderboard_dialog.dart';
-import '../../../utils/lottie_helper.dart';
 
 /// 游戏页入口：注入 Controller。
 class GameScreen extends StatelessWidget {
@@ -61,7 +62,7 @@ class _GameViewState extends State<GameView> {
   }
 
   void _showGameOverDialog(GameController controller) {
-    final theme = FTheme.of(context);
+    final l10n = AppLocalizations.of(context);
     final score = controller.state.score;
     final bestScore = controller.state.bestScore;
 
@@ -69,30 +70,35 @@ class _GameViewState extends State<GameView> {
       context: context,
       barrierDismissible: false,
       builder: (ctx, style, animation) => FDialog(
-        title: const Text('游戏结束！'),
+        title: Text(l10n.gameOverTitle),
         body: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: 100,
+              height: _Constants.trophyHeight,
               child: LottieHelper.network(
                 LottieHelper.trophy,
                 placeholder: Icon(
                   FIcons.trophy,
-                  size: 64,
-                  color: const Color(0xFFFFC107),
+                  size: _Constants.trophyIconSize,
+                  color: _Constants.trophyColor,
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: _Constants.smallGap),
             Text(
-              '本次得分：$score',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              l10n.gameScoreCurrent(score),
+              style: const TextStyle(
+                fontSize: _Constants.scoreFontSize,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: _Constants.smallGap),
             Text(
-              '历史最高：$bestScore',
-              style: TextStyle(color: theme.colors.mutedForeground),
+              l10n.gameScoreBest(bestScore),
+              style: TextStyle(
+                color: FTheme.of(context).colors.mutedForeground,
+              ),
             ),
           ],
         ),
@@ -100,19 +106,19 @@ class _GameViewState extends State<GameView> {
           FButton(
             variant: FButtonVariant.ghost,
             onPress: controller.submitScore,
-            child: const Text('提交分数'),
+            child: Text(l10n.gameSubmitScore),
           ),
           FButton(
             variant: FButtonVariant.ghost,
             onPress: _showLeaderboard,
-            child: const Text('查看排行榜'),
+            child: Text(l10n.gameViewLeaderboard),
           ),
           FButton(
             onPress: () {
               Navigator.of(ctx).pop();
               controller.startGame();
             },
-            child: const Text('再来一局'),
+            child: Text(l10n.gamePlayAgain),
           ),
         ],
       ),
@@ -129,29 +135,30 @@ class _GameViewState extends State<GameView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<GameController>();
     final state = controller.state;
     _syncState(state);
 
     return FScaffold(
       header: FHeader.nested(
-        title: const Text('打地鼠'),
+        title: Text(l10n.gameTitle),
         titleAlignment: Alignment.center,
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(_Constants.pagePadding),
           child: Stack(
             children: [
               Column(
                 children: [
                   GameHeader(data: controller.headerData),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: _Constants.sectionGap),
                   Expanded(
                     child: GridView.count(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
+                      crossAxisCount: _Constants.gridColumns,
+                      mainAxisSpacing: _Constants.gridSpacing,
+                      crossAxisSpacing: _Constants.gridSpacing,
                       children: controller.cells
                           .map(
                             (cell) => GameCell(
@@ -164,44 +171,48 @@ class _GameViewState extends State<GameView> {
                   ),
                   if (!state.playing) ...[
                     Text(
-                      '最高分: ${state.bestScore}',
+                      l10n.gameBestScore(state.bestScore),
                       style: TextStyle(
                         color: FTheme.of(context).colors.mutedForeground,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: _Constants.fieldGap),
                     SizedBox(
                       width: double.infinity,
                       child: FButton(
                         onPress: controller.startGame,
                         size: FButtonSizeVariant.lg,
                         prefix: const Icon(FIcons.play),
-                        child: const Text(
-                          '开始游戏',
-                          style: TextStyle(fontSize: 18),
+                        child: Text(
+                          l10n.gameStart,
+                          style: const TextStyle(
+                            fontSize: _Constants.startFontSize,
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: _Constants.fieldGapLarge),
                   ],
                 ],
               ),
               if (state.popupScore > 0)
                 Positioned(
-                  top: MediaQuery.of(context).size.height * 0.25,
+                  top: MediaQuery.of(context).size.height * _Constants.popupTopRatio,
                   left: 0,
                   right: 0,
                   child: Center(
                     child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 1.4, end: 1.0),
-                      duration: const Duration(milliseconds: 500),
+                      tween: Tween(begin: _Constants.popupScaleBegin, end: 1),
+                      duration: const Duration(
+                        milliseconds: _Constants.popupAnimMs,
+                      ),
                       curve: Curves.elasticOut,
                       builder: (context, scale, child) =>
                           Transform.scale(scale: scale, child: child),
                       child: Text(
-                        '+${state.popupScore}',
-                        style: TextStyle(
-                          fontSize: 36,
+                        l10n.gameScorePopup(state.popupScore),
+                        style: const TextStyle(
+                          fontSize: _Constants.popupFontSize,
                           fontWeight: FontWeight.bold,
                           color: Colors.orange,
                         ),
@@ -209,20 +220,20 @@ class _GameViewState extends State<GameView> {
                     ),
                   ),
                 ),
-              if (state.comboDisplay >= 3)
+              if (state.comboDisplay >= _Constants.comboVisibleThreshold)
                 Positioned(
-                  top: MediaQuery.of(context).size.height * 0.65,
+                  top: MediaQuery.of(context).size.height * _Constants.comboTopRatio,
                   left: 0,
                   right: 0,
                   child: Center(
                     child: Text(
-                      'Combo x${state.comboDisplay}',
+                      l10n.gameCombo(state.comboDisplay),
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: _Constants.comboFontSize,
                         fontWeight: FontWeight.bold,
-                        color: state.comboDisplay >= 10
+                        color: state.comboDisplay >= _Constants.comboPurpleThreshold
                             ? Colors.purple
-                            : state.comboDisplay >= 5
+                            : state.comboDisplay >= _Constants.comboRedThreshold
                             ? Colors.red
                             : Colors.orange,
                         shadows: const [
@@ -238,4 +249,28 @@ class _GameViewState extends State<GameView> {
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const double pagePadding = 16;
+  static const double sectionGap = 24;
+  static const int gridColumns = 3;
+  static const double gridSpacing = 16;
+  static const double fieldGap = 12;
+  static const double fieldGapLarge = 16;
+  static const double trophyHeight = 100;
+  static const double trophyIconSize = 64;
+  static const Color trophyColor = Color(0xFFFFC107);
+  static const double smallGap = 8;
+  static const double scoreFontSize = 20;
+  static const double startFontSize = 18;
+  static const double popupTopRatio = 0.25;
+  static const double comboTopRatio = 0.65;
+  static const double popupScaleBegin = 1.4;
+  static const int popupAnimMs = 500;
+  static const double popupFontSize = 36;
+  static const double comboFontSize = 24;
+  static const int comboVisibleThreshold = 3;
+  static const int comboPurpleThreshold = 10;
+  static const int comboRedThreshold = 5;
 }

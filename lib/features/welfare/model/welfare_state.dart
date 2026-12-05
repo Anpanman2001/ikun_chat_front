@@ -10,6 +10,8 @@ class WelfareState {
     this.lastScratchDate,
     this.records = const [],
     this.pendingPrize = '',
+    this.pendingIcon = '🎁',
+    this.prizeIcon = '🎁',
     this.pendingCoin = '5',
     this.progress = 0,
     this.prizeWon = false,
@@ -27,6 +29,8 @@ class WelfareState {
   final String? lastScratchDate;
   final List<Map<String, dynamic>> records;
   final String pendingPrize;
+  final String pendingIcon;
+  final String prizeIcon;
   final String pendingCoin;
   final double progress;
   final bool prizeWon;
@@ -44,6 +48,8 @@ class WelfareState {
     String? lastScratchDate,
     List<Map<String, dynamic>>? records,
     String? pendingPrize,
+    String? pendingIcon,
+    String? prizeIcon,
     String? pendingCoin,
     double? progress,
     bool? prizeWon,
@@ -66,6 +72,8 @@ class WelfareState {
           : (lastScratchDate ?? this.lastScratchDate),
       records: records ?? this.records,
       pendingPrize: pendingPrize ?? this.pendingPrize,
+      pendingIcon: pendingIcon ?? this.pendingIcon,
+      prizeIcon: prizeIcon ?? this.prizeIcon,
       pendingCoin: pendingCoin ?? this.pendingCoin,
       progress: progress ?? this.progress,
       prizeWon: prizeWon ?? this.prizeWon,

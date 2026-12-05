@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../model/register_state.dart';
 import '../service/auth_repository.dart';
 
@@ -49,7 +50,7 @@ class RegisterController extends ChangeNotifier {
         _state = _state.copyWith(
           loading: false,
           validationFailed: true,
-          failureMessage: result.errorMessage ?? '注册失败',
+          failureMessage: result.errorMessage ?? AppL10n.require.registerFailed,
         );
       }
     } catch (e) {
@@ -58,7 +59,7 @@ class RegisterController extends ChangeNotifier {
       _state = _state.copyWith(
         loading: false,
         validationFailed: true,
-        failureMessage: '注册失败: $e',
+        failureMessage: AppL10n.require.registerFailedDetail('$e'),
       );
     }
     notifyListeners();
@@ -69,23 +70,24 @@ class RegisterController extends ChangeNotifier {
     required String password,
     required String confirmPassword,
   }) {
+    final l10n = AppL10n.require;
     final trimmed = username.trim();
     final usernameError = trimmed.isEmpty
-        ? '请输入用户名'
-        : trimmed.length < 2
-        ? '用户名至少 2 个字符'
-        : trimmed.length > 32
-        ? '用户名最多 32 个字符'
+        ? l10n.commonUsernameRequired
+        : trimmed.length < _Constants.usernameMinLength
+        ? l10n.registerUsernameTooShort
+        : trimmed.length > _Constants.usernameMaxLength
+        ? l10n.registerUsernameTooLong
         : null;
     final passwordError = password.isEmpty
-        ? '请输入密码'
-        : password.length < 6
-        ? '密码至少 6 位'
+        ? l10n.commonPasswordRequired
+        : password.length < _Constants.passwordMinLength
+        ? l10n.registerPasswordTooShort
         : null;
     final confirmError = confirmPassword.isEmpty
-        ? '请再次输入密码'
+        ? l10n.commonConfirmPasswordRequired
         : confirmPassword != password
-        ? '两次密码输入不一致'
+        ? l10n.registerPasswordMismatch
         : null;
 
     _state = _state.copyWith(
@@ -111,4 +113,10 @@ class RegisterController extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+abstract class _Constants {
+  static const int usernameMinLength = 2;
+  static const int usernameMaxLength = 32;
+  static const int passwordMinLength = 6;
 }

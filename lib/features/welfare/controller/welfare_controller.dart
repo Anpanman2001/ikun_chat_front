@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../model/welfare_state.dart';
 import '../service/welfare_repository.dart';
 import '../widget/welfare_prize_dialog.dart';
@@ -101,6 +102,8 @@ class WelfareController extends ChangeNotifier {
       todayPrize: todayPrize,
       todayCoin: todayCoin,
       pendingPrize: next['name']!,
+      pendingIcon: next['icon']!,
+      prizeIcon: hasScratched ? _state.prizeIcon : next['icon']!,
       pendingCoin: next['coin']!,
     );
     notifyListeners();
@@ -113,15 +116,18 @@ class WelfareController extends ChangeNotifier {
       final next = _repository.pickPrize();
       _state = WelfareState(
         pendingPrize: next['name']!,
+        pendingIcon: next['icon']!,
         pendingCoin: next['coin']!,
         resetRequested: true,
-        notice: '已重置今日刮卡与签到数据',
+        notice: AppL10n.require.welfareResetSuccess,
       );
       notifyListeners();
     } catch (e) {
       debugPrint('重置签到数据失败: $e');
       if (_disposed) return;
-      _state = _state.copyWith(actionError: '重置失败: $e');
+      _state = _state.copyWith(
+        actionError: AppL10n.require.welfareResetFailedDetail('$e'),
+      );
       notifyListeners();
     }
   }
@@ -131,7 +137,7 @@ class WelfareController extends ChangeNotifier {
 
     _state = _state.copyWith(progress: value);
     notifyListeners();
-    if (value < 45) return;
+    if (value < _Constants.prizeThreshold) return;
 
     final newStreak = _state.lastScratchDate == _yesterday
         ? _state.streak + 1
@@ -141,8 +147,9 @@ class WelfareController extends ChangeNotifier {
       hasScratchedToday: true,
       todayPrize: _state.pendingPrize,
       todayCoin: _state.pendingCoin,
+      prizeIcon: _state.pendingIcon,
       streak: newStreak,
-      progress: 100,
+      progress: _Constants.maxProgress,
       prizeWon: true,
     );
     notifyListeners();
@@ -158,7 +165,7 @@ class WelfareController extends ChangeNotifier {
       'time': timeStr,
       'prize': _state.todayPrize,
       'coin': _state.todayCoin,
-      'icon': _state.todayPrize.contains('积分') ? '🪙' : '⚡',
+      'icon': _state.prizeIcon,
     };
     final records = [record, ..._state.records];
 
@@ -174,7 +181,9 @@ class WelfareController extends ChangeNotifier {
     } catch (e) {
       debugPrint('保存签到记录失败: $e');
       if (_disposed) return;
-      _state = _state.copyWith(actionError: '保存记录失败: $e');
+      _state = _state.copyWith(
+        actionError: AppL10n.require.welfareSaveRecordFailedDetail('$e'),
+      );
       notifyListeners();
     }
   }
@@ -190,4 +199,9 @@ class WelfareController extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+abstract class _Constants {
+  static const double prizeThreshold = 45;
+  static const double maxProgress = 100;
 }

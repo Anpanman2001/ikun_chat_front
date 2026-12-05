@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/login_controller.dart';
 import '../model/login_state.dart';
@@ -42,7 +43,7 @@ class _LoginViewState extends State<LoginView>
     super.initState();
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: _Constants.shakeDurationMs),
     );
     _videoController = VideoPlayerController.asset('assets/kunkun.mp4')
       ..initialize().then((_) {
@@ -107,6 +108,7 @@ class _LoginViewState extends State<LoginView>
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<LoginController>();
     final state = controller.state;
     _syncState(state);
@@ -130,53 +132,57 @@ class _LoginViewState extends State<LoginView>
             Positioned.fill(child: Container(color: theme.colors.background)),
 
           Positioned.fill(
-            child: Container(color: Colors.black.withValues(alpha: 0.45)),
+            child: Container(
+              color: Colors.black.withValues(alpha: _Constants.overlayAlpha),
+            ),
           ),
 
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: _Constants.horizontalPadding,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      height: 120,
+                      height: _Constants.artHeight,
                       child: LottieHelper.network(
                         LottieHelper.chatBubble,
                         placeholder: Icon(
                           FIcons.messagesSquare,
-                          size: 80,
+                          size: _Constants.artIconSize,
                           color: Colors.white,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: _Constants.smallGap),
                     Text(
-                      'IKUN',
+                      l10n.loginBrand,
                       textAlign: TextAlign.center,
                       style: theme.typography.xl3.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: _Constants.smallGap),
                     Text(
-                      '黑子和陈老表不能用',
+                      l10n.loginSubtitle,
                       textAlign: TextAlign.center,
                       style: theme.typography.sm.copyWith(
                         color: Colors.white70,
                       ),
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: _Constants.sectionGap),
 
                     FTextField(
                       control: FTextFieldControl.managed(
                         controller: _usernameController,
                       ),
-                      label: const Text('坤名'),
-                      hint: '请输入坤名ID，要English',
+                      label: Text(l10n.loginUsernameLabel),
+                      hint: l10n.loginUsernameHint,
                       error: state.usernameError != null
                           ? Text(state.usernameError!)
                           : null,
@@ -184,28 +190,28 @@ class _LoginViewState extends State<LoginView>
                       prefixBuilder: (context, style, variants) =>
                           const Icon(FIcons.user),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: _Constants.fieldGap),
 
                     FTextField.password(
                       control: FTextFieldControl.managed(
                         controller: _passwordController,
                       ),
-                      label: const Text('密码'),
-                      hint: '请输入密码',
+                      label: Text(l10n.commonPasswordLabel),
+                      hint: l10n.commonPasswordHint,
                       error: state.passwordError != null
                           ? Text(state.passwordError!)
                           : null,
                       textInputAction: TextInputAction.done,
                       onSubmit: (_) => _login(),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: _Constants.fieldGapLarge),
 
                     AnimatedBuilder(
                       animation: _shakeController,
                       builder: (context, child) {
                         final offset =
                             (_shakeController.value * 2 - 1) *
-                            6 *
+                            _Constants.shakeAmplitude *
                             (1 - _shakeController.value).abs();
                         return Transform.translate(
                           offset: Offset(offset, 0),
@@ -213,34 +219,38 @@ class _LoginViewState extends State<LoginView>
                         );
                       },
                       child: SizedBox(
-                        height: 48,
+                        height: _Constants.buttonHeight,
                         child: FButton(
                           onPress: state.loading ? null : _login,
                           size: FButtonSizeVariant.lg,
                           child: state.loading
-                              ? LottieHelper.loadingIndicator(size: 28)
-                              : const Text(
-                                  '登 录',
-                                  style: TextStyle(fontSize: 16),
+                              ? LottieHelper.loadingIndicator(
+                                  size: _Constants.buttonLoadingSize,
+                                )
+                              : Text(
+                                  l10n.loginSubmit,
+                                  style: const TextStyle(
+                                    fontSize: _Constants.buttonFontSize,
+                                  ),
                                 ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: _Constants.fieldGap),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          '还没有账号？',
-                          style: TextStyle(color: Colors.white70),
+                        Text(
+                          l10n.loginNoAccount,
+                          style: const TextStyle(color: Colors.white70),
                         ),
                         FButton(
                           variant: FButtonVariant.ghost,
                           onPress: () => Navigator.of(
                             context,
                           ).pushNamed(AppRoutes.register),
-                          child: const Text('立即注册'),
+                          child: Text(l10n.loginGoRegister),
                         ),
                       ],
                     ),
@@ -253,4 +263,20 @@ class _LoginViewState extends State<LoginView>
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const int shakeDurationMs = 400;
+  static const double overlayAlpha = 0.45;
+  static const double horizontalPadding = 32;
+  static const double artHeight = 120;
+  static const double artIconSize = 80;
+  static const double smallGap = 8;
+  static const double sectionGap = 40;
+  static const double fieldGap = 16;
+  static const double fieldGapLarge = 24;
+  static const double shakeAmplitude = 6;
+  static const double buttonHeight = 48;
+  static const double buttonLoadingSize = 28;
+  static const double buttonFontSize = 16;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../model/shell_state.dart';
 import '../widget/shell_navigation.dart';
 
@@ -18,15 +19,24 @@ class ShellController extends ChangeNotifier {
     if (!_disposed) super.notifyListeners();
   }
 
-  ShellNavigationData get navigationData => ShellNavigationData(
-    index: _state.currentIndex,
-    items: const [
-      ShellNavigationItemData(icon: FIcons.messagesSquare, label: '聊天'),
-      ShellNavigationItemData(icon: FIcons.gamepad2, label: '游戏'),
-      ShellNavigationItemData(icon: Icons.card_giftcard, label: '福利'),
-      ShellNavigationItemData(icon: FIcons.user, label: '我的'),
-    ],
-  );
+  ShellNavigationData get navigationData {
+    final l10n = AppL10n.require;
+    return ShellNavigationData(
+      index: _state.currentIndex,
+      items: [
+        ShellNavigationItemData(
+          icon: FIcons.messagesSquare,
+          label: l10n.tabChat,
+        ),
+        ShellNavigationItemData(icon: FIcons.gamepad2, label: l10n.tabGame),
+        ShellNavigationItemData(
+          icon: Icons.card_giftcard,
+          label: l10n.tabWelfare,
+        ),
+        ShellNavigationItemData(icon: FIcons.user, label: l10n.tabProfile),
+      ],
+    );
+  }
 
   void changeTab(int index) {
     if (index == _state.currentIndex || index < 0 || index > 3) return;

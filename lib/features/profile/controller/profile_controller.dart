@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 
+import '../../../core/localization/app_l10n.dart';
 import '../../auth/service/auth_service.dart';
 import '../model/profile_state.dart';
 import '../service/profile_repository.dart';
@@ -40,27 +41,33 @@ class ProfileController extends ChangeNotifier {
   // ViewModel：把 model 转换成 widget 可直接消费的数据
   // ---------------------------------------------------------------------------
 
-  ProfileHeaderData get headerData => ProfileHeaderData(
-    avatarUrl: _state.profile?.avatarUrl,
-    userName: _state.profile?.nickname ?? userName,
-    hint: '点击修改头像，长按旋转',
-  );
+  ProfileHeaderData get headerData {
+    final l10n = AppL10n.require;
+    return ProfileHeaderData(
+      avatarUrl: _state.profile?.avatarUrl,
+      userName: _state.profile?.nickname ?? userName,
+      hint: l10n.profileAvatarHint,
+    );
+  }
 
-  List<ProfileRowData> get rows => [
-    ProfileRowData(
-      kind: ProfileRowKind.nickname,
-      icon: FIcons.idCard,
-      label: '昵称',
-      value: _state.profile?.nickname ?? '',
-      showChevron: true,
-    ),
-    ProfileRowData(
-      kind: ProfileRowKind.username,
-      icon: FIcons.user,
-      label: '账号',
-      value: _state.profile?.username ?? userName,
-    ),
-  ];
+  List<ProfileRowData> get rows {
+    final l10n = AppL10n.require;
+    return [
+      ProfileRowData(
+        kind: ProfileRowKind.nickname,
+        icon: FIcons.idCard,
+        label: l10n.profileNicknameLabel,
+        value: _state.profile?.nickname ?? '',
+        showChevron: true,
+      ),
+      ProfileRowData(
+        kind: ProfileRowKind.username,
+        icon: FIcons.user,
+        label: l10n.profileUsernameLabel,
+        value: _state.profile?.username ?? userName,
+      ),
+    ];
+  }
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -80,7 +87,7 @@ class ProfileController extends ChangeNotifier {
       if (_disposed) return;
       _state = _state.copyWith(
         loading: false,
-        errorMessage: '加载失败，下拉刷新重试',
+        errorMessage: AppL10n.require.profileLoadError,
       );
     }
     notifyListeners();
@@ -94,13 +101,15 @@ class ProfileController extends ChangeNotifier {
       final current = _state.profile;
       _state = _state.copyWith(
         profile: current?.copyWith(nickname: updated),
-        notice: '昵称修改成功',
+        notice: AppL10n.require.profileNicknameUpdated,
       );
       notifyListeners();
     } catch (e) {
       debugPrint('修改昵称失败: $e');
       if (_disposed) return;
-      _state = _state.copyWith(actionError: '修改失败: $e');
+      _state = _state.copyWith(
+        actionError: AppL10n.require.profileUpdateFailedDetail('$e'),
+      );
       notifyListeners();
     }
   }
@@ -113,13 +122,15 @@ class ProfileController extends ChangeNotifier {
       final current = _state.profile;
       _state = _state.copyWith(
         profile: current?.copyWith(avatarUrl: updated),
-        notice: '头像修改成功',
+        notice: AppL10n.require.profileAvatarUpdated,
       );
       notifyListeners();
     } catch (e) {
       debugPrint('修改头像失败: $e');
       if (_disposed) return;
-      _state = _state.copyWith(actionError: '修改失败: $e');
+      _state = _state.copyWith(
+        actionError: AppL10n.require.profileUpdateFailedDetail('$e'),
+      );
       notifyListeners();
     }
   }
@@ -132,7 +143,9 @@ class ProfileController extends ChangeNotifier {
       debugPrint('上传头像失败: $e');
       debugPrint('堆栈: $stack');
       if (_disposed) return;
-      _state = _state.copyWith(actionError: '上传失败: $e');
+      _state = _state.copyWith(
+        actionError: AppL10n.require.profileUploadFailedDetail('$e'),
+      );
       notifyListeners();
     }
   }

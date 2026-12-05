@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../controller/leaderboard_controller.dart';
 import '../model/leaderboard_state.dart';
@@ -26,11 +27,12 @@ class LeaderboardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller = context.watch<LeaderboardController>();
     final state = controller.state;
 
     return FDialog(
-      title: const Text('排行榜'),
+      title: Text(l10n.leaderboardTitle),
       body: SizedBox(
         width: double.maxFinite,
         child: state.loading
@@ -41,19 +43,23 @@ class LeaderboardView extends StatelessWidget {
                 useGhostButton: true,
                 onRetry: controller.load,
               )
-            : _buildContent(controller, state),
+            : _buildContent(controller, state, l10n),
       ),
       actions: [
         FButton(
           variant: FButtonVariant.ghost,
           onPress: () => Navigator.of(context).pop(),
-          child: const Text('关闭'),
+          child: Text(l10n.commonClose),
         ),
       ],
     );
   }
 
-  Widget _buildContent(LeaderboardController controller, LeaderboardState state) {
+  Widget _buildContent(
+    LeaderboardController controller,
+    LeaderboardState state,
+    AppLocalizations l10n,
+  ) {
     final myRank = controller.myRankText;
 
     return Column(
@@ -61,9 +67,12 @@ class LeaderboardView extends StatelessWidget {
       children: [
         ...controller.rows.map((row) => LeaderboardRow(data: row)),
         if (state.empty)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('暂无数据', style: TextStyle(color: Colors.grey)),
+          Padding(
+            padding: const EdgeInsets.all(_Constants.emptyPadding),
+            child: Text(
+              l10n.commonNoData,
+              style: const TextStyle(color: Colors.grey),
+            ),
           ),
         if (myRank != null) ...[
           const Divider(height: 24),
@@ -75,4 +84,8 @@ class LeaderboardView extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract class _Constants {
+  static const double emptyPadding = 24;
 }
