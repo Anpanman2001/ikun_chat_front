@@ -131,6 +131,23 @@ lib/
 - 新增 `core/router/app_routes.dart` 与集中 `onGenerateRoute`，登录/注册/主页跳转改用命名路由，不再在各页面直接构造 `MaterialPageRoute`。
 - 抽取组件：welfare 的 `WelfareTopBar`/`WelfareLogo`/`WelfareTaskCard`、profile 的 `ProfileRow`、game 的 `LeaderboardDialog`，均放入对应 `features/*/widget/`，视觉与交互不变。
 
+**阶段 8：View / Controller / Model-Service 分层（进行中）**
+
+仅按目录垂直分域还不够，页面里仍然同时存在 UI、业务逻辑与网络调用。进一步明确每层职责：
+
+| 层 | 职责 | 不允许做 |
+| --- | --- | --- |
+| `page/`（view） | 渲染 UI、弹窗/图片选择器等交互、把事件转发给 Controller | 直接拼请求参数、直接处理接口返回、缓存业务状态 |
+| `controller/` | 持有页面状态，调用 service/model，处理 loading/error/重试 | 依赖 `BuildContext`、直接弹 toast |
+| `model/` + `service/` | 数据结构与接口访问（`ApiClient`/`MessageRepository`） | 持有页面状态 |
+
+- `ChatScreen` / `ProfileScreen` 改为无状态入口，只负责 `ChangeNotifierProvider` 注入；真正的页面拆成 `ChatView` / `ProfileView`。
+- 新增 `features/chat/controller/chat_controller.dart`：消息列表、Socket.IO、HTTP 轮询、发送文字/图片、上传进度、错误态统一收口；toast 通过 `onActionError` 回调交给 view。
+- 新增 `features/profile/controller/profile_controller.dart`：资料加载、昵称更新、头像上传/移除、登出统一收口；toast 通过 `onNotice` / `onError` 回调。头像与昵称各自局部更新，避免改昵称时清空头像。
+- 验证：`flutter analyze` 无问题、`flutter test` 10 项全绿、`flutter build apk --debug` 成功。
+
+后续按同样模式推进 `game`、`welfare`、`auth`、`shell`。
+
 ---
 
 ## 六、风险与注意事项
