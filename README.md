@@ -27,6 +27,8 @@ java -jar chat-server\target\chat-server-1.0.0.jar
 mvn spring-boot:run -pl chat-server
 ```
 
+后端为 Maven 三模块结构：`chat-api`（DTO 契约）、`chat-common`（异常/JWT 等基础设施）、`chat-server`（可执行服务），DDD 四层分包。启动后接口文档见 `http://localhost:3000/swagger-ui.html`（OpenAPI JSON 在 `/v3/api-docs`）。
+
 数据库连接、JWT 密钥、上传目录可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`、`UPLOAD_DIR` 环境变量覆盖。本机 PostgreSQL 默认用户/密码为 `postgres` / `postgres`，`DB_URL` 默认为 `jdbc:postgresql://localhost:5432/chat_app`，无需额外设置。
 
 注意：旧的 Node.js 后端如果还占用 3000 端口，Java 后端会因为端口冲突启动失败。先停掉旧进程，或临时用 `SERVER_PORT=3001` 启动验证。
@@ -50,6 +52,30 @@ flutter run
 
 详细配置、API 对照表与历史数据迁移步骤见 `D:\WorkSpace\Flutter\chat\chat-backend-java\README.md`，后端仓库地址：https://github.com/Anpanman2001/chat-backend 。
 
-# 6. TODO
+# 6. 打包发布（Android）
+
+应用正式包名：`com.sjh.chatfront`（发布后不可更改）。
+
+CI 自动打包：推送 `v*` tag（如 `git tag v1.0.2 && git push origin v1.0.2`）触发 `build-android-release` workflow，从 GitHub Secrets 读取 Android 签名密钥，构建正式 APK 并挂载到对应 tag 的 Release 页面，同时上传为 Actions artifact。国内应用市场从 Release 页面下载 APK 后手动上传。
+
+需要的 GitHub Secrets（仓库 Settings → Secrets and variables → Actions）：
+
+| Secret | 说明 |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | `upload-keystore.jks` 的 base64 文本 |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore 密码 |
+| `ANDROID_KEY_ALIAS` | 密钥别名（`upload`） |
+| `ANDROID_KEY_PASSWORD` | 密钥密码 |
+
+签名密钥文件 `upload-keystore.jks` 必须本地妥善备份，丢失后无法为已发布应用提供更新。
+
+# 7. CI 说明
+
+| workflow | 触发 | 用途 |
+| --- | --- | --- |
+| `lint.yml` | push 到 main/dev + 手动 | `flutter analyze`，每次 push 跑一次 |
+| `build_android_release.yml` | `v*` tag + 手动 | 正式签名 APK 打包并发布到 Release |
+
+# 8. TODO
 
 rules tests
