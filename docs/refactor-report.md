@@ -122,7 +122,9 @@ lib/
 | 6 | 启用严格 lint 规则，补充 service/model/controller 单测 | `analysis_options.yaml`、`test/` | `flutter test` 全绿 |
 | 7 | 全量 `flutter analyze` + `flutter test` + `flutter build apk` 验证；提交特性分支并创建 PR 到 `dev` | PR | CI/本地验证通过后提 PR |
 
-**风险提示**：巨型页面（welfare 1054 行）本轮只做重复组件抽取与样式 token 化，**不做整页重写**，以保证视觉不变、降低回归风险；页面结构垂直拆分作为后续独立 PR。
+**风险提示**：巨型页面（welfare 1054 行）不做整页重写，以保证视觉不变、降低回归风险。
+
+**补充执行（同一 PR）**：页面已按业务域垂直拆分到 `features/{auth,chat,game,profile,welfare,shell}/page/`，旧 `screens/` 路径保留为兼容导出；welfare 页抽出 `WelfareTopBar`、`WelfareLogo`、`WelfareTaskCard` 三个组件到 `features/welfare/widget/`，页面从 1125 行降到约 999 行，视觉与交互不变。
 
 ---
 

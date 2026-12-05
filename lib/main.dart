@@ -5,8 +5,8 @@ import 'package:provider/provider.dart';
 import 'core/state/auth_controller.dart';
 import 'services/auth_service.dart';
 import 'services/notification_service.dart';
-import 'screens/login_screen.dart';
-import 'screens/main_screen.dart';
+import 'features/auth/page/login_screen.dart';
+import 'features/shell/page/main_screen.dart';
 
 /// 全局导航 key，用于在任何页面收到 401/403 时跳回登录页
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
