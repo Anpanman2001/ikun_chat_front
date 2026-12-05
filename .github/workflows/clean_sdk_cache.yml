@@ -1,0 +1,39 @@
+name: clean-sdk-cache
+
+on:  
+  workflow_dispatch:
+    inputs:
+      sdk-version:
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: [ self-hosted, macOS ]
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
+      with:
+        clean: false
+
+    - name: List SDK caches before cleanup
+      run: |
+        echo "Workspace contents before cleanup:"
+        ls -la $(pwd)/.flutter
+
+    - name: Clean up Flutter SDK cache
+      run: |
+        FLUTTER_SDK_PATH=$(pwd)/.flutter/${{inputs.sdk-version}}
+        if [ -d "${FLUTTER_SDK_PATH}" ]; then
+            echo "Removing Flutter SDK cache at ${FLUTTER_SDK_PATH}"
+            rm -rf $FLUTTER_SDK_PATH
+            if [ $? -ne 0 ]; then
+               echo -e "::error::Failed to remove Flutter SDK cache."
+               exit 1
+            fi
+            echo "Flutter SDK cache removed successfully."
+        else
+            echo "Flutter SDK cache not found at ${FLUTTER_SDK_PATH}, nothing to clean."
+        fi 
