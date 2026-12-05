@@ -13,15 +13,15 @@ env:
     #Don't forget to change owner to current user e.g."chown azureuser commandtoolchain"
     #Don't forget to change valid docker mirror
     flutter_sdk_version: ${{ vars.FLUTTER_RELEASE_SDK_VERSION }}
-    flutter_download_base_url: mystar-flutter-1325598784.cos.ap-beijing.myqcloud.com/flutter-sdk
+    flutter_download_base_url: chatfront-flutter-sdk.example.com/flutter-sdk
     flutter_sdk_temp_file_name: flutter_sdk.tar.gz
-    mystar_flutter_nexus_url: portal.mobileapp.mercedes-benz.com.cn
-    mystar_flutter_repository_name: mystar-flutter-release
-    mystar_flutter_nexus_username: ${{ secrets.MYSTAR_FLUTTER_NEXUS_USERNAME }}
-    mystar_flutter_nexus_password: ${{ secrets.MYSTAR_FLUTTER_NEXUS_PASSWORD }}
+    chatfront_nexus_url: nexus.example.com
+    chatfront_repository_name: chatfront-release
+    chatfront_nexus_username: ${{ secrets.CHATFRONT_NEXUS_USERNAME }}
+    chatfront_nexus_password: ${{ secrets.CHATFRONT_NEXUS_PASSWORD }}
 
-    mystar_flutter_android_repository_id: mystar-nexus-android    
-    mystar_android_nexus_url: portal.mobileapp.mercedes-benz.com.cn/nexus/repository/mystar-android/
+    chatfront_android_repository_id: chatfront-nexus-android    
+    chatfront_android_nexus_url: nexus.example.com/nexus/repository/chatfront-android/
 
     android_output_path: ./build/host/outputs/repo
     ios_output_path: ./build/ios/framework/Release
@@ -102,7 +102,7 @@ jobs:
         current_default_keychain=$(security default-keychain -d user 2>/dev/null \
           | tr -d '"' \
           | sed 's/^[[:space:]]*//')
-        if [[ "$(basename "$current_default_keychain")" == mystar-signing-*.keychain-db ]]; then
+        if [[ "$(basename "$current_default_keychain")" == chatfront-signing-*.keychain-db ]]; then
           login_keychain="$HOME/Library/Keychains/login.keychain-db"
           if [ -f "$login_keychain" ]; then
             security default-keychain -d user -s "$login_keychain"
@@ -113,7 +113,7 @@ jobs:
           echo "Deleting stale keychain: $stale_keychain"
           security delete-keychain "$stale_keychain" || rm -f "$stale_keychain"
         done < <(find "$RUNNER_TEMP" -maxdepth 1 -type f \
-          -name 'mystar-signing-*.keychain-db' -print0 2>/dev/null)
+          -name 'chatfront-signing-*.keychain-db' -print0 2>/dev/null)
 
         active_keychains=()
         while IFS= read -r keychain; do
@@ -146,7 +146,7 @@ jobs:
 
         certificate_path="$RUNNER_TEMP/distribution-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.p12"
         wwdr_certificate_directory="$RUNNER_TEMP/wwdr-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-        keychain_path="$RUNNER_TEMP/mystar-signing-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.keychain-db"
+        keychain_path="$RUNNER_TEMP/chatfront-signing-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.keychain-db"
         keychain_list_path="$RUNNER_TEMP/keychains-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
 
         echo "SIGNING_CERTIFICATE_PATH=$certificate_path" >> "$GITHUB_ENV"
@@ -162,7 +162,7 @@ jobs:
         security set-keychain-settings -lut 21600 "$keychain_path"
         security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$keychain_path"
         wwdr_certificate_path="$wwdr_certificate_directory/AppleWWDRCAG3.cer"
-        local_wwdr_certificate_path="$HOME/work/.mystar-certificates/AppleWWDRCAG3.cer"
+        local_wwdr_certificate_path="$HOME/work/.chatfront-certificates/AppleWWDRCAG3.cer"
         if [ -f "$local_wwdr_certificate_path" ]; then
           echo "Using local WWDR G3 certificate: $local_wwdr_certificate_path"
           cp "$local_wwdr_certificate_path" "$wwdr_certificate_path"
@@ -381,9 +381,9 @@ jobs:
       run: |
         echo "Uploading artifact: ${{ steps.zip_artifact.outputs.artifact_name }}"
         curl -v \
-          -u "${{ env.mystar_flutter_nexus_username}}:${{ env.mystar_flutter_nexus_password}}" \
+          -u "${{ env.chatfront_nexus_username}}:${{ env.chatfront_nexus_password}}" \
           --upload-file ${{ steps.zip_artifact.outputs.artifact_name }} \
-          https://${{env.mystar_flutter_nexus_url}}/nexus/repository/${{env.mystar_flutter_repository_name}}/ios/release/${{ steps.zip_artifact.outputs.artifact_name }}
+          https://${{env.chatfront_nexus_url}}/nexus/repository/${{env.chatfront_repository_name}}/ios/release/${{ steps.zip_artifact.outputs.artifact_name }}
         
         CURL_EXIT_CODE=$?
 
@@ -464,9 +464,9 @@ jobs:
       run: |
         echo "Uploading artifact: ${{ steps.zip_artifact.outputs.artifact_name }}"
         curl -v \
-          -u "${{ env.mystar_flutter_nexus_username}}:${{ env.mystar_flutter_nexus_password}}" \
+          -u "${{ env.chatfront_nexus_username}}:${{ env.chatfront_nexus_password}}" \
           --upload-file ${{ steps.zip_artifact.outputs.artifact_name }} \
-          https://${{env.mystar_flutter_nexus_url}}/nexus/repository/${{env.mystar_flutter_repository_name}}/harmony/release/${{ steps.zip_artifact.outputs.artifact_name }}
+          https://${{env.chatfront_nexus_url}}/nexus/repository/${{env.chatfront_repository_name}}/harmony/release/${{ steps.zip_artifact.outputs.artifact_name }}
         
         CURL_EXIT_CODE=$?
 
@@ -513,16 +513,16 @@ jobs:
         servers: |
           [
           {
-            "id": "${{ env.mystar_flutter_android_repository_id }}",
-            "username": "${{ env.mystar_flutter_nexus_username }}",
-            "password": "${{ env.mystar_flutter_nexus_password }}"
+            "id": "${{ env.chatfront_android_repository_id }}",
+            "username": "${{ env.chatfront_nexus_username }}",
+            "password": "${{ env.chatfront_nexus_password }}"
           }
           ]
         repositories: |
           [
             {
-            "id": "${{ env.mystar_flutter_android_repository_id }}",
-            "url": "https://${{ env.mystar_android_nexus_url }}",
+            "id": "${{ env.chatfront_android_repository_id }}",
+            "url": "https://${{ env.chatfront_android_nexus_url }}",
             "snapshots": { "enabled": "false" }
             }
           ]
@@ -539,5 +539,5 @@ jobs:
             pomfile=$filename.pom
             echo "========== Deploying $aarfile and $pomfile to Nexus Repository =========="
     
-            mvn deploy:deploy-file -Dfile=$aarfile -DpomFile=$pomfile -DrepositoryId=${{env.mystar_flutter_android_repository_id}} -Durl=https://${{ env.mystar_android_nexus_url }}
+            mvn deploy:deploy-file -Dfile=$aarfile -DpomFile=$pomfile -DrepositoryId=${{env.chatfront_android_repository_id}} -Durl=https://${{ env.chatfront_android_nexus_url }}
           done            

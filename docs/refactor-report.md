@@ -1,7 +1,6 @@
 # 前端结构与风格重构建议报告
 
-- 分析对象：`D:\WorkSpace\Flutter\chat\chat-front`（`lib/` 下 16 个 Dart 文件）
-- 参考项目：`E:\work\mystar-flutter-dev`
+- 分析对象：`D:\WorkSpace\Flutter\chat\chat-front`（`lib/` 下 Dart 文件）
 - 日期：2026-12-05
 - 说明：本文只做现状分析与建议，尚未修改任何代码。
 
@@ -9,7 +8,7 @@
 
 ## 一、结论摘要
 
-当前项目能跑通业务，但属于「按页面平铺」的写法：`screens/` 里 4 个文件合计 2680 行，网络请求、状态同步、消息解析、样式都直接写在页面里。参考项目的核心优势是**按业务域垂直分层 + 基础设施收敛 + UIKit 设计系统**。
+当前项目能跑通业务，但属于「按页面平铺」的写法：`screens/` 里 4 个文件合计 2680 行，网络请求、状态同步、消息解析、样式都直接写在页面里。成熟分层架构的核心优势是**按业务域垂直分层 + 基础设施收敛 + UIKit 设计系统**。
 
 建议分三步走，风险从低到高：
 
@@ -19,20 +18,20 @@
 
 ---
 
-## 二、参考项目值得借鉴的设计
+## 二、值得借鉴的设计原则
 
-| 能力 | 参考项目做法 | 关键文件 |
+| 能力 | 目标做法 | 本项目落地位置 |
 | --- | --- | --- |
-| 业务域垂直分层 | `features/{page,controller,model,service}` 四层，按 auth、adas_center 等领域切分 | `lib/features/auth/page/login_page.dart`、`lib/features/auth/controller/login_controller.dart`、`lib/features/auth/service/auth_repository.dart` |
-| 状态管理 | Provider + `ChangeNotifier`，`MultiProvider` 在入口统一装配 | `lib/main.dart`（MultiProvider）、`lib/app.dart:54-71`、`lib/features/auth/controller/login_controller.dart:23` |
-| 路由 | `AppRoutes` 常量 + `onGenerateRoute` 单一分发 + 全局 `navigatorKey`，支持原生 deep-link 与清栈 | `lib/app.dart:30-36`、`:158-208`、`:231` |
-| 网络层 | `DioClient` 单例 + `ApiType` 多业务线分流 + 拦截器自动注入 token + `ApiResponse<T>` 统一成败 | `lib/core/network/http_client.dart:37`、`:263-289`、`:291-307`；`lib/core/network/api_response.dart:126-199` |
-| 公共组件 | Button / Card / Dialog / SnackBar / Text / ErrorPage 成体系 | `lib/uikit/widgets/button/mb_button.dart`、`lib/uikit/widgets/dialogue/mb_dialogue.dart`、`lib/uikit/widgets/snackbar/mb_snack_bar.dart`、`lib/core/common/widgets/mb_error_page.dart` |
-| 主题与设计 token | 色板色阶 + 字体 + 语义 token + 双主题，通过 `InheritedWidget` 注入 | `lib/uikit/asset/mb_colors.dart`、`lib/uikit/core/mb_typography.dart`、`lib/uikit/uikit_manager.dart:13-105` |
-| 横切工具 | 日志、防抖、状态重置、日期扩展统一管理 | `lib/core/utils/app_logger.dart`、`debouncer.dart`、`resettable.dart`、`lib/core/common/extesion/date_time_extension.dart` |
-| 工程规范 | 成文规范 + 严格 lint（`strict-casts`、`strict-raw-types`、`file_names` 等） | `Flutter编程规范.md`、`analysis_options.yaml` |
+| 业务域垂直分层 | `features/{page,controller,model,service}` 分层，按 auth、chat、game 等领域切分 | `lib/features/auth/page/login_screen.dart`、`lib/features/auth/controller/login_controller.dart`、`lib/features/auth/service/auth_repository.dart` |
+| 状态管理 | Provider + `ChangeNotifier`，`MultiProvider` 在入口统一装配 | `lib/main.dart`（MultiProvider）、`lib/core/state/auth_controller.dart`、`lib/features/chat/controller/chat_controller.dart` |
+| 路由 | `AppRoutes` 常量 + `_onGenerateRoute` 单一分发 + 全局 `navigatorKey` | `lib/core/router/app_routes.dart`、`lib/main.dart`（`ChatApp._onGenerateRoute`） |
+| 网络层 | `ApiClient` 单例 + `ApiResult<T>` 统一成败 + `AuthState` 注入 Bearer token | `lib/core/network/api_client.dart`、`lib/core/network/api_result.dart`、`lib/core/network/auth_state.dart` |
+| 公共组件 | 错误态/加载态等共享组件 + ForUI 基础组件 | `lib/uikit/widgets/error_state.dart` |
+| 主题与设计 token | 基础色板 + 语义 token + 明暗双主题，通过 `AppThemeScope` 注入 | `lib/uikit/theme/app_palette.dart`、`app_color_set.dart`、`app_theme_scope.dart` |
+| 横切工具 | 日志、防抖统一管理 | `lib/core/utils/app_logger.dart`、`lib/core/utils/debouncer.dart` |
+| 工程规范 | 成文规范 + `flutter analyze` 门禁 | `Flutter编程规范.md`、`analysis_options.yaml` |
 
-**最值得先抄的三点**：`features/` 垂直分域、网络层单例 + 统一响应、UIKit 设计 token。
+**最值得优先的三点**：`features/` 垂直分域、网络层单例 + 统一响应、UIKit 设计 token。
 
 ---
 
@@ -81,20 +80,18 @@
 
 ```
 lib/
-├── main.dart                      # 入口 + Provider 装配
-├── app.dart                       # AppRoutes + onGenerateRoute + 全局 navigatorKey
+├── main.dart                      # 入口 + Provider 装配 + AppRoutes/_onGenerateRoute + 全局 navigatorKey
 ├── core/
 │   ├── config/app_config.dart     # baseUrl / 环境变量（替代 config.dart）
 │   ├── network/
-│   │   ├── api_client.dart        # Dio 单例
-│   │   ├── api_response.dart      # 统一 Result<T>
-│   │   └── auth_interceptor.dart  # Bearer token 注入
-│   ├── storage/token_storage.dart
+│   │   ├── api_client.dart        # ApiClient 单例（基于 Dio）
+│   │   ├── api_result.dart        # 统一 ApiResult<T>
+│   │   └── auth_state.dart        # Bearer token 注入与 401 跳转
+│   ├── router/app_routes.dart     # 路由常量
 │   └── utils/app_logger.dart / debouncer.dart
 ├── uikit/
-│   ├── theme/app_colors.dart / app_typography.dart / app_spacing.dart
-│   └── widgets/app_button.dart / app_dialog.dart / app_snackbar.dart
-│       / error_state.dart / loading_overlay.dart
+│   ├── theme/app_palette.dart / app_color_set.dart / app_typography.dart / app_spacing.dart
+│   └── widgets/error_state.dart
 ├── features/
 │   ├── auth/{page,controller,model,service}/
 │   ├── chat/{page,controller,model,service,widget}/
@@ -110,13 +107,13 @@ lib/
 
 ## 五、分阶段实施计划（已确认依赖后）
 
-已确认引入：**Provider**（状态管理）、**Dio**（替换 `http`）、**freezed + json_serializable**（模型代码生成）。
+已确认引入：**Provider**（状态管理）、**Dio**（由 `ApiClient` 封装，替换 `http`）、**freezed + json_serializable**（模型代码生成）。
 
 | 阶段 | 内容 | 关键产出 | 验证方式 |
 | --- | --- | --- | --- |
-| 1 | 添加依赖；`AppConfig` 收敛 baseUrl/环境；Dio 单例 + 拦截器 + 统一 `ApiResult<T>`；删除重复 header 与重试循环 | `core/config/app_config.dart`、`core/network/*`、`core/utils/*` | `flutter analyze` + ApiClient 单测 |
+| 1 | 添加依赖；`AppConfig` 收敛 baseUrl/环境；`ApiClient` 单例 + `AuthState` + 统一 `ApiResult<T>`；删除重复 header 与重试循环 | `core/config/app_config.dart`、`core/network/*`、`core/utils/*` | `flutter analyze` + ApiClient 单测 |
 | 2 | 用 freezed 改造 `UserModel`、`GameScore`、聊天消息 DTO，接入 `build_runner` | `models/*.freezed.dart`、`*.g.dart` | model 序列化单测 |
-| 3 | Provider 装配：`AuthController extends ChangeNotifier`，统一登录态与资料同步；`main.dart` 用 `MultiProvider` | `core/state/auth_controller.dart`、`app.dart` | controller 单测 + 登录/资料回归 |
+| 3 | Provider 装配：`AuthController extends ChangeNotifier`，统一登录态与资料同步；`main.dart` 用 `MultiProvider` 与 `_onGenerateRoute` | `core/state/auth_controller.dart`、`core/router/app_routes.dart`、`main.dart` | controller 单测 + 登录/资料回归 |
 | 4 | 抽出 `MessageRepository`，消息解析只保留一份，Socket 推送与轮询共用去重与排序 | `features/chat/service/message_repository.dart` | 解析/排序单测 + 聊天回归 |
 | 5 | 建立 UIKit 设计 token 与公共组件（错误态/加载态/SnackBar/按钮），替换页面内重复实现并清理调试代码 | `uikit/theme/*`、`uikit/widgets/*` | `flutter analyze` + 视觉走查 |
 | 6 | 启用严格 lint 规则，补充 service/model/controller 单测 | `analysis_options.yaml`、`test/` | `flutter test` 全绿 |
@@ -131,9 +128,9 @@ lib/
 - 新增 `core/router/app_routes.dart` 与集中 `onGenerateRoute`，登录/注册/主页跳转改用命名路由，不再在各页面直接构造 `MaterialPageRoute`。
 - 抽取组件：welfare 的 `WelfareTopBar`/`WelfareLogo`/`WelfareTaskCard`、profile 的 `ProfileRow`、game 的 `LeaderboardDialog`，均放入对应 `features/*/widget/`，视觉与交互不变。
 
-**阶段 8：按 `adas_center` 模式重做分层（已完成）**
+**阶段 8：按统一分层模式重做（已完成）**
 
-第一版 controller 化只是把 Widget 里的字段和逻辑搬进 `ChangeNotifier`，仍然存在「散装字段 + 反向回调 + 跨模块静态服务」的问题。对照参考项目 `features/adas_center`，重新约定：
+第一版 controller 化只是把 Widget 里的字段和逻辑搬进 `ChangeNotifier`，仍然存在「散装字段 + 反向回调 + 跨模块静态服务」的问题。重新约定：
 
 | 层 | 职责 | 形态 |
 | --- | --- | --- |
@@ -142,7 +139,7 @@ lib/
 | `controller/` | State + Actions + ViewModel | 调用 Repository，`state` + `xxxData` getter 输出给 view |
 | `page/` | 无状态入口 + View | 只读 State / ViewModel，负责 UI、弹窗、动画 |
 | `widget/` | 纯展示组件 | 只收 `XxxWidgetData` + 回调，不读 Provider、不做业务判断 |
-| `controller/descriptor` | 文案与配置映射 | 参考项目有 `Descriptor`；本项目暂无多语言，暂未引入 |
+| `l10n/` | 文案与配置映射 | `AppLocalizations`（ARB 生成），集中管理多语言文案 |
 
 Controller 不再通过 `onNotice` / `onGameOver` 等回调反向调用 view；成功、失败、结算、复位都写进 State，view 消费后调用 `clearXxx()` 清除。
 
@@ -181,7 +178,7 @@ Controller 不再通过 `onNotice` / `onGameOver` 等回调反向调用 view；�
 ## 七、已确认事项
 
 1. 引入 **Provider** 做状态管理：接受。
-2. 引入 **Dio** 替换 `http`：接受。
+2. 引入 **Dio**（由 `ApiClient` 封装）替换 `http`：接受。
 3. 引入 **freezed / json_serializable**：接受。
 4. 页面视觉与交互要求保持不变；本轮不做整页重写。
 5. 执行顺序按第五节阶段 1 → 7 推进。

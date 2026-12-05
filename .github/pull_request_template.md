@@ -1,14 +1,14 @@
 ## Reference
 
-Task: https://mercedes-benz.atlassian.net/browse/CSS-{id}
+Task: <任务链接 / Issue 地址>
 
-*If the task comes from an external JIRA board, please add all necessary information from the task.*
+*If the task comes from an external tracker, please add all necessary information from the task.*
 
 ### PR Title Convention
 
-Use: `[CSS-<id>] <type>: <summary>`
+Use: `[<id>] <type>: <summary>`
 
-Example: `[CSS-24718] feat: Add ADAS reminder card for level 2 services`
+Example: `[1234] feat: Add chat message reminder`
 
 ### Depending PRs (optional)
 
@@ -23,7 +23,7 @@ Example: `[CSS-24718] feat: Add ADAS reminder card for level 2 services`
 
 ### How to test?
 
-*Please describe all preconditions to test your changes, e.g. which account or vehicle to use.*
+*Please describe all preconditions to test your changes, e.g. which account or data to use.*
 
 ## Screenshots (optional)
 

@@ -8,12 +8,12 @@ on:
 
 env:
   flutter_sdk_version: ${{ vars.FLUTTER_RELEASE_SDK_VERSION }}
-  flutter_download_base_url: mystar-flutter-1325598784.cos.ap-beijing.myqcloud.com/flutter-sdk
+  flutter_download_base_url: chatfront-flutter-sdk.example.com/flutter-sdk
   flutter_sdk_temp_file_name: flutter_sdk.tar.gz
-  mystar_flutter_nexus_url: portal.mobileapp.mercedes-benz.com.cn
-  mystar_flutter_repository_name: mystar-flutter-release
-  mystar_flutter_nexus_username: ${{ secrets.MYSTAR_FLUTTER_NEXUS_USERNAME }}
-  mystar_flutter_nexus_password: ${{ secrets.MYSTAR_FLUTTER_NEXUS_PASSWORD }}
+  chatfront_nexus_url: nexus.example.com
+  chatfront_repository_name: chatfront-release
+  chatfront_nexus_username: ${{ secrets.CHATFRONT_NEXUS_USERNAME }}
+  chatfront_nexus_password: ${{ secrets.CHATFRONT_NEXUS_PASSWORD }}
   ios_output_path: ./build/ios/framework/Release
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
           current_default_keychain=$(security default-keychain -d user 2>/dev/null \
             | tr -d '"' \
             | sed 's/^[[:space:]]*//')
-          if [[ "$(basename "$current_default_keychain")" == mystar-signing-*.keychain-db ]]; then
+          if [[ "$(basename "$current_default_keychain")" == chatfront-signing-*.keychain-db ]]; then
             login_keychain="$HOME/Library/Keychains/login.keychain-db"
             if [ -f "$login_keychain" ]; then
               security default-keychain -d user -s "$login_keychain"
@@ -53,7 +53,7 @@ jobs:
           while IFS= read -r -d '' stale_keychain; do
             echo "Deleting stale keychain: $stale_keychain"
             security delete-keychain "$stale_keychain" || rm -f "$stale_keychain"
-          done < <(find "$RUNNER_TEMP" -maxdepth 1 -type f -name 'mystar-signing-*.keychain-db' -print0 2>/dev/null)
+          done < <(find "$RUNNER_TEMP" -maxdepth 1 -type f -name 'chatfront-signing-*.keychain-db' -print0 2>/dev/null)
 
           active_keychains=()
           while IFS= read -r keychain; do
@@ -110,7 +110,7 @@ jobs:
 
           certificate_path="$RUNNER_TEMP/distribution-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.p12"
           wwdr_certificate_directory="$RUNNER_TEMP/wwdr-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          keychain_path="$RUNNER_TEMP/mystar-signing-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.keychain-db"
+          keychain_path="$RUNNER_TEMP/chatfront-signing-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.keychain-db"
           keychain_list_path="$RUNNER_TEMP/keychains-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
 
           echo "SIGNING_CERTIFICATE_PATH=$certificate_path" >> "$GITHUB_ENV"
@@ -315,9 +315,9 @@ jobs:
 
           artifact_name="${{ steps.package.outputs.artifact_name }}"
           curl --fail-with-body --show-error \
-            -u "${{ env.mystar_flutter_nexus_username }}:${{ env.mystar_flutter_nexus_password }}" \
+            -u "${{ env.chatfront_nexus_username }}:${{ env.chatfront_nexus_password }}" \
             --upload-file "$artifact_name" \
-            "https://${{ env.mystar_flutter_nexus_url }}/nexus/repository/${{ env.mystar_flutter_repository_name }}/ios/appstore/$artifact_name"
+            "https://${{ env.chatfront_nexus_url }}/nexus/repository/${{ env.chatfront_repository_name }}/ios/appstore/$artifact_name"
 
       - name: Clean signing credentials
         if: always()

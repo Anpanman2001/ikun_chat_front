@@ -1,4 +1,4 @@
-# mystar_flutter AI 开发入口
+# chatfront AI 开发入口
 
 本项目以 GitHub Copilot 指令文件作为统一的 AI 规则事实源（Single Source of Truth）：
 
@@ -10,8 +10,8 @@
 ## 开始工作
 
 1. 修改代码前先阅读上述 `.github/` 规则文件。
-2. 若本地已建立 `.codegraph/` 索引且安装了 CodeGraph，优先使用 CodeGraph（`codegraph_explore` / `codegraph query` / `codegraph impact`）定位符号、调用链和影响范围；否则降级使用 `grep` / `glob` 搜索。
-3. 保持 `Page/Widget -> Controller -> Repository -> DioClient` 单向分层；原生通信仅经由 Pigeon 与 `NativeChannel`；业务 UI 优先使用 UIKit。
+2. 使用 IDE 符号查找 / `grep` / `glob` 定位符号、调用链和影响范围。
+3. 保持 `Page/Widget -> Controller -> Repository -> ApiClient` 单向分层；业务 UI 优先使用 `lib/uikit` 的主题与设计 Token。
 
 ## 强制验证门禁
 
@@ -19,5 +19,5 @@
 
 ```bash
 flutter analyze
-flutter build ios --release --no-codesign
+flutter build apk --debug
 ```

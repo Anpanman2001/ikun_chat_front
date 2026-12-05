@@ -1,18 +1,18 @@
 ---
 name: conflict-resolution
-description: mystar_flutter 冲突裁决框架 — 当多条规则、约定或指令产生冲突时的优先级与处理原则。
+description: chatfront 冲突裁决框架 — 当多条规则、约定或指令产生冲突时的优先级与处理原则。
 applyTo: "**"
 ---
 
-# 冲突裁决框架 — mystar_flutter
+# 冲突裁决框架 — chatfront
 
 ## 优先级（从高到低）
 
 发生冲突时按以下顺序裁决：
 
 1. 用户当前明确指令与验收标准。
-2. 安全、隐私、平台签名和数据完整性要求（即便用户要求，也须先提示风险并请求确认，不可静默执行）。
-3. `pubspec.yaml`、`analysis_options.yaml`、Pigeon 定义及编译器体现的**可验证事实**。
+2. 安全、隐私和数据完整性要求（即便用户要求，也须先提示风险并请求确认，不可静默执行）。
+3. `pubspec.yaml`、`analysis_options.yaml` 及编译器体现的**可验证事实**。
 4. 项目规则（`copilot-instructions.md` + `project-rules.instructions.md`）。
 5. 对应技能、Agent 和参考文档。
 6. 通用 Flutter 最佳实践与个人偏好。
@@ -22,19 +22,18 @@ applyTo: "**"
 以下操作必须先提示风险并获得用户确认：
 
 - 删除 / 重写未读过或非本次创建的文件。
-- 手改生成产物 `lib/generated/**` 或 `lib/l10n/app_localizations*.dart`（应改源重新生成；`.arb` 是可手改的源文件，不在此列）。
-- 改动 `pigeons/` 原生契约而不同步通知原生三端。
-- 在网络层关闭证书校验 / 写死代理（`DioClient` 仅在 `isDebug` 下设代理，禁止带入生产逻辑）。
-- 提交 token、密钥、VIN 等敏感信息到代码或日志明文。
+- 手改生成产物 `models/*.g.dart` 或 `l10n/app_localizations*.dart`（应改源重新生成；`.arb` 是可手改的源文件，不在此列）。
+- 在网络层关闭证书校验 / 写死代理。
+- 提交 token、验证码、手机号等敏感信息到代码或日志明文。
+- 新增原生通道或平台侧代码（当前项目无既定的原生通信契约，需先对齐 Android 宿主）。
 
 ## 处理原则
 
 - 源码与文档不一致时，以可验证源码为准，并同步修正文档。
 - 用户要求与安全规则冲突时，不执行危险部分，说明原因并给出最小安全替代方案。
-- UIKit 约定与 Material 默认组件冲突时，业务页面优先 UIKit；仅 UIKit 尚无等价能力时使用 Flutter 原生组件。
-- 快速实现与分层约束冲突时，优先分层；不得让 Page 直接访问网络或原生 Host API。
-- 多端 Pigeon 签名冲突时，以 `lib/pigeons/channel_model.dart` 为唯一源并重新生成全部平台产物。
-- 新页面状态管理沿用 `Controller(ChangeNotifier) + State + Repository`，不引入 Bloc/Riverpod 等新状态库，除非用户显式要求。
+- `uikit` 约定与 Material 默认组件冲突时，业务页面优先复用 `uikit` Token；仅当无等价能力时使用 Flutter 原生组件。
+- 快速实现与分层约束冲突时，优先分层；不得让 Page 直接访问网络。
+- 新页面状态管理沿用 `Controller(ChangeNotifier) + Repository`，不引入 Bloc/Riverpod 等新状态库，除非用户显式要求。
 - 路由沿用 `AppRoutes` + `onGenerateRoute`，不引入 GoRouter 等，除非用户显式要求。
 - 性能 vs 可读性：默认可读性优先；仅在性能检查标出真实热点时才以性能换可读性，并加注释说明。
 - 存量违规代码不在本次改动范围内则不强制顺手修复，但新代码必须合规。

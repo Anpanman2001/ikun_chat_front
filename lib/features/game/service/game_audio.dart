@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 /// 游戏音频服务 — 通过 MethodChannel 调用 Android 原生 MediaPlayer
 class GameAudio {
-  static const _channel = MethodChannel('com.example.chatfront/audio');
+  static const _channel = MethodChannel('com.sjh.chatfront/audio');
 
   /// 循环播放 assets 中的音乐文件
   /// [assetPath] 例如 'assets/music/ikunmusic.mp3'

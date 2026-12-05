@@ -6,16 +6,16 @@
 ### 1、类、枚举、typedef、扩展（extension）、密封类（sealed class）使用大驼峰风格
 
 ```dart
-  class RobertMainPage { ... }
+  class ChatPage { ... }
   
   // Dart 2.17+ 支持增强枚举，可以拥有成员、方法和构造函数
-  enum AiuiPlayerState {
+  enum PlayerState {
     buffering('缓冲中'),
     play('播放中'),
     stop('已停止');
 
     final String label;
-    const AiuiPlayerState(this.label);
+    const PlayerState(this.label);
   }
   
   typedef AudioSliderProgressCallBack = Function(int index, double progress);
@@ -66,14 +66,14 @@
 ### 4、使用小写加下划线来命名源文件
 
 ```dart
-  import 'aiui_util.dart';
+  import 'chat_util.dart';
   import 'login_page.dart';
 ```
 
 不推荐如下写法：
 
 ```dart
-  import 'aiui-util.dart';
+  import 'chat-util.dart';
   import 'LoginPage.dart';
 ```
 
@@ -111,14 +111,14 @@
   import 'dart:convert';
   
   import 'package:login/login.dart';
-  import 'package:robert/app.dart';
+  import 'package:chatfront/main.dart';
 ```
 
 ### 2、在相对引入之前先引入在包中的库
 
 ```dart
   import 'package:login/login.dart';
-  import 'package:robert/app.dart';
+  import 'package:chatfront/main.dart';
   
   import 'util.dart';
 ```
@@ -159,10 +159,10 @@ Dart 3.0 引入了模式匹配和 switch 表达式，代码更简洁安全。
 
 ```dart
   // 推荐：switch 表达式
-  String getLabel(AiuiPlayerState state) => switch (state) {
-    AiuiPlayerState.buffering => '缓冲中',
-    AiuiPlayerState.play => '播放中',
-    AiuiPlayerState.stop => '已停止',
+  String getLabel(PlayerState state) => switch (state) {
+    PlayerState.buffering => '缓冲中',
+    PlayerState.play => '播放中',
+    PlayerState.stop => '已停止',
   };
 ```
 
@@ -595,14 +595,14 @@ async/await语法提高了可读性，允许你在异步代码中使用所有Dar
 
 ### 7、UIKit 的使用（color, font等）
 
-#### 在mb_color_set.dart文件中先定义，再使用
+#### 先在主题中定义语义色，再使用
 
 推荐写法：
 
-mb_color_set.dart 中定义的 color
+`AppColorSet` / `AppPalette` 中定义的 color
 
 ```dart
-  Container(color: MBColorSet.textStatusSuccessType.value())
+  Container(color: context.appColor(AppColorSet.success))
 ```
 
 不推荐如下写法：

@@ -1,4 +1,4 @@
-package com.example.chatfront;
+package com.sjh.chatfront;
 
 import android.content.res.AssetFileDescriptor;
 import android.media.MediaPlayer;
@@ -9,7 +9,7 @@ import io.flutter.plugin.common.MethodChannel;
 
 public class GameMainActivity extends FlutterActivity {
     private static final String TAG = "GameAudio";
-    private static final String CHANNEL = "com.example.chatfront/audio";
+    private static final String CHANNEL = "com.sjh.chatfront/audio";
     private MediaPlayer mediaPlayer;
 
     @Override

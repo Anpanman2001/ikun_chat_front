@@ -1,6 +1,6 @@
 ---
 name: proactive-correction
-description: 主动纠错 Agent。在阶段性完成、提交前，或用户要求“自检/巡检/扫描问题”时使用。从规则自洽性、存量合规性、实现合理性三个维度扫描 mystar_flutter，产出可修复清单。只读报告，不修改代码。
+description: 主动纠错 Agent。在阶段性完成、提交前，或用户要求“自检/巡检/扫描问题”时使用。从规则自洽性、存量合规性、实现合理性三个维度扫描 chatfront，产出可修复清单。只读报告，不修改代码。
 tools: Read, Grep, Glob, Bash
 ---
 

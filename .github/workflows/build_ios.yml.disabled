@@ -11,12 +11,12 @@ env:
     #Don't forget to change owner to current user e.g."chown azureuser commandtoolchain"
     #Don't forget to change valid docker mirror
     flutter_sdk_version: ${{ vars.FLUTTER_BUILD_SDK_VERSION }} 
-    flutter_download_base_url: mystar-flutter-1325598784.cos.ap-beijing.myqcloud.com/flutter-sdk
+    flutter_download_base_url: chatfront-flutter-sdk.example.com/flutter-sdk
     flutter_sdk_temp_file_name: flutter_sdk.tar.gz
-    mystar_flutter_nexus_url: portal.mobileapp.mercedes-benz.com.cn
-    mystar_flutter_repository_name: mystar-flutter-release
-    mystar_flutter_nexus_username: ${{ secrets.MYSTAR_FLUTTER_NEXUS_USERNAME }}
-    mystar_flutter_nexus_password: ${{ secrets.MYSTAR_FLUTTER_NEXUS_PASSWORD }}
+    chatfront_nexus_url: nexus.example.com
+    chatfront_repository_name: chatfront-release
+    chatfront_nexus_username: ${{ secrets.CHATFRONT_NEXUS_USERNAME }}
+    chatfront_nexus_password: ${{ secrets.CHATFRONT_NEXUS_PASSWORD }}
 
 jobs:
   build:

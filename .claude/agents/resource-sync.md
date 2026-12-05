@@ -1,6 +1,6 @@
 ---
 name: resource-sync
-description: 资源一致性审查 Agent。当改动涉及颜色/字体/图片资源、本地化文案（l10n .arb）、pubspec assets 声明、Pigeon 生成产物或新增 UIKit token 时使用。只读，不修改代码。
+description: 资源一致性审查 Agent。当改动涉及颜色/字体/图片资源、本地化文案（l10n .arb）、pubspec assets 声明或新增 UIKit token 时使用。只读，不修改代码。
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: arch-review
-description: 架构合规审查 Agent。当单次改动跨 ≥3 个逻辑模块（core/uikit/features/pigeons），或触及分层依赖、原生契约、路由表、网络/渠道基础设施时使用。只读，不修改代码。
+description: 架构合规审查 Agent。当单次改动跨 ≥3 个逻辑模块（core/uikit/features），或触及分层依赖、路由表、网络基础设施时使用。只读，不修改代码。
 tools: Read, Grep, Glob, Bash
 ---
 

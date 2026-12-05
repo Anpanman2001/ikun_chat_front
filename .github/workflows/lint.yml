@@ -1,63 +1,28 @@
 name: lint
 
 on:
-  # pull_request:
-  #   branches: [ 'main', 'dev' ]
-  # push:
-  #   branches: [ 'main', 'dev' ]
+  pull_request:
+    branches: [ 'main', 'dev' ]
+  push:
+    branches: [ 'main', 'dev' ]
   workflow_dispatch:
-
-env:
-  flutter_sdk_version: ${{ vars.FLUTTER_BUILD_SDK_VERSION }}
-  flutter_download_base_url: mystar-flutter-1325598784.cos.ap-beijing.myqcloud.com/flutter-sdk
-  flutter_sdk_temp_file_name: flutter_sdk.tar.gz
 
 jobs:
   analyze:
-    runs-on: [ self-hosted, macOS ]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
-      with:
-        clean: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-    - name: Clean workspace
-      run: |
-        git clean -ffdx \
-          --exclude=.flutter
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
 
-    - name: Setup Flutter
-      run: |
-        FLUTTER_SDK_PATH=$(pwd)/.flutter/${{env.flutter_sdk_version}}
-        if [ ! -d "${FLUTTER_SDK_PATH}" ]; then
-            mkdir -p $FLUTTER_SDK_PATH
-            curl -C - -L https://${{env.flutter_download_base_url}}/${{env.flutter_sdk_version}}.tar.gz -o ${{env.flutter_sdk_temp_file_name}} --retry 10 --retry-max-time 120 --retry-delay 3
-            if [ $? -ne 0 ]; then
-               echo -e "::error::Failed to fetch Flutter SDK release manifest."
-               exit 1
-            fi
+      - name: Get dependencies
+        run: flutter pub get
 
-            tar -xzf ${{env.flutter_sdk_temp_file_name}} -C $FLUTTER_SDK_PATH >/dev/null
-            EXTRACT_ARCHIVE_CODE=$?
-
-            if [ $EXTRACT_ARCHIVE_CODE -eq 0 ]; then
-              echo ": OK"
-              rm -f ${{env.flutter_sdk_temp_file_name}}
-            else
-              echo -e "::error::Failed to extract Flutter SDK archive."
-              exit 1
-            fi
-        fi
-
-        echo "$FLUTTER_SDK_PATH/bin" >> $GITHUB_PATH
-
-    - name: Get dependencies
-      run: |
-        flutter clean
-        flutter pub get
-
-    - name: Analyze
-      run: |
-        flutter analyze --no-fatal-infos
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos

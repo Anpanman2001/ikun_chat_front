@@ -5,16 +5,16 @@
 ### 1.1 Use UpperCamelCase for classes, enums, typedefs, extensions, and sealed classes
 
 ```dart
-  class RobertMainPage { ... }
+  class ChatPage { ... }
   
   // Dart 2.17+ supports enhanced enums with members, methods, and constructors
-  enum AiuiPlayerState {
+  enum PlayerState {
     buffering('Buffering'),
     play('Playing'),
     stop('Stopped');
 
     final String label;
-    const AiuiPlayerState(this.label);
+    const PlayerState(this.label);
   }
   
   typedef AudioSliderProgressCallBack = Function(int index, double progress);
@@ -65,14 +65,14 @@ Not recommended:
 ### 1.4 Use lowercase with underscores for source file names
 
 ```dart
-  import 'aiui_util.dart';
+  import 'chat_util.dart';
   import 'login_page.dart';
 ```
 
 Not recommended:
 
 ```dart
-  import 'aiui-util.dart';
+  import 'chat-util.dart';
   import 'LoginPage.dart';
 ```
 
@@ -108,14 +108,14 @@ Import order: Dart SDK libraries, Flutter libraries, third-party libraries, proj
   import 'dart:convert';
   
   import 'package:login/login.dart';
-  import 'package:robert/app.dart';
+  import 'package:chatfront/main.dart';
 ```
 
 ### 2.2 Import package libraries before relative imports
 
 ```dart
   import 'package:login/login.dart';
-  import 'package:robert/app.dart';
+  import 'package:chatfront/main.dart';
   
   import 'util.dart';
 ```
@@ -157,10 +157,10 @@ Dart 3.0 introduced pattern matching and switch expressions for more concise and
 
 ```dart
   // Recommended: switch expression
-  String getLabel(AiuiPlayerState state) => switch (state) {
-    AiuiPlayerState.buffering => 'Buffering',
-    AiuiPlayerState.play => 'Playing',
-    AiuiPlayerState.stop => 'Stopped',
+  String getLabel(PlayerState state) => switch (state) {
+    PlayerState.buffering => 'Buffering',
+    PlayerState.play => 'Playing',
+    PlayerState.stop => 'Stopped',
   };
 ```
 
@@ -593,14 +593,14 @@ If the method body simply `return await`s a Future, return the Future directly (
 
 ### 5.7 UIKit Usage (color, font, etc.)
 
-#### Define in mb_color_set.dart first, then use
+#### Define semantic colors in the theme first, then use
 
 Recommended:
 
-Colors defined in mb_color_set.dart:
+Colors defined in `AppColorSet` / `AppPalette`:
 
 ```dart
-  Container(color: MBColorSet.textStatusSuccessType.value())
+  Container(color: context.appColor(AppColorSet.success))
 ```
 
 Not recommended:
