@@ -1,50 +1,54 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../models/game_score.dart';
-import '../../chat/service/chat_service.dart';
+import '../model/leaderboard_state.dart';
+import '../service/leaderboard_repository.dart';
+import '../widget/leaderboard_row.dart';
 
-/// 排行榜弹窗状态：榜单、我的排名、加载与错误态。
+/// 排行榜 Controller：持有 State、调用 Repository、输出 ViewModel。
 class LeaderboardController extends ChangeNotifier {
-  LeaderboardController() {
+  LeaderboardController({LeaderboardRepository? repository})
+    : _repository = repository ?? LeaderboardRepository() {
     load();
   }
 
-  List<GameScore>? _list;
-  Map<String, dynamic>? _myRank;
-  String? _error;
-  bool _loading = true;
+  final LeaderboardRepository _repository;
   bool _disposed = false;
 
-  List<GameScore>? get list => _list;
-  Map<String, dynamic>? get myRank => _myRank;
-  String? get error => _error;
-  bool get loading => _loading;
+  LeaderboardState _state = const LeaderboardState();
+  LeaderboardState get state => _state;
 
-  Future<void> load() async {
-    _loading = true;
-    _error = null;
-    _notify();
-
-    try {
-      final results = await Future.wait([
-        ChatService.getLeaderboard(),
-        ChatService.getMyRank(),
-      ]);
-      _list = results[0] as List<GameScore>;
-      _myRank = results[1] as Map<String, dynamic>;
-    } catch (e) {
-      debugPrint('加载排行榜失败: $e');
-      _error = e.toString();
-      _list = null;
-      _myRank = null;
-    }
-
-    _loading = false;
-    _notify();
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
   }
 
-  void _notify() {
-    if (!_disposed) notifyListeners();
+  List<LeaderboardRowData> get rows =>
+      (_state.list ?? const []).map((e) => e.toRowData()).toList();
+
+  String? get myRankText {
+    final rank = _state.myRank;
+    if (rank == null) return null;
+    return '我的排名：第${rank['rank']}名  分数 ${rank['score']}';
+  }
+
+  Future<void> load() async {
+    _state = _state.copyWith(loading: true, clearError: true);
+    notifyListeners();
+
+    try {
+      final result = await _repository.load();
+      if (_disposed) return;
+      _state = _state.copyWith(
+        list: result.list,
+        myRank: result.myRank,
+        loading: false,
+      );
+    } catch (e) {
+      debugPrint('加载排行榜失败: $e');
+      if (_disposed) return;
+      _state = _state.copyWith(loading: false, errorMessage: e.toString());
+    }
+    notifyListeners();
   }
 
   @override

@@ -7,55 +7,82 @@ import 'package:image_picker/image_picker.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/config/app_config.dart';
+import '../../../core/network/unauthorized_exception.dart';
 import '../../../core/notification/notification_service.dart';
-import '../../auth/service/auth_service.dart';
-import '../service/chat_service.dart';
+import '../../../core/state/auth_controller.dart';
+import '../model/chat_state.dart';
+import '../service/chat_repository.dart';
+import '../widget/chat_composer.dart';
 
-/// 聊天页状态与业务逻辑：消息列表、Socket.IO、HTTP 轮询、发送与上传。
+/// 聊天页 Controller：持有 State、调用 Repository、输出 ViewModel。
 class ChatController extends ChangeNotifier {
-  ChatController({required String userId, required String userName})
-    : _userId = userId,
-      _userName = userName {
+  ChatController({
+    required String userId,
+    required String userName,
+    ChatRepository? repository,
+    AuthController? auth,
+    ImagePicker? imagePicker,
+    Uuid? uuid,
+  })  : _userId = userId,
+        _userName = userName,
+        _repository = repository ?? ChatRepository(),
+        _auth = auth ?? AuthController.instance,
+        _imagePicker = imagePicker ?? ImagePicker(),
+        _uuid = uuid ?? const Uuid() {
     _currentUser = _buildCurrentUser();
   }
 
   final String _userId;
   final String _userName;
-  final Uuid _uuid = const Uuid();
-  final ImagePicker _imagePicker = ImagePicker();
-  final List<types.Message> _messages = [];
-  final Set<String> _seenIds = {};
+  final ChatRepository _repository;
+  final AuthController _auth;
+  final ImagePicker _imagePicker;
+  final Uuid _uuid;
 
-  late final types.User _currentUser;
+  final Set<String> _seenIds = {};
   io.Socket? _socket;
   Timer? _pollTimer;
+  late final types.User _currentUser;
   bool _disposed = false;
-  bool _initialized = false;
-  bool _connected = false;
-  bool _isUploading = false;
-  String? _errorMessage;
 
-  /// 需要展示 toast 时由 view 注入，controller 不依赖 BuildContext。
-  void Function(String message)? onActionError;
+  ChatState _state = const ChatState();
+  ChatState get state => _state;
 
-  List<types.Message> get messages => List.unmodifiable(_messages);
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  // ---------------------------------------------------------------------------
+  // ViewModel
+  // ---------------------------------------------------------------------------
+
   types.User get currentUser => _currentUser;
-  bool get initialized => _initialized;
-  bool get connected => _connected;
-  bool get isUploading => _isUploading;
-  String? get errorMessage => _errorMessage;
+
+  ChatComposerData get composerData => ChatComposerData(
+    isUploading: _state.isUploading,
+  );
+
+  bool get showLoading => !_state.initialized;
+  bool get showLoadError =>
+      _state.initialized && _state.errorMessage != null && _state.messages.isEmpty;
+
+  // ---------------------------------------------------------------------------
+  // Actions
+  // ---------------------------------------------------------------------------
 
   Future<void> initialize() async {
     await _loadMessages();
     _connectSocket();
     _startPolling();
-    _initialized = true;
-    _notify();
+    _state = _state.copyWith(initialized: true);
+    notifyListeners();
   }
 
   Future<void> retry() async {
-    _errorMessage = null;
-    _notify();
+    _state = _state.copyWith(clearError: true);
+    notifyListeners();
     await _loadMessages();
     if (_socket != null && !_socket!.connected) _socket!.connect();
   }
@@ -65,28 +92,23 @@ class ChatController extends ChangeNotifier {
     if (trimmed.isEmpty) return;
 
     final tempId = _uuid.v4();
-    final localMessage = types.TextMessage(
-      author: _currentUser,
-      createdAt: DateTime.now().millisecondsSinceEpoch,
-      id: tempId,
-      text: trimmed,
+    _addLocal(
+      types.TextMessage(
+        author: _currentUser,
+        createdAt: DateTime.now().millisecondsSinceEpoch,
+        id: tempId,
+        text: trimmed,
+      ),
     );
-    _addLocal(localMessage);
 
-    ChatService.sendMessage(text: trimmed)
-        .then((serverMessage) {
-          _replaceLocal(tempId, serverMessage);
-        })
-        .catchError((Object e) {
-          if (e is UnauthorizedException) return;
-          debugPrint('发送消息失败: $e');
-          _markFailed(tempId, isImage: false);
-          onActionError?.call('发送失败，请重试');
-        });
+    _repository
+        .sendMessage(text: trimmed)
+        .then(_replaceLocal(tempId))
+        .catchError((Object e) => _handleSendFailure(tempId, e, isImage: false));
   }
 
   Future<void> sendImage() async {
-    if (_isUploading) return;
+    if (_state.isUploading) return;
 
     final picked = await _imagePicker.pickImage(
       source: ImageSource.gallery,
@@ -109,63 +131,63 @@ class ChatController extends ChangeNotifier {
       ),
     );
 
-    _isUploading = true;
-    _notify();
+    _state = _state.copyWith(isUploading: true);
+    notifyListeners();
     try {
-      final uploadResult = await ChatService.uploadImage(picked.path);
-      final serverMessage = await ChatService.sendMessage(
-        imageUrl: uploadResult['image_url'] as String,
-      );
-      _replaceLocal(tempId, serverMessage);
+      final imageUrl = await _repository.uploadImage(picked.path);
+      final serverMessage = await _repository.sendMessage(imageUrl: imageUrl);
+      _replaceLocal(tempId)(serverMessage);
     } catch (e) {
       debugPrint('图片上传失败: $e');
-      _markFailed(tempId, isImage: true);
-      onActionError?.call('图片发送失败，请重试');
+      _handleSendFailure(tempId, e, isImage: true);
     } finally {
-      _isUploading = false;
-      _notify();
+      _state = _state.copyWith(isUploading: false);
+      notifyListeners();
     }
   }
 
+  void clearActionError() => _state = _state.copyWith(clearActionError: true);
+
+  // ---------------------------------------------------------------------------
+  // Internals
+  // ---------------------------------------------------------------------------
+
   types.User _buildCurrentUser() {
-    final nickname = AuthService.nickname ?? _userName;
-    final avatar = AuthService.avatarUrl;
+    final nickname = _auth.nickname ?? _userName;
+    final avatar = _auth.avatarUrl;
     return types.User(
       id: _userId,
       firstName: nickname,
       imageUrl: avatar != null && avatar.isNotEmpty
-          ? (avatar.startsWith('/') ? '${ChatService.baseUrl}$avatar' : avatar)
+          ? (avatar.startsWith('/') ? '${AppConfig.baseUrl}$avatar' : avatar)
           : null,
     );
   }
 
   Future<void> _loadMessages() async {
     try {
-      final messages = await ChatService.fetchMessages();
-      _messages
-        ..clear()
-        ..addAll(messages);
+      final messages = await _repository.fetchMessages();
+      if (_disposed) return;
       _seenIds
         ..clear()
         ..addAll(messages.map((m) => m.id));
-      _sortMessages();
-      _errorMessage = null;
-      _notify();
+      _state = _state.copyWith(messages: _sorted(messages), clearError: true);
+      notifyListeners();
     } catch (e) {
       if (e is UnauthorizedException) return;
       debugPrint('加载消息失败: $e');
-      if (_messages.isEmpty) {
-        _errorMessage = '无法连接到服务器，请检查网络';
-        _notify();
+      if (_state.messages.isEmpty) {
+        _state = _state.copyWith(errorMessage: '无法连接到服务器，请检查网络');
+        notifyListeners();
       }
     }
   }
 
   void _connectSocket() {
-    _socket = io.io(ChatService.wsUrl);
+    _socket = io.io(ChatRepository.wsUrl);
     _socket!.onConnect((_) {
-      _connected = true;
-      _notify();
+      _state = _state.copyWith(connected: true);
+      notifyListeners();
     });
     _socket!.onConnectError((err) {
       debugPrint('Socket 连接失败(将用轮询): $err');
@@ -174,8 +196,8 @@ class ChatController extends ChangeNotifier {
       if (data != null) _addIncomingMessage(data);
     });
     _socket!.onDisconnect((_) {
-      _connected = false;
-      _notify();
+      _state = _state.copyWith(connected: false);
+      notifyListeners();
     });
     _socket!.onReconnect((_) => _pollLatest());
   }
@@ -189,11 +211,13 @@ class ChatController extends ChangeNotifier {
 
   Future<void> _pollLatest() async {
     try {
-      final latest = await ChatService.fetchMessages();
+      final latest = await _repository.fetchMessages();
+      if (_disposed) return;
+      final newMessages = <types.Message>[];
       for (final message in latest) {
         if (_seenIds.contains(message.id)) continue;
         _seenIds.add(message.id);
-        _addLocal(message, notify: false);
+        newMessages.add(message);
         if (message.author.id != _userId) {
           final text = message is types.TextMessage ? message.text : '[图片]';
           NotificationService.showNotification(
@@ -202,10 +226,12 @@ class ChatController extends ChangeNotifier {
           );
         }
       }
-      if (_errorMessage != null && _messages.isNotEmpty) {
-        _errorMessage = null;
-      }
-      _notify();
+      if (newMessages.isEmpty) return;
+      _state = _state.copyWith(
+        messages: _sorted([..._state.messages, ...newMessages]),
+        clearError: true,
+      );
+      notifyListeners();
     } catch (_) {}
   }
 
@@ -215,7 +241,7 @@ class ChatController extends ChangeNotifier {
     if (_seenIds.contains(serverId)) return;
     _seenIds.add(serverId);
 
-    _addLocal(ChatService.parseIncomingMessage(json), notify: false);
+    _addLocal(ChatRepository.parseIncomingMessage(json));
 
     final senderId = json['user_id']?.toString();
     if (senderId != _userId) {
@@ -224,40 +250,46 @@ class ChatController extends ChangeNotifier {
         body: json['text'] ?? '[图片]',
       );
     }
-    _notify();
   }
 
-  void _addLocal(types.Message message, {bool notify = true}) {
-    _messages.add(message);
-    _sortMessages();
-    if (notify) _notify();
+  void _addLocal(types.Message message) {
+    _state = _state.copyWith(messages: _sorted([..._state.messages, message]));
+    notifyListeners();
   }
 
-  void _replaceLocal(String tempId, types.Message serverMessage) {
-    final index = _messages.indexWhere((m) => m.id == tempId);
+  void Function(types.Message) _replaceLocal(String tempId) => (serverMessage) {
+    if (_disposed) return;
+    final messages = [..._state.messages];
+    final index = messages.indexWhere((m) => m.id == tempId);
     if (index == -1) return;
-    _messages[index] = serverMessage;
+    messages[index] = serverMessage;
     _seenIds.add(serverMessage.id);
-    _sortMessages();
-    _notify();
+    _state = _state.copyWith(messages: _sorted(messages));
+    notifyListeners();
+  };
+
+  void _handleSendFailure(String tempId, Object e, {required bool isImage}) {
+    if (_disposed || e is UnauthorizedException) return;
+    debugPrint('发送消息失败: $e');
+    final messages = [..._state.messages];
+    final index = messages.indexWhere((m) => m.id == tempId);
+    if (index != -1) {
+      final message = messages[index];
+      messages[index] = isImage
+          ? (message as types.ImageMessage).copyWith(metadata: {'failed': true})
+          : (message as types.TextMessage).copyWith(metadata: {'failed': true});
+    }
+    _state = _state.copyWith(
+      messages: messages,
+      actionError: isImage ? '图片发送失败，请重试' : '发送失败，请重试',
+    );
+    notifyListeners();
   }
 
-  void _markFailed(String tempId, {required bool isImage}) {
-    final index = _messages.indexWhere((m) => m.id == tempId);
-    if (index == -1) return;
-    final message = _messages[index];
-    _messages[index] = isImage
-        ? (message as types.ImageMessage).copyWith(metadata: {'failed': true})
-        : (message as types.TextMessage).copyWith(metadata: {'failed': true});
-    _notify();
-  }
-
-  void _sortMessages() {
-    _messages.sort((a, b) => (b.createdAt ?? 0).compareTo(a.createdAt ?? 0));
-  }
-
-  void _notify() {
-    if (!_disposed) notifyListeners();
+  static List<types.Message> _sorted(List<types.Message> messages) {
+    final sorted = [...messages];
+    sorted.sort((a, b) => (b.createdAt ?? 0).compareTo(a.createdAt ?? 0));
+    return sorted;
   }
 
   @override

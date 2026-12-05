@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/login_controller.dart';
+import '../model/login_state.dart';
 
 /// 登录页入口：注入 Controller。
 class LoginScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-/// 登录页视图：负责输入、动画、导航与提示，校验和请求交给 Controller。
+/// 登录页视图：读取 State，负责输入、动画、导航与提示。
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -43,7 +44,6 @@ class _LoginViewState extends State<LoginView>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-
     _videoController = VideoPlayerController.asset('assets/kunkun.mp4')
       ..initialize().then((_) {
         if (!mounted) return;
@@ -51,44 +51,6 @@ class _LoginViewState extends State<LoginView>
         _videoController.setLooping(true);
         _videoController.play();
       });
-
-    final controller = context.read<LoginController>();
-    controller.onSuccess = _handleSuccess;
-    controller.onError = _error;
-    controller.onValidationFailed = _triggerShake;
-  }
-
-  void _triggerShake() {
-    if (!mounted) return;
-    _shakeController.forward(from: 0);
-  }
-
-  void _error(String message) {
-    if (!mounted) return;
-    showFToast(
-      context: context,
-      variant: FToastVariant.destructive,
-      title: Text(message),
-    );
-  }
-
-  void _handleSuccess() {
-    if (!mounted) return;
-    final controller = context.read<LoginController>();
-    Navigator.of(context).pushReplacementNamed(
-      AppRoutes.main,
-      arguments: MainRouteArgs(
-        userId: controller.userId ?? '',
-        userName: controller.userName ?? '',
-      ),
-    );
-  }
-
-  Future<void> _login() {
-    return context.read<LoginController>().login(
-      username: _usernameController.text,
-      password: _passwordController.text,
-    );
   }
 
   @override
@@ -100,10 +62,54 @@ class _LoginViewState extends State<LoginView>
     super.dispose();
   }
 
+  void _syncState(LoginState state) {
+    if (!state.validationFailed &&
+        state.failureMessage == null &&
+        !state.succeeded) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = context.read<LoginController>();
+      final current = controller.state;
+
+      if (current.validationFailed) {
+        _shakeController.forward(from: 0);
+        controller.clearValidationFailed();
+      }
+      if (current.failureMessage != null) {
+        showFToast(
+          context: context,
+          variant: FToastVariant.destructive,
+          title: Text(current.failureMessage!),
+        );
+        controller.clearFailure();
+      }
+      if (current.succeeded) {
+        controller.clearSucceeded();
+        Navigator.of(context).pushReplacementNamed(
+          AppRoutes.main,
+          arguments: MainRouteArgs(
+            userId: controller.userId ?? '',
+            userName: controller.userName ?? '',
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> _login() => context.read<LoginController>().login(
+    username: _usernameController.text,
+    password: _passwordController.text,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
     final controller = context.watch<LoginController>();
+    final state = controller.state;
+    _syncState(state);
     final isVideoReady = _videoController.value.isInitialized;
 
     return FScaffold(
@@ -171,8 +177,8 @@ class _LoginViewState extends State<LoginView>
                       ),
                       label: const Text('坤名'),
                       hint: '请输入坤名ID，要English',
-                      error: controller.usernameError != null
-                          ? Text(controller.usernameError!)
+                      error: state.usernameError != null
+                          ? Text(state.usernameError!)
                           : null,
                       textInputAction: TextInputAction.next,
                       prefixBuilder: (context, style, variants) =>
@@ -186,8 +192,8 @@ class _LoginViewState extends State<LoginView>
                       ),
                       label: const Text('密码'),
                       hint: '请输入密码',
-                      error: controller.passwordError != null
-                          ? Text(controller.passwordError!)
+                      error: state.passwordError != null
+                          ? Text(state.passwordError!)
                           : null,
                       textInputAction: TextInputAction.done,
                       onSubmit: (_) => _login(),
@@ -209,9 +215,9 @@ class _LoginViewState extends State<LoginView>
                       child: SizedBox(
                         height: 48,
                         child: FButton(
-                          onPress: controller.loading ? null : _login,
+                          onPress: state.loading ? null : _login,
                           size: FButtonSizeVariant.lg,
-                          child: controller.loading
+                          child: state.loading
                               ? LottieHelper.loadingIndicator(size: 28)
                               : const Text(
                                   '登 录',

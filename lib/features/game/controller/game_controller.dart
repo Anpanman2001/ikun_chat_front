@@ -2,14 +2,17 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../chat/service/chat_service.dart';
+import '../model/game_state.dart';
 import '../service/game_audio.dart';
+import '../service/game_repository.dart';
+import '../widget/game_cell.dart';
+import '../widget/game_header.dart';
 
-/// 打地鼠游戏状态与规则：计时、地鼠状态、连击、得分与成绩提交。
+/// 游戏页 Controller：持有 State、调用 Repository、输出 ViewModel。
 class GameController extends ChangeNotifier {
-  GameController() {
+  GameController({GameRepository? repository})
+    : _repository = repository ?? GameRepository() {
     _loadBestScore();
   }
 
@@ -17,82 +20,151 @@ class GameController extends ChangeNotifier {
   static const int holeCount = 9;
   static const int pointsPerHit = 10;
 
-  static const String _bestScoreKey = 'game_best_score';
   static const String _bgmAsset = 'assets/music/ikunmusic.mp3';
 
-  // 0=空, 1=冒出中, 2=等待被敲, 3=被打中, 4=缩回中
-  final List<int> _moleStates = List.filled(holeCount, 0);
+  final GameRepository _repository;
   final Random _random = Random();
 
   Timer? _timer;
   Timer? _moleTimer;
   Timer? _popupTimer;
   Timer? _comboTimer;
-
-  bool _playing = false;
-  int _score = 0;
-  int _timeLeft = totalTime;
-  int _bestScore = 0;
+  int _combo = 0;
   int _moleVisibleMs = 800;
   int _moleIntervalMs = 1500;
-  int _popupScore = 0;
-  int _combo = 0;
-  int _comboDisplay = 0;
   bool _bgmPlaying = false;
   bool _disposed = false;
 
-  /// 由 view 注入，controller 不依赖 BuildContext。
-  void Function(String message)? onNotice;
-  void Function(String message)? onError;
-  VoidCallback? onGameOver;
+  GameState _state = const GameState();
+  GameState get state => _state;
 
-  List<int> get moleStates => List.unmodifiable(_moleStates);
-  bool get playing => _playing;
-  int get score => _score;
-  int get timeLeft => _timeLeft;
-  int get bestScore => _bestScore;
-  int get popupScore => _popupScore;
-  int get comboDisplay => _comboDisplay;
-
-  Future<void> _loadBestScore() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (_disposed) return;
-    _bestScore = prefs.getInt(_bestScoreKey) ?? 0;
-    _notify();
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
   }
 
-  Future<void> _saveBestScore() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_bestScoreKey, _bestScore);
+  // ---------------------------------------------------------------------------
+  // ViewModel
+  // ---------------------------------------------------------------------------
+
+  GameHeaderData get headerData => GameHeaderData(
+    score: _state.score,
+    timeLeft: _state.timeLeft,
+    totalTime: totalTime,
+    playing: _state.playing,
+  );
+
+  List<GameCellData> get cells => [
+    for (var i = 0; i < holeCount; i++)
+      GameCellData(index: i, state: _state.moleStates[i]),
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Actions
+  // ---------------------------------------------------------------------------
+
+  Future<void> _loadBestScore() async {
+    final best = await _repository.loadBestScore();
+    if (_disposed) return;
+    _state = _state.copyWith(bestScore: best);
+    notifyListeners();
   }
 
   void startGame() {
-    _playing = true;
-    _score = 0;
-    _timeLeft = totalTime;
+    _combo = 0;
     _moleVisibleMs = 800;
     _moleIntervalMs = 1500;
-    _combo = 0;
-    for (var i = 0; i < holeCount; i++) {
-      _moleStates[i] = 0;
-    }
-    _notify();
+    _state = GameState(bestScore: _state.bestScore, playing: true);
+    notifyListeners();
 
     _playBgm();
-
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_playing) return;
-      _timeLeft--;
-      if (_timeLeft <= 0) {
+      if (!_state.playing) return;
+      final timeLeft = _state.timeLeft - 1;
+      if (timeLeft <= 0) {
         _endGame();
       } else {
-        _notify();
+        _state = _state.copyWith(timeLeft: timeLeft);
+        notifyListeners();
       }
     });
-
     _scheduleMole();
   }
+
+  void whack(int hole) {
+    if (!_state.playing || _state.moleStates[hole] != 2) return;
+
+    _combo++;
+    final points =
+        pointsPerHit * (_combo >= 10 ? 3 : _combo >= 5 ? 2 : 1);
+    final moleStates = [..._state.moleStates]..[hole] = 3;
+    var comboDisplay = _state.comboDisplay;
+
+    if (_combo >= 3) {
+      comboDisplay = _combo;
+      _comboTimer?.cancel();
+      _comboTimer = Timer(const Duration(seconds: 1), () {
+        if (_disposed) return;
+        _state = _state.copyWith(comboDisplay: 0);
+        notifyListeners();
+      });
+    }
+
+    _popupTimer?.cancel();
+    _popupTimer = Timer(const Duration(milliseconds: 600), () {
+      if (_disposed) return;
+      _state = _state.copyWith(popupScore: 0);
+      notifyListeners();
+    });
+
+    var interval = _moleIntervalMs;
+    var visible = _moleVisibleMs;
+    final score = _state.score + points;
+    if (score % 50 == 0) {
+      interval = max(500, interval - 100);
+      visible = max(400, visible - 50);
+    }
+    _moleIntervalMs = interval;
+    _moleVisibleMs = visible;
+
+    _state = _state.copyWith(
+      moleStates: moleStates,
+      score: score,
+      comboDisplay: comboDisplay,
+      popupScore: points,
+    );
+    notifyListeners();
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (_disposed || _state.moleStates[hole] != 3) return;
+      final states = [..._state.moleStates]..[hole] = 0;
+      _state = _state.copyWith(moleStates: states);
+      notifyListeners();
+    });
+  }
+
+  Future<void> submitScore() async {
+    try {
+      await _repository.submitScore(_state.score);
+      if (_disposed) return;
+      _state = _state.copyWith(notice: '分数提交成功！');
+      notifyListeners();
+    } catch (e) {
+      debugPrint('提交分数失败: $e');
+      if (_disposed) return;
+      _state = _state.copyWith(actionError: '提交失败: $e');
+      notifyListeners();
+    }
+  }
+
+  void clearGameOver() => _state = _state.copyWith(gameOver: false);
+  void clearNotice() => _state = _state.copyWith(clearNotice: true);
+  void clearActionError() => _state = _state.copyWith(clearActionError: true);
+
+  // ---------------------------------------------------------------------------
+  // Internals
+  // ---------------------------------------------------------------------------
 
   void _playBgm() {
     if (_bgmPlaying) return;
@@ -107,17 +179,17 @@ class GameController extends ChangeNotifier {
   }
 
   void _scheduleMole() {
-    if (!_playing) return;
+    if (!_state.playing) return;
     _moleTimer?.cancel();
     _moleTimer = Timer(Duration(milliseconds: _moleIntervalMs), _popMole);
   }
 
   void _popMole() {
-    if (!_playing) return;
+    if (!_state.playing) return;
 
     final emptyHoles = <int>[];
     for (var i = 0; i < holeCount; i++) {
-      if (_moleStates[i] == 0) emptyHoles.add(i);
+      if (_state.moleStates[i] == 0) emptyHoles.add(i);
     }
     if (emptyHoles.isEmpty) {
       _scheduleMole();
@@ -125,98 +197,48 @@ class GameController extends ChangeNotifier {
     }
 
     final hole = emptyHoles[_random.nextInt(emptyHoles.length)];
-    _moleStates[hole] = 1;
-    _notify();
+    _setMoleState(hole, 1);
 
     Future.delayed(const Duration(milliseconds: 200), () {
-      if (_disposed || !_playing || _moleStates[hole] != 1) return;
-      _moleStates[hole] = 2;
-      _notify();
+      if (_disposed || !_state.playing || _state.moleStates[hole] != 1) return;
+      _setMoleState(hole, 2);
     });
 
     _moleTimer = Timer(Duration(milliseconds: _moleVisibleMs), () {
-      if (_disposed || !_playing) return;
-      if (_moleStates[hole] == 2 || _moleStates[hole] == 1) {
-        _moleStates[hole] = 4;
+      if (_disposed || !_state.playing) return;
+      if (_state.moleStates[hole] == 2 || _state.moleStates[hole] == 1) {
+        _setMoleState(hole, 4);
         _combo = 0;
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (_disposed || _moleStates[hole] != 4) return;
-          _moleStates[hole] = 0;
-          _notify();
+          if (_disposed || _state.moleStates[hole] != 4) return;
+          _setMoleState(hole, 0);
         });
       }
-      _notify();
       _scheduleMole();
     });
   }
 
-  void whack(int hole) {
-    if (!_playing || _moleStates[hole] != 2) return;
-
-    _combo++;
-    final points =
-        pointsPerHit *
-        (_combo >= 10 ? 3 : _combo >= 5 ? 2 : 1);
-
-    _moleStates[hole] = 3;
-    _score += points;
-
-    if (_combo >= 3) {
-      _comboDisplay = _combo;
-      _comboTimer?.cancel();
-      _comboTimer = Timer(const Duration(seconds: 1), () {
-        if (_disposed) return;
-        _comboDisplay = 0;
-        _notify();
-      });
-    }
-
-    _popupScore = points;
-    _popupTimer?.cancel();
-    _popupTimer = Timer(const Duration(milliseconds: 600), () {
-      if (_disposed) return;
-      _popupScore = 0;
-      _notify();
-    });
-
-    if (_score % 50 == 0) {
-      _moleIntervalMs = max(500, _moleIntervalMs - 100);
-      _moleVisibleMs = max(400, _moleVisibleMs - 50);
-    }
-    _notify();
-
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (_disposed || _moleStates[hole] != 3) return;
-      _moleStates[hole] = 0;
-      _notify();
-    });
+  void _setMoleState(int hole, int state) {
+    final moleStates = [..._state.moleStates]..[hole] = state;
+    _state = _state.copyWith(moleStates: moleStates);
+    notifyListeners();
   }
 
   void _endGame() {
     _timer?.cancel();
     _moleTimer?.cancel();
     _stopBgm();
-    _playing = false;
-    _notify();
-
-    if (_score > _bestScore) {
-      _bestScore = _score;
-      _saveBestScore();
+    var bestScore = _state.bestScore;
+    if (_state.score > bestScore) {
+      bestScore = _state.score;
+      _repository.saveBestScore(bestScore);
     }
-    onGameOver?.call();
-  }
-
-  Future<void> submitScore() async {
-    try {
-      await ChatService.submitScore(_score);
-      onNotice?.call('分数提交成功！');
-    } catch (e) {
-      onError?.call('提交失败: $e');
-    }
-  }
-
-  void _notify() {
-    if (!_disposed) notifyListeners();
+    _state = _state.copyWith(
+      playing: false,
+      bestScore: bestScore,
+      gameOver: true,
+    );
+    notifyListeners();
   }
 
   @override

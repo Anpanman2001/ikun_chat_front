@@ -127,31 +127,37 @@ lib/
 **补充执行（同一 PR）**：
 
 - 页面已按业务域垂直拆分到 `features/{auth,chat,game,profile,welfare,shell}/page/`，旧 `screens/` 路径保留为兼容导出。
-- `services/` 归域：`auth_service` → `features/auth/service/`，`chat_service` → `features/chat/service/`，`game_audio` → `features/game/service/`，`notification_service` → `core/notification/`；旧路径保留兼容导出。
+- `services/` 归域：`auth_service` → `features/auth/service/`，`game_audio` → `features/game/service/`，`notification_service` → `core/notification/`；旧路径保留兼容导出。`chat_service` 静态门面已在阶段 8 删除，改由各 feature 的 Repository 承担。
 - 新增 `core/router/app_routes.dart` 与集中 `onGenerateRoute`，登录/注册/主页跳转改用命名路由，不再在各页面直接构造 `MaterialPageRoute`。
 - 抽取组件：welfare 的 `WelfareTopBar`/`WelfareLogo`/`WelfareTaskCard`、profile 的 `ProfileRow`、game 的 `LeaderboardDialog`，均放入对应 `features/*/widget/`，视觉与交互不变。
 
-**阶段 8：View / Controller / Model-Service 分层（已完成）**
+**阶段 8：按 `adas_center` 模式重做分层（已完成）**
 
-仅按目录垂直分域还不够，页面里仍然同时存在 UI、业务逻辑与网络调用。进一步明确每层职责：
+第一版 controller 化只是把 Widget 里的字段和逻辑搬进 `ChangeNotifier`，仍然存在「散装字段 + 反向回调 + 跨模块静态服务」的问题。对照参考项目 `features/adas_center`，重新约定：
 
-| 层 | 职责 | 不允许做 |
+| 层 | 职责 | 形态 |
 | --- | --- | --- |
-| `page/`（view） | 渲染 UI、弹窗/图片选择器等交互、把事件转发给 Controller | 直接拼请求参数、直接处理接口返回、缓存业务状态 |
-| `controller/` | 持有页面状态，调用 service/model，处理 loading/error/重试 | 依赖 `BuildContext`、直接弹 toast |
-| `model/` + `service/` | 数据结构与接口访问（`ApiClient`/`MessageRepository`） | 持有页面状态 |
+| `model/` | 页面完整状态对象 | `XxxState` + `copyWith`，Controller 只持有一个 `_state` |
+| `service/` | 本 feature 唯一数据入口 | `XxxRepository`，构造函数注入 `ApiClient` 等依赖，可测试 |
+| `controller/` | State + Actions + ViewModel | 调用 Repository，`state` + `xxxData` getter 输出给 view |
+| `page/` | 无状态入口 + View | 只读 State / ViewModel，负责 UI、弹窗、动画 |
+| `widget/` | 纯展示组件 | 只收 `XxxWidgetData` + 回调，不读 Provider、不做业务判断 |
+| `controller/descriptor` | 文案与配置映射 | 参考项目有 `Descriptor`；本项目暂无多语言，暂未引入 |
 
-所有页面统一改造为「无状态入口 + View + Controller」：
+Controller 不再通过 `onNotice` / `onGameOver` 等回调反向调用 view；成功、失败、结算、复位都写进 State，view 消费后调用 `clearXxx()` 清除。
 
-- `chat`：`ChatController` 收口消息列表、Socket.IO、HTTP 轮询、发送文字/图片、错误态；toast 通过 `onActionError` 回调交给 view。
-- `profile`：`ProfileController` 收口资料加载、昵称更新、头像上传/移除、登出；头像与昵称各自局部更新，避免改昵称时清空头像。
-- `game`：`GameController` 收口计时、地鼠状态、连击、得分、成绩提交；结算弹窗通过 `onGameOver` 回调。`LeaderboardDialog` 拆出 `LeaderboardController` 负责榜单加载。
-- `auth`：`LoginController` / `RegisterController` 收口表单校验与登录/注册请求；toast、抖动动画、导航由 view 处理。
-- `welfare`：`WelfareController` 收口签到状态、奖品抽取与 `SharedPreferences` 持久化；中奖弹窗、刮刮卡复位由 view 通过回调处理。
-- `shell`：`ShellController` 管理底部导航选中项。
-- 验证：`flutter analyze` 无问题、`flutter test` 10 项全绿、`flutter build apk --debug` 成功。
+已完成模块：
 
-本轮保持 UI、交互和后端 API 契约不变，仅调整职责归属。
+- `chat`：`ChatState` + `ChatRepository` + `ChatComposer`；`ChatService` 消息能力迁入 Repository。
+- `profile`：`ProfileState` + `ProfileRepository` + `ProfileHeader` / `ProfileRow`。
+- `game`：`GameState` + `GameRepository` + `GameHeader` / `GameCell`；排行榜拆出 `LeaderboardState` / `LeaderboardRepository` / `LeaderboardRow`。
+- `welfare`：`WelfareState` + `WelfareRepository` + `WelfareCoin` / `WelfarePrizeDialog` / `WelfareRecordsDialog` / `WelfareTipBubble` / `WelfarePrizePreview`。
+- `auth`：`LoginState` / `RegisterState` + `AuthRepository`。
+- `shell`：`ShellState` + `ShellNavigation`。
+
+**跨模块 `ChatService` 静态门面已删除**（含 `lib/services/chat_service.dart` 旧路径），各 feature 只通过自己的 Repository 访问数据。
+
+验证：`flutter analyze` 无问题、`flutter test` 10 项全绿、`flutter build apk --debug` 成功。UI、交互和后端 API 契约保持不变。
 
 ---
 

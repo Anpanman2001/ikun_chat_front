@@ -7,6 +7,7 @@ import '../../game/page/game_screen.dart';
 import '../../profile/page/profile_screen.dart';
 import '../../welfare/page/welfare_screen.dart';
 import '../controller/shell_controller.dart';
+import '../widget/shell_navigation.dart';
 
 /// 主页入口：注入 Shell Controller。
 class MainScreen extends StatelessWidget {
@@ -24,7 +25,7 @@ class MainScreen extends StatelessWidget {
   }
 }
 
-/// 主页视图：负责页面容器与导航渲染，选中项由 Controller 管理。
+/// 主页视图：只负责页面容器与导航渲染。
 class MainView extends StatefulWidget {
   final String userId;
   final String userName;
@@ -56,30 +57,12 @@ class _MainViewState extends State<MainView> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: FScaffold(
-        footer: FBottomNavigationBar(
-          index: controller.currentIndex,
+        footer: ShellNavigation(
+          data: controller.navigationData,
           onChange: controller.changeTab,
-          children: const [
-            FBottomNavigationBarItem(
-              icon: Icon(FIcons.messagesSquare),
-              label: Text('聊天'),
-            ),
-            FBottomNavigationBarItem(
-              icon: Icon(FIcons.gamepad2),
-              label: Text('游戏'),
-            ),
-            FBottomNavigationBarItem(
-              icon: Icon(Icons.card_giftcard),
-              label: Text('福利'),
-            ),
-            FBottomNavigationBarItem(
-              icon: Icon(FIcons.user),
-              label: Text('我的'),
-            ),
-          ],
         ),
         child: IndexedStack(
-          index: controller.currentIndex,
+          index: controller.state.currentIndex,
           children: _pages,
         ),
       ),

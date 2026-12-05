@@ -7,9 +7,11 @@ import '../../../core/router/app_routes.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/profile_controller.dart';
+import '../model/profile_state.dart';
+import '../widget/profile_header.dart';
 import '../widget/profile_row.dart';
 
-/// 资料页入口：注入 Controller。
+/// 资料页入口：注入 Controller 并触发首次加载。
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.userName});
 
@@ -18,14 +20,13 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) =>
-          ProfileController(userName: userName)..initialize(),
+      create: (_) => ProfileController(userName: userName)..initialize(),
       child: ProfileView(userName: userName),
     );
   }
 }
 
-/// 资料页视图：只负责 UI、弹窗与事件转发。
+/// 资料页视图：读取 Controller 的 State / ViewModel，负责 UI 与交互。
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key, required this.userName});
 
@@ -46,23 +47,6 @@ class _ProfileViewState extends State<ProfileView>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    final controller = context.read<ProfileController>();
-    controller.onNotice = _notice;
-    controller.onError = _error;
-  }
-
-  void _notice(String message) {
-    if (!mounted) return;
-    showFToast(context: context, title: Text(message));
-  }
-
-  void _error(String message) {
-    if (!mounted) return;
-    showFToast(
-      context: context,
-      variant: FToastVariant.destructive,
-      title: Text(message),
-    );
   }
 
   @override
@@ -71,16 +55,41 @@ class _ProfileViewState extends State<ProfileView>
     super.dispose();
   }
 
+  void _syncMessages(ProfileState state) {
+    final notice = state.notice;
+    final actionError = state.actionError;
+    if (notice == null && actionError == null) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = context.read<ProfileController>();
+      if (notice != null && controller.state.notice == notice) {
+        showFToast(context: context, title: Text(notice));
+        controller.clearNotice();
+      }
+      if (actionError != null &&
+          controller.state.actionError == actionError) {
+        showFToast(
+          context: context,
+          variant: FToastVariant.destructive,
+          title: Text(actionError),
+        );
+        controller.clearActionError();
+      }
+    });
+  }
+
   Future<void> _editNickname() async {
-    final controller = TextEditingController(
-      text: context.read<ProfileController>().profile?.nickname ?? '',
+    final controller = context.read<ProfileController>();
+    final input = TextEditingController(
+      text: controller.state.profile?.nickname ?? '',
     );
     final result = await showFDialog<String>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
         title: const Text('修改昵称'),
         body: FTextField(
-          control: FTextFieldControl.managed(controller: controller),
+          control: FTextFieldControl.managed(controller: input),
           hint: '2-20 个字符',
           maxLength: 20,
           autofocus: true,
@@ -92,25 +101,29 @@ class _ProfileViewState extends State<ProfileView>
             child: const Text('取消'),
           ),
           FButton(
-            onPress: () => Navigator.of(ctx).pop(controller.text.trim()),
+            onPress: () => Navigator.of(ctx).pop(input.text.trim()),
             child: const Text('确定'),
           ),
         ],
       ),
     );
-    controller.dispose();
+    input.dispose();
 
     if (result == null || result.isEmpty || !mounted) return;
     if (result.length < 2 || result.length > 20) {
-      _error('昵称长度需在 2-20 个字符之间');
+      showFToast(
+        context: context,
+        variant: FToastVariant.destructive,
+        title: const Text('昵称长度需在 2-20 个字符之间'),
+      );
       return;
     }
-    await context.read<ProfileController>().updateNickname(result);
+    await controller.updateNickname(result);
   }
 
   Future<void> _editAvatar() async {
     final controller = context.read<ProfileController>();
-    final hasAvatar = controller.profile?.avatarUrl != null;
+    final hasAvatar = controller.headerData.avatarUrl != null;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -129,7 +142,10 @@ class _ProfileViewState extends State<ProfileView>
             if (hasAvatar)
               ListTile(
                 leading: const Icon(Icons.delete, color: Colors.red),
-                title: const Text('移除头像', style: TextStyle(color: Colors.red)),
+                title: const Text(
+                  '移除头像',
+                  style: TextStyle(color: Colors.red),
+                ),
                 onTap: () => Navigator.of(ctx).pop(null),
               ),
           ],
@@ -202,18 +218,19 @@ class _ProfileViewState extends State<ProfileView>
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
     final controller = context.watch<ProfileController>();
-    final profile = controller.profile;
+    final state = controller.state;
+    _syncMessages(state);
 
     return FScaffold(
       header: FHeader.nested(
         title: const Text('我的'),
         titleAlignment: Alignment.center,
       ),
-      child: controller.loading
+      child: state.loading
           ? Center(child: LottieHelper.loadingIndicator(size: 64))
-          : controller.error != null
+          : state.errorMessage != null
           ? ErrorState(
-              message: controller.error!,
+              message: state.errorMessage!,
               onRetry: controller.loadProfile,
             )
           : RefreshIndicator(
@@ -224,67 +241,10 @@ class _ProfileViewState extends State<ProfileView>
                   vertical: 32,
                 ),
                 children: [
-                  GestureDetector(
+                  ProfileHeader(
+                    data: controller.headerData,
+                    animation: _avatarController,
                     onTap: _editAvatar,
-                    child: Center(
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          AnimatedBuilder(
-                            animation: _avatarController,
-                            builder: (context, child) {
-                              final angle =
-                                  _avatarController.value * 2 * 3.14159;
-                              return Transform.rotate(
-                                angle: angle,
-                                child: Transform.scale(
-                                  scale: 1 +
-                                      (_avatarController.value <= 0.5
-                                          ? _avatarController.value * 0.2
-                                          : (1 - _avatarController.value) * 0.2),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: profile?.avatarUrl != null
-                                ? FAvatar(
-                                    image: NetworkImage(profile!.avatarUrl!),
-                                    size: 104,
-                                  )
-                                : FAvatar.raw(
-                                    size: 104,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: theme.colors.secondary,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        FIcons.user,
-                                        size: 52,
-                                        color: theme.colors.primary,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: theme.colors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                FIcons.pencil,
-                                size: 16,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 12),
                   GestureDetector(
@@ -292,7 +252,7 @@ class _ProfileViewState extends State<ProfileView>
                         _avatarController.forward(from: 0),
                     child: Center(
                       child: Text(
-                        '点击修改头像，长按旋转',
+                        controller.headerData.hint,
                         style: TextStyle(
                           color: theme.colors.mutedForeground,
                           fontSize: 12,
@@ -301,32 +261,17 @@ class _ProfileViewState extends State<ProfileView>
                     ),
                   ),
                   const SizedBox(height: 32),
-                  ProfileRow(
-                    icon: FIcons.idCard,
-                    label: '昵称',
-                    value: profile?.nickname ?? '',
-                    trailing: Icon(
-                      FIcons.chevronRight,
-                      color: theme.colors.mutedForeground,
-                    ),
-                    onTap: _editNickname,
-                  ),
-                  const Divider(height: 1),
-                  ProfileRow(
-                    icon: FIcons.user,
-                    label: '账号',
-                    value: profile?.username ?? widget.userName,
-                  ),
+                  ..._buildRows(controller),
                   const Divider(height: 32),
                   SizedBox(
                     width: double.infinity,
                     height: 48,
                     child: FButton(
                       variant: FButtonVariant.destructive,
-                      onPress: controller.loggingOut ? null : _handleLogout,
+                      onPress: state.loggingOut ? null : _handleLogout,
                       prefix: const Icon(FIcons.logOut),
                       child: Text(
-                        controller.loggingOut ? '退出中...' : '退出登录',
+                        state.loggingOut ? '退出中...' : '退出登录',
                         style: const TextStyle(fontSize: 16),
                       ),
                     ),
@@ -335,5 +280,19 @@ class _ProfileViewState extends State<ProfileView>
               ),
             ),
     );
+  }
+
+  List<Widget> _buildRows(ProfileController controller) {
+    final widgets = <Widget>[];
+    for (final row in controller.rows) {
+      widgets.add(
+        ProfileRow(
+          data: row,
+          onTap: row.kind == ProfileRowKind.nickname ? _editNickname : null,
+        ),
+      );
+      widgets.add(const Divider(height: 1));
+    }
+    return widgets;
   }
 }

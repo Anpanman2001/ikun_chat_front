@@ -1,84 +1,89 @@
 import 'package:flutter/foundation.dart';
 
-import '../service/auth_service.dart';
+import '../model/login_state.dart';
+import '../service/auth_repository.dart';
 
-/// 登录页状态与校验；输入控制器、动画和导航留在 view。
+/// 登录页 Controller：持有 State、调用 Repository、输出登录结果。
 class LoginController extends ChangeNotifier {
-  bool _loading = false;
-  String? _usernameError;
-  String? _passwordError;
+  LoginController({AuthRepository? repository})
+    : _repository = repository ?? AuthRepository();
+
+  final AuthRepository _repository;
   bool _disposed = false;
 
-  void Function()? onSuccess;
-  void Function(String message)? onError;
-  VoidCallback? onValidationFailed;
+  LoginState _state = const LoginState();
+  LoginState get state => _state;
 
-  bool get loading => _loading;
-  String? get usernameError => _usernameError;
-  String? get passwordError => _passwordError;
-  String? get userId => AuthService.userId;
-  String? get userName => AuthService.userName;
+  String? get userId => _repository.userId;
+  String? get userName => _repository.userName;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
   Future<void> login({
     required String username,
     required String password,
   }) async {
     if (!_validate(username: username, password: password)) {
-      onValidationFailed?.call();
+      _state = _state.copyWith(validationFailed: true);
+      notifyListeners();
       return;
     }
 
-    _loading = true;
-    _notify();
+    _state = _state.copyWith(loading: true, clearFailure: true);
+    notifyListeners();
 
     try {
-      final result = await AuthService.login(
+      final result = await _repository.login(
         username: username.trim(),
         password: password,
       );
+      if (_disposed) return;
       if (result.isSuccess) {
-        onSuccess?.call();
+        _state = _state.copyWith(loading: false, succeeded: true);
       } else {
-        onValidationFailed?.call();
-        final message = result.errorMessage;
-        if (message != null && message.isNotEmpty) {
-          onError?.call(message);
-        }
+        _state = _state.copyWith(
+          loading: false,
+          validationFailed: true,
+          failureMessage: result.errorMessage ?? '登录失败',
+        );
       }
     } catch (e) {
       debugPrint('登录失败: $e');
-      onValidationFailed?.call();
-      onError?.call('登录失败: $e');
-    } finally {
-      _loading = false;
-      _notify();
+      if (_disposed) return;
+      _state = _state.copyWith(
+        loading: false,
+        validationFailed: true,
+        failureMessage: '登录失败: $e',
+      );
     }
+    notifyListeners();
   }
 
   bool _validate({required String username, required String password}) {
     final trimmed = username.trim();
-    String? usernameError;
-    String? passwordError;
+    final usernameError = trimmed.isEmpty
+        ? '请输入坤名'
+        : trimmed.length < 2
+        ? '用户名至少 2 个字符'
+        : null;
+    final passwordError = password.isEmpty ? '请输入密码' : null;
 
-    if (trimmed.isEmpty) {
-      usernameError = '请输入坤名';
-    } else if (trimmed.length < 2) {
-      usernameError = '用户名至少 2 个字符';
-    }
-
-    if (password.isEmpty) {
-      passwordError = '请输入密码';
-    }
-
-    _usernameError = usernameError;
-    _passwordError = passwordError;
-    _notify();
+    _state = _state.copyWith(
+      usernameError: usernameError,
+      passwordError: passwordError,
+      clearUsernameError: usernameError == null,
+      clearPasswordError: passwordError == null,
+    );
     return usernameError == null && passwordError == null;
   }
 
-  void _notify() {
-    if (!_disposed) notifyListeners();
-  }
+  void clearValidationFailed() =>
+      _state = _state.copyWith(clearValidationFailed: true);
+  void clearFailure() => _state = _state.copyWith(clearFailure: true);
+  void clearSucceeded() => _state = _state.copyWith(clearSucceeded: true);
 
   @override
   void dispose() {

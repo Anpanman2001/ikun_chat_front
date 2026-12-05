@@ -1,23 +1,23 @@
 import 'package:flutter/foundation.dart';
 
-import '../service/auth_service.dart';
+import '../model/register_state.dart';
+import '../service/auth_repository.dart';
 
-/// 注册页状态与校验；输入控制器、动画和导航留在 view。
+/// 注册页 Controller：持有 State、调用 Repository、输出注册结果。
 class RegisterController extends ChangeNotifier {
-  bool _loading = false;
-  String? _usernameError;
-  String? _passwordError;
-  String? _confirmError;
+  RegisterController({AuthRepository? repository})
+    : _repository = repository ?? AuthRepository();
+
+  final AuthRepository _repository;
   bool _disposed = false;
 
-  void Function()? onSuccess;
-  void Function(String message)? onError;
-  VoidCallback? onValidationFailed;
+  RegisterState _state = const RegisterState();
+  RegisterState get state => _state;
 
-  bool get loading => _loading;
-  String? get usernameError => _usernameError;
-  String? get passwordError => _passwordError;
-  String? get confirmError => _confirmError;
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
   Future<void> register({
     required String username,
@@ -29,35 +29,39 @@ class RegisterController extends ChangeNotifier {
       password: password,
       confirmPassword: confirmPassword,
     )) {
-      onValidationFailed?.call();
+      _state = _state.copyWith(validationFailed: true);
+      notifyListeners();
       return;
     }
 
-    _loading = true;
-    _notify();
+    _state = _state.copyWith(loading: true, clearFailure: true);
+    notifyListeners();
 
     try {
-      final result = await AuthService.register(
+      final result = await _repository.register(
         username: username.trim(),
         password: password,
       );
+      if (_disposed) return;
       if (result.isSuccess) {
-        onSuccess?.call();
+        _state = _state.copyWith(loading: false, succeeded: true);
       } else {
-        onValidationFailed?.call();
-        final message = result.errorMessage;
-        if (message != null && message.isNotEmpty) {
-          onError?.call(message);
-        }
+        _state = _state.copyWith(
+          loading: false,
+          validationFailed: true,
+          failureMessage: result.errorMessage ?? '注册失败',
+        );
       }
     } catch (e) {
       debugPrint('注册失败: $e');
-      onValidationFailed?.call();
-      onError?.call('注册失败: $e');
-    } finally {
-      _loading = false;
-      _notify();
+      if (_disposed) return;
+      _state = _state.copyWith(
+        loading: false,
+        validationFailed: true,
+        failureMessage: '注册失败: $e',
+      );
     }
+    notifyListeners();
   }
 
   bool _validate({
@@ -66,42 +70,41 @@ class RegisterController extends ChangeNotifier {
     required String confirmPassword,
   }) {
     final trimmed = username.trim();
-    String? usernameError;
-    String? passwordError;
-    String? confirmError;
+    final usernameError = trimmed.isEmpty
+        ? '请输入用户名'
+        : trimmed.length < 2
+        ? '用户名至少 2 个字符'
+        : trimmed.length > 32
+        ? '用户名最多 32 个字符'
+        : null;
+    final passwordError = password.isEmpty
+        ? '请输入密码'
+        : password.length < 6
+        ? '密码至少 6 位'
+        : null;
+    final confirmError = confirmPassword.isEmpty
+        ? '请再次输入密码'
+        : confirmPassword != password
+        ? '两次密码输入不一致'
+        : null;
 
-    if (trimmed.isEmpty) {
-      usernameError = '请输入用户名';
-    } else if (trimmed.length < 2) {
-      usernameError = '用户名至少 2 个字符';
-    } else if (trimmed.length > 32) {
-      usernameError = '用户名最多 32 个字符';
-    }
-
-    if (password.isEmpty) {
-      passwordError = '请输入密码';
-    } else if (password.length < 6) {
-      passwordError = '密码至少 6 位';
-    }
-
-    if (confirmPassword.isEmpty) {
-      confirmError = '请再次输入密码';
-    } else if (confirmPassword != password) {
-      confirmError = '两次密码输入不一致';
-    }
-
-    _usernameError = usernameError;
-    _passwordError = passwordError;
-    _confirmError = confirmError;
-    _notify();
+    _state = _state.copyWith(
+      usernameError: usernameError,
+      passwordError: passwordError,
+      confirmError: confirmError,
+      clearUsernameError: usernameError == null,
+      clearPasswordError: passwordError == null,
+      clearConfirmError: confirmError == null,
+    );
     return usernameError == null &&
         passwordError == null &&
         confirmError == null;
   }
 
-  void _notify() {
-    if (!_disposed) notifyListeners();
-  }
+  void clearValidationFailed() =>
+      _state = _state.copyWith(clearValidationFailed: true);
+  void clearFailure() => _state = _state.copyWith(clearFailure: true);
+  void clearSucceeded() => _state = _state.copyWith(clearSucceeded: true);
 
   @override
   void dispose() {

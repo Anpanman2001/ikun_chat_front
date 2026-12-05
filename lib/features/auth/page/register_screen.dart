@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../utils/lottie_helper.dart';
 import '../controller/register_controller.dart';
+import '../model/register_state.dart';
 
 /// 注册页入口：注入 Controller。
 class RegisterScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class RegisterScreen extends StatelessWidget {
   }
 }
 
-/// 注册页视图：负责输入、动画、提示与返回，校验和请求交给 Controller。
+/// 注册页视图：读取 State，负责输入、动画、提示与返回。
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
 
@@ -41,39 +42,6 @@ class _RegisterViewState extends State<RegisterView>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-
-    final controller = context.read<RegisterController>();
-    controller.onSuccess = _handleSuccess;
-    controller.onError = _error;
-    controller.onValidationFailed = _triggerShake;
-  }
-
-  void _triggerShake() {
-    if (!mounted) return;
-    _shakeController.forward(from: 0);
-  }
-
-  void _error(String message) {
-    if (!mounted) return;
-    showFToast(
-      context: context,
-      variant: FToastVariant.destructive,
-      title: Text(message),
-    );
-  }
-
-  void _handleSuccess() {
-    if (!mounted) return;
-    showFToast(context: context, title: const Text('注册成功，请登录'));
-    Navigator.of(context).pop();
-  }
-
-  Future<void> _register() {
-    return context.read<RegisterController>().register(
-      username: _usernameController.text,
-      password: _passwordController.text,
-      confirmPassword: _confirmPasswordController.text,
-    );
   }
 
   @override
@@ -85,10 +53,50 @@ class _RegisterViewState extends State<RegisterView>
     super.dispose();
   }
 
+  void _syncState(RegisterState state) {
+    if (!state.validationFailed &&
+        state.failureMessage == null &&
+        !state.succeeded) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = context.read<RegisterController>();
+      final current = controller.state;
+
+      if (current.validationFailed) {
+        _shakeController.forward(from: 0);
+        controller.clearValidationFailed();
+      }
+      if (current.failureMessage != null) {
+        showFToast(
+          context: context,
+          variant: FToastVariant.destructive,
+          title: Text(current.failureMessage!),
+        );
+        controller.clearFailure();
+      }
+      if (current.succeeded) {
+        controller.clearSucceeded();
+        showFToast(context: context, title: const Text('注册成功，请登录'));
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  Future<void> _register() => context.read<RegisterController>().register(
+    username: _usernameController.text,
+    password: _passwordController.text,
+    confirmPassword: _confirmPasswordController.text,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
     final controller = context.watch<RegisterController>();
+    final state = controller.state;
+    _syncState(state);
 
     return FScaffold(
       header: FHeader.nested(
@@ -133,8 +141,8 @@ class _RegisterViewState extends State<RegisterView>
                   ),
                   label: const Text('用户名'),
                   hint: '2-32 个字符',
-                  error: controller.usernameError != null
-                      ? Text(controller.usernameError!)
+                  error: state.usernameError != null
+                      ? Text(state.usernameError!)
                       : null,
                   textInputAction: TextInputAction.next,
                   prefixBuilder: (context, style, variants) =>
@@ -148,8 +156,8 @@ class _RegisterViewState extends State<RegisterView>
                   ),
                   label: const Text('密码'),
                   hint: '至少 6 位',
-                  error: controller.passwordError != null
-                      ? Text(controller.passwordError!)
+                  error: state.passwordError != null
+                      ? Text(state.passwordError!)
                       : null,
                   textInputAction: TextInputAction.next,
                 ),
@@ -161,8 +169,8 @@ class _RegisterViewState extends State<RegisterView>
                   ),
                   label: const Text('确认密码'),
                   hint: '请再次输入密码',
-                  error: controller.confirmError != null
-                      ? Text(controller.confirmError!)
+                  error: state.confirmError != null
+                      ? Text(state.confirmError!)
                       : null,
                   textInputAction: TextInputAction.done,
                   onSubmit: (_) => _register(),
@@ -184,9 +192,9 @@ class _RegisterViewState extends State<RegisterView>
                   child: SizedBox(
                     height: 48,
                     child: FButton(
-                      onPress: controller.loading ? null : _register,
+                      onPress: state.loading ? null : _register,
                       size: FButtonSizeVariant.lg,
-                      child: controller.loading
+                      child: state.loading
                           ? LottieHelper.loadingIndicator(size: 28)
                           : const Text('注 册', style: TextStyle(fontSize: 16)),
                     ),

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../models/game_score.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../controller/leaderboard_controller.dart';
+import '../model/leaderboard_state.dart';
+import 'leaderboard_row.dart';
 
 /// 排行榜弹窗入口：注入 Controller。
 class LeaderboardDialog extends StatelessWidget {
@@ -19,27 +20,28 @@ class LeaderboardDialog extends StatelessWidget {
   }
 }
 
-/// 排行榜视图：只负责渲染与重试事件转发。
+/// 排行榜视图：只读 State / ViewModel 并分发重试事件。
 class LeaderboardView extends StatelessWidget {
   const LeaderboardView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<LeaderboardController>();
+    final state = controller.state;
 
     return FDialog(
       title: const Text('排行榜'),
       body: SizedBox(
         width: double.maxFinite,
-        child: controller.loading
+        child: state.loading
             ? const Center(child: FCircularProgress())
-            : controller.error != null
+            : state.errorMessage != null
             ? ErrorState(
-                message: controller.error!,
+                message: state.errorMessage!,
                 useGhostButton: true,
                 onRetry: controller.load,
               )
-            : _buildContent(controller),
+            : _buildContent(controller, state),
       ),
       actions: [
         FButton(
@@ -51,15 +53,14 @@ class LeaderboardView extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(LeaderboardController controller) {
-    final list = controller.list;
-    final myRank = controller.myRank;
+  Widget _buildContent(LeaderboardController controller, LeaderboardState state) {
+    final myRank = controller.myRankText;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (list != null) ...list.map(_buildRow),
-        if (list == null || list.isEmpty)
+        ...controller.rows.map((row) => LeaderboardRow(data: row)),
+        if (state.empty)
           const Padding(
             padding: EdgeInsets.all(24),
             child: Text('暂无数据', style: TextStyle(color: Colors.grey)),
@@ -67,44 +68,11 @@ class LeaderboardView extends StatelessWidget {
         if (myRank != null) ...[
           const Divider(height: 24),
           Text(
-            '我的排名：第${myRank['rank']}名  分数 ${myRank['score']}',
+            myRank,
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ],
       ],
-    );
-  }
-
-  Widget _buildRow(GameScore item) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: item.isFirst
-            ? Colors.amber.shade100
-            : item.isSecond
-            ? Colors.grey.shade200
-            : item.isThird
-            ? Colors.brown.shade100
-            : null,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 36,
-            child: Text(
-              item.medalEmoji,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-          ),
-          Expanded(child: Text(item.nickname)),
-          Text(
-            '${item.score}',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ],
-      ),
     );
   }
 }

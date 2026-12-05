@@ -3,6 +3,9 @@ import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
 import '../controller/game_controller.dart';
+import '../model/game_state.dart';
+import '../widget/game_cell.dart';
+import '../widget/game_header.dart';
 import '../widget/leaderboard_dialog.dart';
 import '../../../utils/lottie_helper.dart';
 
@@ -19,7 +22,7 @@ class GameScreen extends StatelessWidget {
   }
 }
 
-/// 游戏页视图：只负责渲染与弹窗，游戏规则由 Controller 处理。
+/// 游戏页视图：只读 State / ViewModel，负责渲染与弹窗。
 class GameView extends StatefulWidget {
   const GameView({super.key});
 
@@ -28,33 +31,39 @@ class GameView extends StatefulWidget {
 }
 
 class _GameViewState extends State<GameView> {
-  @override
-  void initState() {
-    super.initState();
-    final controller = context.read<GameController>();
-    controller.onNotice = _notice;
-    controller.onError = _error;
-    controller.onGameOver = _showGameOverDialog;
+  void _syncState(GameState state) {
+    if (!state.gameOver && state.notice == null && state.actionError == null) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = context.read<GameController>();
+      final current = controller.state;
+
+      if (current.gameOver) {
+        controller.clearGameOver();
+        _showGameOverDialog(controller);
+      }
+      if (current.notice != null) {
+        showFToast(context: context, title: Text(current.notice!));
+        controller.clearNotice();
+      }
+      if (current.actionError != null) {
+        showFToast(
+          context: context,
+          variant: FToastVariant.destructive,
+          title: Text(current.actionError!),
+        );
+        controller.clearActionError();
+      }
+    });
   }
 
-  void _notice(String message) {
-    if (!mounted) return;
-    showFToast(context: context, title: Text(message));
-  }
-
-  void _error(String message) {
-    if (!mounted) return;
-    showFToast(
-      context: context,
-      variant: FToastVariant.destructive,
-      title: Text(message),
-    );
-  }
-
-  void _showGameOverDialog() {
-    if (!mounted) return;
+  void _showGameOverDialog(GameController controller) {
     final theme = FTheme.of(context);
-    final controller = context.read<GameController>();
+    final score = controller.state.score;
+    final bestScore = controller.state.bestScore;
 
     showFDialog(
       context: context,
@@ -77,12 +86,12 @@ class _GameViewState extends State<GameView> {
             ),
             const SizedBox(height: 8),
             Text(
-              '本次得分：${controller.score}',
+              '本次得分：$score',
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              '历史最高：${controller.bestScore}',
+              '历史最高：$bestScore',
               style: TextStyle(color: theme.colors.mutedForeground),
             ),
           ],
@@ -120,9 +129,9 @@ class _GameViewState extends State<GameView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
     final controller = context.watch<GameController>();
-    final totalTime = GameController.totalTime;
+    final state = controller.state;
+    _syncState(state);
 
     return FScaffold(
       header: FHeader.nested(
@@ -136,85 +145,29 @@ class _GameViewState extends State<GameView> {
             children: [
               Column(
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        '分数: ${controller.score}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (controller.playing && controller.timeLeft <= 10)
-                        SizedBox(
-                          width: 36,
-                          height: 36,
-                          child: LottieHelper.network(
-                            LottieHelper.heartBeat,
-                            width: 36,
-                            height: 36,
-                          ),
-                        ),
-                      Text(
-                        '时间: ${controller.timeLeft}s',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: controller.timeLeft <= 10
-                              ? theme.colors.destructive
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: SizedBox(
-                      height: 6,
-                      child: Stack(
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: theme.colors.muted,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: controller.timeLeft / totalTime,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: controller.timeLeft > 10
-                                    ? theme.colors.primary
-                                    : theme.colors.destructive,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  GameHeader(data: controller.headerData),
                   const SizedBox(height: 24),
                   Expanded(
                     child: GridView.count(
                       crossAxisCount: 3,
                       mainAxisSpacing: 16,
                       crossAxisSpacing: 16,
-                      children: List.generate(GameController.holeCount, (i) {
-                        return GestureDetector(
-                          onTap: () => controller.whack(i),
-                          child: _buildCell(i, controller.moleStates[i]),
-                        );
-                      }),
+                      children: controller.cells
+                          .map(
+                            (cell) => GameCell(
+                              data: cell,
+                              onTap: () => controller.whack(cell.index),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ),
-                  if (!controller.playing) ...[
+                  if (!state.playing) ...[
                     Text(
-                      '最高分: ${controller.bestScore}',
-                      style: TextStyle(color: theme.colors.mutedForeground),
+                      '最高分: ${state.bestScore}',
+                      style: TextStyle(
+                        color: FTheme.of(context).colors.mutedForeground,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
@@ -233,7 +186,7 @@ class _GameViewState extends State<GameView> {
                   ],
                 ],
               ),
-              if (controller.popupScore > 0)
+              if (state.popupScore > 0)
                 Positioned(
                   top: MediaQuery.of(context).size.height * 0.25,
                   left: 0,
@@ -246,7 +199,7 @@ class _GameViewState extends State<GameView> {
                       builder: (context, scale, child) =>
                           Transform.scale(scale: scale, child: child),
                       child: Text(
-                        '+${controller.popupScore}',
+                        '+${state.popupScore}',
                         style: TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,
@@ -256,20 +209,20 @@ class _GameViewState extends State<GameView> {
                     ),
                   ),
                 ),
-              if (controller.comboDisplay >= 3)
+              if (state.comboDisplay >= 3)
                 Positioned(
                   top: MediaQuery.of(context).size.height * 0.65,
                   left: 0,
                   right: 0,
                   child: Center(
                     child: Text(
-                      'Combo x${controller.comboDisplay}',
+                      'Combo x${state.comboDisplay}',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: controller.comboDisplay >= 10
+                        color: state.comboDisplay >= 10
                             ? Colors.purple
-                            : controller.comboDisplay >= 5
+                            : state.comboDisplay >= 5
                             ? Colors.red
                             : Colors.orange,
                         shadows: const [
@@ -285,71 +238,4 @@ class _GameViewState extends State<GameView> {
       ),
     );
   }
-
-  Widget _buildCell(int index, int state) {
-    if (state == 0) return _buildHole();
-
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
-      child: _buildMole(state, key: ValueKey('mole_${index}_$state')),
-    );
-  }
-
-  Widget _buildHole() {
-    final theme = FTheme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colors.muted,
-        shape: BoxShape.circle,
-      ),
-    );
-  }
-
-  Widget _buildMole(int state, {Key? key}) {
-    final size = _moleSize(state);
-    final opacity = _moleOpacity(state);
-    final angle = _moleAngle(state);
-    final widget = Container(
-      key: key,
-      decoration: BoxDecoration(
-        color: state == 3 ? Colors.orange[300] : Colors.brown[400],
-        shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Center(
-        child: state == 3
-            ? const Text('💥', style: TextStyle(fontSize: 32))
-            : const Text('🐹', style: TextStyle(fontSize: 32)),
-      ),
-    );
-
-    return Transform.scale(
-      scale: size,
-      child: Opacity(
-        opacity: opacity,
-        child: Transform.rotate(angle: angle, child: widget),
-      ),
-    );
-  }
-
-  double _moleSize(int state) {
-    switch (state) {
-      case 1:
-        return 1.15;
-      case 2:
-        return 1.0;
-      case 3:
-        return 0.7;
-      case 4:
-        return 0.2;
-      default:
-        return 1.0;
-    }
-  }
-
-  double _moleOpacity(int state) => state == 4 ? 0.2 : 1.0;
-
-  double _moleAngle(int state) => state == 3 ? 0.3 : 0;
 }

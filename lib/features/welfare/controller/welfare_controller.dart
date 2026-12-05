@@ -1,29 +1,24 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// 福利刮卡页状态与规则：签到记录、连胜、奖品抽取与本地持久化。
+import '../model/welfare_state.dart';
+import '../service/welfare_repository.dart';
+import '../widget/welfare_prize_dialog.dart';
+import '../widget/welfare_prize_preview.dart';
+import '../widget/welfare_records_dialog.dart';
+import '../widget/welfare_tip_bubble.dart';
+
+/// 福利页 Controller：持有 State、调用 Repository、输出 ViewModel。
 class WelfareController extends ChangeNotifier {
-  WelfareController() {
+  WelfareController({WelfareRepository? repository})
+    : _repository = repository ?? WelfareRepository() {
     initialize();
   }
 
-  static const String _keyLastDate = 'welfare_last_scratch_date';
-  static const String _keyStreak = 'welfare_streak';
-  static const String _keyRecords = 'welfare_records';
-
-  static const List<Map<String, String>> prizePool = [
-    {'name': '25.88 元加电补贴', 'icon': '⚡', 'coin': '25'},
-    {'name': '18.88 元加电补贴', 'icon': '⚡', 'coin': '18'},
-    {'name': '15.88 元加电补贴', 'icon': '⚡', 'coin': '15'},
-    {'name': '12.88 元加电补贴', 'icon': '⚡', 'coin': '12'},
-    {'name': '5幸运好礼积分', 'icon': '🪙', 'coin': '5'},
-    {'name': '10幸运好礼积分', 'icon': '🪙', 'coin': '10'},
-    {'name': '20幸运好礼积分', 'icon': '🪙', 'coin': '20'},
-    {'name': '谢谢参与，明天再来', 'icon': '🍀', 'coin': '0'},
+  static const List<String> previewAmounts = [
+    '25.88',
+    '18.88',
+    '15.88',
+    '12.88',
   ];
 
   static String get _today => DateTime.now().toString().substring(0, 10);
@@ -32,54 +27,62 @@ class WelfareController extends ChangeNotifier {
       .toString()
       .substring(0, 10);
 
-  final Random _random = Random();
-
-  bool _loading = true;
-  bool _hasScratchedToday = false;
-  bool _settling = false;
-  String _todayPrize = '';
-  String _todayCoin = '5';
-  int _streak = 0;
-  String? _lastScratchDate;
-  List<Map<String, dynamic>> _records = [];
-  String _pendingPrize = '';
-  String _pendingCoin = '5';
-  double _progress = 0;
+  final WelfareRepository _repository;
   bool _disposed = false;
 
-  /// 中奖后由 view 展示奖品弹窗并 reveal 刮刮卡。
-  VoidCallback? onPrizeWon;
+  WelfareState _state = const WelfareState();
+  WelfareState get state => _state;
 
-  /// 重置后由 view 复位刮刮卡并提示。
-  VoidCallback? onReset;
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
-  bool get loading => _loading;
-  bool get hasScratchedToday => _hasScratchedToday;
-  String get todayPrize => _todayPrize;
-  String get todayCoin => _todayCoin;
-  int get streak => _streak;
-  List<Map<String, dynamic>> get records => List.unmodifiable(_records);
-  String get pendingCoin => _pendingCoin;
-  double get progress => _progress;
+  // ---------------------------------------------------------------------------
+  // ViewModel
+  // ---------------------------------------------------------------------------
+
+  WelfareTipBubbleData get tipData => WelfareTipBubbleData(
+    streak: _state.streak,
+    hasScratchedToday: _state.hasScratchedToday,
+  );
+
+  WelfarePrizePreviewData get prizePreviewData => WelfarePrizePreviewData(
+    amounts: previewAmounts,
+  );
+
+  WelfarePrizeDialogData get prizeDialogData => WelfarePrizeDialogData(
+    coin: _state.todayCoin,
+    prize: _state.todayPrize,
+    streak: _state.streak,
+  );
+
+  List<WelfareRecordData> get recordRows => _state.records
+      .map(
+        (r) => WelfareRecordData(
+          icon: r['icon'] as String? ?? '🎁',
+          prize: r['prize'] as String? ?? '',
+          date: r['date'] as String? ?? '',
+          time: r['time'] as String? ?? '',
+        ),
+      )
+      .toList();
+
+  // ---------------------------------------------------------------------------
+  // Actions
+  // ---------------------------------------------------------------------------
 
   Future<void> initialize() => loadState();
 
   Future<void> loadState() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lastDate = prefs.getString(_keyLastDate);
-    final recordsJson = prefs.getString(_keyRecords) ?? '[]';
-    List<Map<String, dynamic>> records = [];
-    try {
-      records = (jsonDecode(recordsJson) as List)
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    } catch (_) {}
+    final snapshot = await _repository.loadState();
+    if (_disposed) return;
 
-    final hasScratched = lastDate == _today;
+    final hasScratched = snapshot.lastScratchDate == _today;
     String todayPrize = '';
     String todayCoin = '5';
     if (hasScratched) {
-      for (final r in records) {
+      for (final r in snapshot.records) {
         if (r['date'] == _today) {
           todayPrize = r['prize'] as String? ?? '';
           todayCoin = r['coin'] as String? ?? '5';
@@ -87,92 +90,100 @@ class WelfareController extends ChangeNotifier {
         }
       }
     }
+    final next = _repository.pickPrize();
 
-    final next = _pickPrize();
-    _streak = prefs.getInt(_keyStreak) ?? 0;
-    _lastScratchDate = lastDate;
-    _records = records;
-    _hasScratchedToday = hasScratched;
-    _todayPrize = todayPrize;
-    _todayCoin = todayCoin;
-    _pendingPrize = next['name']!;
-    _pendingCoin = next['coin']!;
-    _loading = false;
-    _notify();
+    _state = _state.copyWith(
+      loading: false,
+      streak: snapshot.streak,
+      lastScratchDate: snapshot.lastScratchDate,
+      records: snapshot.records,
+      hasScratchedToday: hasScratched,
+      todayPrize: todayPrize,
+      todayCoin: todayCoin,
+      pendingPrize: next['name']!,
+      pendingCoin: next['coin']!,
+    );
+    notifyListeners();
   }
 
-  /// 清除签到状态并重置刮刮卡。
   Future<void> resetAll() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_keyLastDate);
-    await prefs.remove(_keyStreak);
-    await prefs.remove(_keyRecords);
-
-    final next = _pickPrize();
-    _streak = 0;
-    _lastScratchDate = null;
-    _records = [];
-    _hasScratchedToday = false;
-    _todayPrize = '';
-    _todayCoin = '5';
-    _pendingPrize = next['name']!;
-    _pendingCoin = next['coin']!;
-    _progress = 0;
-    _settling = false;
-    _notify();
-    onReset?.call();
-  }
-
-  void onProgressChanged(double value) {
-    if (_settling || _hasScratchedToday) return;
-    _progress = value;
-    _notify();
-
-    if (value >= 45) {
-      _settling = true;
-      final newStreak = _lastScratchDate == _yesterday ? _streak + 1 : 1;
-      _hasScratchedToday = true;
-      _todayPrize = _pendingPrize;
-      _todayCoin = _pendingCoin;
-      _streak = newStreak;
-      _progress = 100;
-      _notify();
-      onPrizeWon?.call();
-      _persistRecord();
+    try {
+      await _repository.resetAll();
+      if (_disposed) return;
+      final next = _repository.pickPrize();
+      _state = WelfareState(
+        pendingPrize: next['name']!,
+        pendingCoin: next['coin']!,
+        resetRequested: true,
+        notice: '已重置今日刮卡与签到数据',
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('重置签到数据失败: $e');
+      if (_disposed) return;
+      _state = _state.copyWith(actionError: '重置失败: $e');
+      notifyListeners();
     }
   }
 
-  Future<void> _persistRecord() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lastDate = prefs.getString(_keyLastDate);
-    final newStreak = lastDate == _yesterday ? _streak : _streak;
+  void onProgressChanged(double value) {
+    if (_state.settling || _state.hasScratchedToday) return;
 
+    _state = _state.copyWith(progress: value);
+    notifyListeners();
+    if (value < 45) return;
+
+    final newStreak = _state.lastScratchDate == _yesterday
+        ? _state.streak + 1
+        : 1;
+    _state = _state.copyWith(
+      settling: true,
+      hasScratchedToday: true,
+      todayPrize: _state.pendingPrize,
+      todayCoin: _state.pendingCoin,
+      streak: newStreak,
+      progress: 100,
+      prizeWon: true,
+    );
+    notifyListeners();
+    _persistRecord();
+  }
+
+  Future<void> _persistRecord() async {
     final now = DateTime.now();
     final timeStr =
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     final record = <String, dynamic>{
       'date': _today,
       'time': timeStr,
-      'prize': _todayPrize,
-      'coin': _todayCoin,
-      'icon': _todayPrize.contains('积分') ? '🪙' : '⚡',
+      'prize': _state.todayPrize,
+      'coin': _state.todayCoin,
+      'icon': _state.todayPrize.contains('积分') ? '🪙' : '⚡',
     };
-    final records = [record, ..._records];
+    final records = [record, ..._state.records];
 
-    await prefs.setString(_keyLastDate, _today);
-    await prefs.setInt(_keyStreak, newStreak);
-    await prefs.setString(_keyRecords, jsonEncode(records));
-
-    _records = records;
-    _notify();
+    try {
+      await _repository.saveRecord(
+        date: _today,
+        streak: _state.streak,
+        records: records,
+      );
+      if (_disposed) return;
+      _state = _state.copyWith(records: records);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('保存签到记录失败: $e');
+      if (_disposed) return;
+      _state = _state.copyWith(actionError: '保存记录失败: $e');
+      notifyListeners();
+    }
   }
 
-  Map<String, String> _pickPrize() =>
-      prizePool[_random.nextInt(prizePool.length)];
-
-  void _notify() {
-    if (!_disposed) notifyListeners();
-  }
+  void clearPrizeWon() => _state = _state.copyWith(prizeWon: false);
+  void clearResetRequested() =>
+      _state = _state.copyWith(resetRequested: false);
+  void clearNotice() => _state = _state.copyWith(clearNotice: true);
+  void clearActionError() => _state = _state.copyWith(clearActionError: true);
 
   @override
   void dispose() {
