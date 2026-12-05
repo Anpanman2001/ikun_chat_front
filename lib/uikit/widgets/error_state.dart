@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+
+import '../theme/app_spacing.dart';
+
+/// 统一的错误/空态视图，替代各页面重复的错误 Column。
+class ErrorState extends StatelessWidget {
+  const ErrorState({
+    super.key,
+    required this.message,
+    required this.onRetry,
+    this.icon,
+    this.useGhostButton = false,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+  final IconData? icon;
+  final bool useGhostButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon ?? FIcons.cloudOff,
+            size: 64,
+            color: theme.colors.mutedForeground,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            message,
+            style: TextStyle(color: theme.colors.mutedForeground),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FButton(
+            variant: useGhostButton
+                ? FButtonVariant.ghost
+                : FButtonVariant.primary,
+            onPress: onRetry,
+            prefix: const Icon(FIcons.refreshCw),
+            child: const Text('重试'),
+          ),
+        ],
+      ),
+    );
+  }
+}

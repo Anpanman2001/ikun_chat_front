@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../uikit/widgets/error_state.dart';
 import '../services/chat_service.dart';
 import '../services/game_audio.dart';
 import '../models/game_score.dart';
@@ -15,8 +17,7 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen>
-    with TickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   static const int _totalTime = 60;
   static const int _holeCount = 9;
   static const int _pointsPerHit = 10;
@@ -157,7 +158,13 @@ class _GameScreenState extends State<GameScreen>
     if (!_playing || _moleStates[hole] != 2) return;
 
     _combo++;
-    final points = _pointsPerHit * (_combo >= 10 ? 3 : _combo >= 5 ? 2 : 1);
+    final points =
+        _pointsPerHit *
+        (_combo >= 10
+            ? 3
+            : _combo >= 5
+            ? 2
+            : 1);
 
     setState(() {
       _moleStates[hole] = 3; // 被打中
@@ -234,8 +241,7 @@ class _GameScreenState extends State<GameScreen>
             const SizedBox(height: 8),
             Text(
               '本次得分：$_score',
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -271,10 +277,7 @@ class _GameScreenState extends State<GameScreen>
     try {
       await ChatService.submitScore(_score);
       if (mounted) {
-        showFToast(
-          context: context,
-          title: const Text('分数提交成功！'),
-        );
+        showFToast(context: context, title: const Text('分数提交成功！'));
       }
     } catch (e) {
       if (mounted) {
@@ -318,7 +321,9 @@ class _GameScreenState extends State<GameScreen>
                       Text(
                         '分数: $_score',
                         style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w600),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const Spacer(),
                       // 倒计时（最后10秒心跳动画）
@@ -404,8 +409,10 @@ class _GameScreenState extends State<GameScreen>
                         onPress: _startGame,
                         size: FButtonSizeVariant.lg,
                         prefix: const Icon(FIcons.play),
-                        child: const Text('开始游戏',
-                            style: TextStyle(fontSize: 18)),
+                        child: const Text(
+                          '开始游戏',
+                          style: TextStyle(fontSize: 18),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -424,10 +431,8 @@ class _GameScreenState extends State<GameScreen>
                       tween: Tween(begin: 1.4, end: 1.0),
                       duration: const Duration(milliseconds: 500),
                       curve: Curves.elasticOut,
-                      builder: (context, scale, child) => Transform.scale(
-                        scale: scale,
-                        child: child,
-                      ),
+                      builder: (context, scale, child) =>
+                          Transform.scale(scale: scale, child: child),
                       child: Text(
                         '+$_popupScore',
                         style: TextStyle(
@@ -455,8 +460,8 @@ class _GameScreenState extends State<GameScreen>
                         color: _comboDisplay >= 10
                             ? Colors.purple
                             : _comboDisplay >= 5
-                                ? Colors.red
-                                : Colors.orange,
+                            ? Colors.red
+                            : Colors.orange,
                         shadows: const [
                           Shadow(color: Colors.black26, blurRadius: 4),
                         ],
@@ -502,8 +507,7 @@ class _GameScreenState extends State<GameScreen>
         color: state == 3 ? Colors.orange[300] : Colors.brown[400],
         shape: BoxShape.circle,
         boxShadow: const [
-          BoxShadow(
-              color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+          BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
         ],
       ),
       child: Center(
@@ -517,10 +521,7 @@ class _GameScreenState extends State<GameScreen>
       scale: size,
       child: Opacity(
         opacity: opacity,
-        child: Transform.rotate(
-          angle: angle,
-          child: widget,
-        ),
+        child: Transform.rotate(angle: angle, child: widget),
       ),
     );
   }
@@ -599,8 +600,6 @@ class _LeaderboardDialogState extends State<LeaderboardDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-
     return FDialog(
       title: const Text('排行榜'),
       body: SizedBox(
@@ -608,48 +607,35 @@ class _LeaderboardDialogState extends State<LeaderboardDialog> {
         child: _loading
             ? const Center(child: FCircularProgress())
             : _error != null
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!,
-                          style:
-                              TextStyle(color: theme.colors.destructive)),
-                      const SizedBox(height: 12),
-                      FButton(
-                        variant: FButtonVariant.ghost,
-                        onPress: () {
-                          setState(() {
-                            _loading = true;
-                            _error = null;
-                          });
-                          _load();
-                        },
-                        child: const Text('重试'),
-                      ),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_list != null) ..._list!.map(_buildRow),
-                      if (_list == null || _list!.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Text(
-                            '暂无数据',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        ),
-                      if (_myRank != null) ...[
-                        const Divider(height: 24),
-                        Text(
-                          '我的排名：第${_myRank!['rank']}名  分数 ${_myRank!['score']}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ],
-                  ),
+            ? ErrorState(
+                message: _error!,
+                useGhostButton: true,
+                onRetry: () {
+                  setState(() {
+                    _loading = true;
+                    _error = null;
+                  });
+                  _load();
+                },
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_list != null) ..._list!.map(_buildRow),
+                  if (_list == null || _list!.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('暂无数据', style: TextStyle(color: Colors.grey)),
+                    ),
+                  if (_myRank != null) ...[
+                    const Divider(height: 24),
+                    Text(
+                      '我的排名：第${_myRank!['rank']}名  分数 ${_myRank!['score']}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ],
+              ),
       ),
       actions: [
         FButton(
@@ -669,10 +655,10 @@ class _LeaderboardDialogState extends State<LeaderboardDialog> {
         color: item.isFirst
             ? Colors.amber.shade100
             : item.isSecond
-                ? Colors.grey.shade200
-                : item.isThird
-                    ? Colors.brown.shade100
-                    : null,
+            ? Colors.grey.shade200
+            : item.isThird
+            ? Colors.brown.shade100
+            : null,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -681,13 +667,14 @@ class _LeaderboardDialogState extends State<LeaderboardDialog> {
             width: 36,
             child: Text(
               item.medalEmoji,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
           Expanded(child: Text(item.nickname)),
-          Text('${item.score}',
-              style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            '${item.score}',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ],
       ),
     );

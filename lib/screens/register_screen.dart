@@ -102,10 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
     if (result.isSuccess) {
       if (mounted) {
-        showFToast(
-          context: context,
-          title: const Text('注册成功，请登录'),
-        );
+        showFToast(context: context, title: const Text('注册成功，请登录'));
         Navigator.of(context).pop();
       }
     } else {
@@ -129,9 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         title: const Text('注册账号'),
         titleAlignment: Alignment.center,
         prefixes: [
-          FHeaderAction.back(
-            onPress: () => Navigator.of(context).pop(),
-          ),
+          FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
         ],
       ),
       child: SafeArea(
@@ -167,12 +162,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                 // 用户名
                 FTextField(
                   control: FTextFieldControl.managed(
-                      controller: _usernameController),
+                    controller: _usernameController,
+                  ),
                   label: const Text('用户名'),
                   hint: '2-32 个字符',
-                  error: _usernameError != null
-                      ? Text(_usernameError!)
-                      : null,
+                  error: _usernameError != null ? Text(_usernameError!) : null,
                   textInputAction: TextInputAction.next,
                   prefixBuilder: (context, style, variants) =>
                       const Icon(FIcons.user),
@@ -182,12 +176,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                 // 密码
                 FTextField.password(
                   control: FTextFieldControl.managed(
-                      controller: _passwordController),
+                    controller: _passwordController,
+                  ),
                   label: const Text('密码'),
                   hint: '至少 6 位',
-                  error: _passwordError != null
-                      ? Text(_passwordError!)
-                      : null,
+                  error: _passwordError != null ? Text(_passwordError!) : null,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 16),
@@ -195,12 +188,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                 // 确认密码
                 FTextField.password(
                   control: FTextFieldControl.managed(
-                      controller: _confirmPasswordController),
+                    controller: _confirmPasswordController,
+                  ),
                   label: const Text('确认密码'),
                   hint: '请再次输入密码',
-                  error: _confirmError != null
-                      ? Text(_confirmError!)
-                      : null,
+                  error: _confirmError != null ? Text(_confirmError!) : null,
                   textInputAction: TextInputAction.done,
                   onSubmit: (_) => _register(),
                 ),
@@ -212,8 +204,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                   builder: (context, child) {
                     final offset =
                         (_shakeController.value * 2 - 1) *
-                            6 *
-                            (1 - _shakeController.value).abs();
+                        6 *
+                        (1 - _shakeController.value).abs();
                     return Transform.translate(
                       offset: Offset(offset, 0),
                       child: child,
@@ -226,8 +218,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                       size: FButtonSizeVariant.lg,
                       child: _isLoading
                           ? LottieHelper.loadingIndicator(size: 28)
-                          : const Text('注 册',
-                              style: TextStyle(fontSize: 16)),
+                          : const Text('注 册', style: TextStyle(fontSize: 16)),
                     ),
                   ),
                 ),

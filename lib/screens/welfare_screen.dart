@@ -50,7 +50,12 @@ class _WelfareScreenState extends State<WelfareScreen>
     {'name': '谢谢参与，明天再来', 'icon': '🍀', 'coin': '0'},
   ];
 
-  static const List<String> _previewAmounts = ['25.88', '18.88', '15.88', '12.88'];
+  static const List<String> _previewAmounts = [
+    '25.88',
+    '18.88',
+    '15.88',
+    '12.88',
+  ];
 
   final _scratchKey = GlobalKey<ScratcherState>();
   final _tasksKey = GlobalKey();
@@ -75,8 +80,10 @@ class _WelfareScreenState extends State<WelfareScreen>
   double _progress = 0;
 
   static String get _today => DateTime.now().toString().substring(0, 10);
-  static String get _yesterday =>
-      DateTime.now().subtract(const Duration(days: 1)).toString().substring(0, 10);
+  static String get _yesterday => DateTime.now()
+      .subtract(const Duration(days: 1))
+      .toString()
+      .substring(0, 10);
 
   @override
   void initState() {
@@ -172,9 +179,9 @@ class _WelfareScreenState extends State<WelfareScreen>
       _lastParticlePos = null;
     });
     _scratchKey.currentState?.reset();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已重置今日刮卡与签到数据')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('已重置今日刮卡与签到数据')));
   }
 
   void _onProgressChanged(double value) {
@@ -232,66 +239,75 @@ class _WelfareScreenState extends State<WelfareScreen>
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: SingleChildScrollView(
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: GestureDetector(
-                  onTap: () => Navigator.of(ctx).pop(),
-                  child: const Icon(Icons.close, size: 20, color: Colors.grey),
-                ),
-              ),
-              _buildCoin(_todayCoin, size: 90, showConfetti: true),
-              const SizedBox(height: 20),
-              const Text(
-                '恭喜你获得',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _todayPrize,
-                style: const TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-              const Text.rich(
-                TextSpan(
-                  text: '积分可在惊喜商城兑换各类精品 ',
-                  style: TextStyle(fontSize: 13, color: Colors.grey),
-                  children: [
-                    TextSpan(
-                      text: '查看奖品',
-                      style: TextStyle(
-                        color: Color(0xFFF14E1F),
-                        decoration: TextDecoration.underline,
-                      ),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(ctx).pop(),
+                    child: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Colors.grey,
                     ),
-                  ],
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                '再连续抽奖 ${7 - _streak} 天，得1次额外抽奖机会！',
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28)),
-                    side: const BorderSide(color: Colors.grey),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  child: const Text('分享喜悦',
-                      style: TextStyle(color: Colors.black87)),
                 ),
-              ),
-            ],
+                _buildCoin(_todayCoin, size: 90, showConfetti: true),
+                const SizedBox(height: 20),
+                const Text(
+                  '恭喜你获得',
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _todayPrize,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                const Text.rich(
+                  TextSpan(
+                    text: '积分可在惊喜商城兑换各类精品 ',
+                    style: TextStyle(fontSize: 13, color: Colors.grey),
+                    children: [
+                      TextSpan(
+                        text: '查看奖品',
+                        style: TextStyle(
+                          color: Color(0xFFF14E1F),
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  '再连续抽奖 ${7 - _streak} 天，得1次额外抽奖机会！',
+                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      side: const BorderSide(color: Colors.grey),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text(
+                      '分享喜悦',
+                      style: TextStyle(color: Colors.black87),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -313,12 +329,17 @@ class _WelfareScreenState extends State<WelfareScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('抽奖记录',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text(
+                    '抽奖记录',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                   GestureDetector(
                     onTap: () => Navigator.of(ctx).pop(),
-                    child: const Icon(Icons.close, size: 20, color: Colors.grey),
+                    child: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Colors.grey,
+                    ),
                   ),
                 ],
               ),
@@ -327,8 +348,10 @@ class _WelfareScreenState extends State<WelfareScreen>
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 30),
                   child: Center(
-                    child: Text('暂无记录，快去刮一张吧',
-                        style: TextStyle(color: Colors.grey)),
+                    child: Text(
+                      '暂无记录，快去刮一张吧',
+                      style: TextStyle(color: Colors.grey),
+                    ),
                   ),
                 )
               else
@@ -341,8 +364,10 @@ class _WelfareScreenState extends State<WelfareScreen>
                       final r = _records[i];
                       return ListTile(
                         dense: true,
-                        leading: Text(r['icon'] as String? ?? '🎁',
-                            style: const TextStyle(fontSize: 22)),
+                        leading: Text(
+                          r['icon'] as String? ?? '🎁',
+                          style: const TextStyle(fontSize: 22),
+                        ),
                         title: Text(r['prize'] as String? ?? ''),
                         subtitle: Text('${r['date']} ${r['time'] ?? ''}'),
                       );
@@ -409,11 +434,14 @@ class _WelfareScreenState extends State<WelfareScreen>
                               backgroundColor: const Color(0xFFF0531F),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(28)),
+                                borderRadius: BorderRadius.circular(28),
+                              ),
                               padding: const EdgeInsets.symmetric(vertical: 16),
                             ),
-                            child: const Text('分享给好友',
-                                style: TextStyle(fontSize: 16)),
+                            child: const Text(
+                              '分享给好友',
+                              style: TextStyle(fontSize: 16),
+                            ),
                           ),
                         ),
                       ],
@@ -465,9 +493,10 @@ class _WelfareScreenState extends State<WelfareScreen>
                 fontSize: 50,
                 shadows: [
                   Shadow(
-                      color: Color(0xFFB83300),
-                      offset: Offset(1, 3),
-                      blurRadius: 4),
+                    color: Color(0xFFB83300),
+                    offset: Offset(1, 3),
+                    blurRadius: 4,
+                  ),
                 ],
               ),
             ),
@@ -486,9 +515,10 @@ class _WelfareScreenState extends State<WelfareScreen>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
+            color: Colors.orange.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
@@ -515,9 +545,10 @@ class _WelfareScreenState extends State<WelfareScreen>
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.12),
-              blurRadius: 16,
-              offset: const Offset(0, 8)),
+            color: Colors.orange.withValues(alpha: 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -529,33 +560,33 @@ class _WelfareScreenState extends State<WelfareScreen>
               onPointerDown: _onPointerDown,
               onPointerMove: _onPointerMove,
               child: Stack(
-              children: [
-                Scratcher(
-                  key: _scratchKey,
-                  brushSize: 34,
-                  threshold: 45,
-                  accuracy: ScratchAccuracy.low,
-                  color: const Color(0xFFF0531F),
-                  onScratchStart: () {
-                    if (!_hasStartedScratch) {
-                      setState(() => _hasStartedScratch = true);
-                    }
-                  },
-                  onChange: _onProgressChanged,
-                  child: _buildPrizeReveal(),
-                ),
-                if (_hasStartedScratch && !_hasScratchedToday)
-                  Positioned.fill(child: _buildScratchParticles()),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: (1 - _progress / 100).clamp(0.0, 1.0),
-                      duration: const Duration(milliseconds: 200),
-                      child: _buildCoverHint(),
+                children: [
+                  Scratcher(
+                    key: _scratchKey,
+                    brushSize: 34,
+                    threshold: 45,
+                    accuracy: ScratchAccuracy.low,
+                    color: const Color(0xFFF0531F),
+                    onScratchStart: () {
+                      if (!_hasStartedScratch) {
+                        setState(() => _hasStartedScratch = true);
+                      }
+                    },
+                    onChange: _onProgressChanged,
+                    child: _buildPrizeReveal(),
+                  ),
+                  if (_hasStartedScratch && !_hasScratchedToday)
+                    Positioned.fill(child: _buildScratchParticles()),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: (1 - _progress / 100).clamp(0.0, 1.0),
+                        duration: const Duration(milliseconds: 200),
+                        child: _buildCoverHint(),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
               ),
             ),
           ),
@@ -572,9 +603,10 @@ class _WelfareScreenState extends State<WelfareScreen>
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 8)),
+            color: Colors.orange.withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -584,9 +616,10 @@ class _WelfareScreenState extends State<WelfareScreen>
           const Text(
             '今日份快乐已送达',
             style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold),
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 18),
           OutlinedButton(
@@ -594,13 +627,16 @@ class _WelfareScreenState extends State<WelfareScreen>
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Colors.white),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24)),
+                borderRadius: BorderRadius.circular(24),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text('获得更多抽奖机会',
-                style: TextStyle(color: Colors.white, fontSize: 13)),
+            child: const Text(
+              '获得更多抽奖机会',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
           ),
           const SizedBox(height: 28),
           Padding(
@@ -608,9 +644,7 @@ class _WelfareScreenState extends State<WelfareScreen>
             child: Row(
               children: const [
                 SizedBox(width: 10),
-                Expanded(
-                  child: Divider(color: Colors.white54, height: 1),
-                ),
+                Expanded(child: Divider(color: Colors.white54, height: 1)),
                 SizedBox(width: 10),
               ],
             ),
@@ -627,7 +661,11 @@ class _WelfareScreenState extends State<WelfareScreen>
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
-                    child: _buildCoin(_todayCoin, size: 52, showConfetti: false),
+                    child: _buildCoin(
+                      _todayCoin,
+                      size: 52,
+                      showConfetti: false,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -635,9 +673,10 @@ class _WelfareScreenState extends State<WelfareScreen>
                   child: Text(
                     '恭喜！${widget.userName}',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -675,17 +714,16 @@ class _WelfareScreenState extends State<WelfareScreen>
       final angle = random.nextDouble() * 2 * pi;
       final radius = 16 + random.nextDouble() * 10;
       final speed = 14 + random.nextDouble() * 14;
-      _particles.add(_ScratchParticle(
-        origin: position + Offset(
-          radius * cos(angle),
-          radius * sin(angle),
+      _particles.add(
+        _ScratchParticle(
+          origin: position + Offset(radius * cos(angle), radius * sin(angle)),
+          color: _particleColors[random.nextInt(_particleColors.length)],
+          createdAt: now,
+          dx: speed * cos(angle),
+          dy: speed * sin(angle),
+          size: random.nextDouble() * 5 + 4,
         ),
-        color: _particleColors[random.nextInt(_particleColors.length)],
-        createdAt: now,
-        dx: speed * cos(angle),
-        dy: speed * sin(angle),
-        size: random.nextDouble() * 5 + 4,
-      ));
+      );
     }
     // 限制数量，防止无限增长
     if (_particles.length > 80) {
@@ -730,8 +768,9 @@ class _WelfareScreenState extends State<WelfareScreen>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                            color: p.color.withValues(alpha: 0.6),
-                            blurRadius: 8),
+                          color: p.color.withValues(alpha: 0.6),
+                          blurRadius: 8,
+                        ),
                       ],
                     ),
                   ),
@@ -789,14 +828,19 @@ class _WelfareScreenState extends State<WelfareScreen>
                       child: child,
                     );
                   },
-                  child: const Icon(Icons.touch_app,
-                      size: 54, color: Colors.white),
+                  child: const Icon(
+                    Icons.touch_app,
+                    size: 54,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(20),
@@ -804,9 +848,10 @@ class _WelfareScreenState extends State<WelfareScreen>
                 child: const Text(
                   '刮奖区',
                   style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold),
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -826,8 +871,11 @@ class _WelfareScreenState extends State<WelfareScreen>
     );
   }
 
-  Widget _buildCoin(String number,
-      {required double size, required bool showConfetti}) {
+  Widget _buildCoin(
+    String number, {
+    required double size,
+    required bool showConfetti,
+  }) {
     final boxSize = showConfetti ? size * 2 : size;
     return SizedBox(
       width: boxSize,
@@ -837,55 +885,59 @@ class _WelfareScreenState extends State<WelfareScreen>
         children: [
           if (showConfetti) ..._buildConfetti(size),
           Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const RadialGradient(
-              center: Alignment(-0.35, -0.35),
-              colors: [
-                Color(0xFFFFFFFF),
-                Color(0xFFF0F0F0),
-                Color(0xFFC8C8C8),
-                Color(0xFF9E9E9E),
-              ],
-              stops: [0.0, 0.35, 0.75, 1.0],
-            ),
-            boxShadow: [
-              BoxShadow(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const RadialGradient(
+                center: Alignment(-0.35, -0.35),
+                colors: [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFF0F0F0),
+                  Color(0xFFC8C8C8),
+                  Color(0xFF9E9E9E),
+                ],
+                stops: [0.0, 0.35, 0.75, 1.0],
+              ),
+              boxShadow: [
+                BoxShadow(
                   color: Colors.black26,
                   blurRadius: 14,
-                  offset: const Offset(2, 8)),
-              BoxShadow(
+                  offset: const Offset(2, 8),
+                ),
+                BoxShadow(
                   color: Colors.white,
                   blurRadius: 3,
-                  offset: const Offset(-2, -2)),
-            ],
-            border: Border.all(color: const Color(0xFFD8D8D8), width: 1),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                number,
-                style: TextStyle(
-                  fontSize: size * 0.42,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF8A8A8A),
-                  shadows: const [
-                    Shadow(color: Colors.white, offset: Offset(0, 1)),
-                  ],
+                  offset: const Offset(-2, -2),
                 ),
-              ),
-              Text(
-                'Blue Sky Coming',
-                style: TextStyle(
-                    fontSize: size * 0.075, color: Color(0xFFAAAAAA)),
-              ),
-            ],
+              ],
+              border: Border.all(color: const Color(0xFFD8D8D8), width: 1),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  number,
+                  style: TextStyle(
+                    fontSize: size * 0.42,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF8A8A8A),
+                    shadows: const [
+                      Shadow(color: Colors.white, offset: Offset(0, 1)),
+                    ],
+                  ),
+                ),
+                Text(
+                  'Blue Sky Coming',
+                  style: TextStyle(
+                    fontSize: size * 0.075,
+                    color: Color(0xFFAAAAAA),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
       ),
     );
   }
@@ -935,25 +987,29 @@ class _WelfareScreenState extends State<WelfareScreen>
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                  color: Colors.orange.withValues(alpha: 0.06),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3)),
+                color: Colors.orange.withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
             ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('加电补贴',
-                  style: TextStyle(fontSize: 12, color: Colors.grey)),
+              const Text(
+                '加电补贴',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
               const Spacer(),
               Row(
                 children: [
                   Text(
                     '¥${_previewAmounts[i]}',
                     style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFF14E1F)),
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFF14E1F),
+                    ),
                   ),
                   const SizedBox(width: 2),
                   const Icon(Icons.bolt, size: 16, color: Color(0xFFF14E1F)),
@@ -973,8 +1029,10 @@ class _WelfareScreenState extends State<WelfareScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: const [
-            Text('做任务领福利',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              '做任务领福利',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             Text('历史任务', style: TextStyle(fontSize: 14, color: Colors.grey)),
           ],
         ),
@@ -994,9 +1052,10 @@ class _WelfareScreenState extends State<WelfareScreen>
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 3)),
+            color: Colors.orange.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
       child: Row(
@@ -1013,8 +1072,11 @@ class _WelfareScreenState extends State<WelfareScreen>
               ),
             ),
             child: const Center(
-              child: Icon(Icons.celebration,
-                  size: 30, color: Color(0xFFF14E1F)),
+              child: Icon(
+                Icons.celebration,
+                size: 30,
+                color: Color(0xFFF14E1F),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -1022,14 +1084,22 @@ class _WelfareScreenState extends State<WelfareScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                const Text('得积分，规则详情 ›',
-                    style: TextStyle(fontSize: 12, color: Colors.grey)),
-                const Text('需2026/12/04 00:00前完成',
-                    style: TextStyle(fontSize: 11, color: Colors.grey)),
+                const Text(
+                  '得积分，规则详情 ›',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                const Text(
+                  '需2026/12/04 00:00前完成',
+                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                ),
               ],
             ),
           ),
@@ -1040,7 +1110,8 @@ class _WelfareScreenState extends State<WelfareScreen>
               backgroundColor: Colors.black87,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18)),
+                borderRadius: BorderRadius.circular(18),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,

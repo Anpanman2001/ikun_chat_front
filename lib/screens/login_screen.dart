@@ -133,15 +133,11 @@ class _LoginScreenState extends State<LoginScreen>
             )
           else
             // 视频加载前显示纯色背景
-            Positioned.fill(
-              child: Container(color: theme.colors.background),
-            ),
+            Positioned.fill(child: Container(color: theme.colors.background)),
 
           // 半透明遮罩
           Positioned.fill(
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.45),
-            ),
+            child: Container(color: Colors.black.withValues(alpha: 0.45)),
           ),
 
           // 登录内容
@@ -187,7 +183,8 @@ class _LoginScreenState extends State<LoginScreen>
                     // 用户名
                     FTextField(
                       control: FTextFieldControl.managed(
-                          controller: _usernameController),
+                        controller: _usernameController,
+                      ),
                       label: const Text('坤名'),
                       hint: '请输入坤名ID，要English',
                       error: _usernameError != null
@@ -202,7 +199,8 @@ class _LoginScreenState extends State<LoginScreen>
                     // 密码
                     FTextField.password(
                       control: FTextFieldControl.managed(
-                          controller: _passwordController),
+                        controller: _passwordController,
+                      ),
                       label: const Text('密码'),
                       hint: '请输入密码',
                       error: _passwordError != null
@@ -219,8 +217,8 @@ class _LoginScreenState extends State<LoginScreen>
                       builder: (context, child) {
                         final offset =
                             (_shakeController.value * 2 - 1) *
-                                6 *
-                                (1 - _shakeController.value).abs();
+                            6 *
+                            (1 - _shakeController.value).abs();
                         return Transform.translate(
                           offset: Offset(offset, 0),
                           child: child,
@@ -233,8 +231,10 @@ class _LoginScreenState extends State<LoginScreen>
                           size: FButtonSizeVariant.lg,
                           child: _isLoading
                               ? LottieHelper.loadingIndicator(size: 28)
-                              : const Text('登 录',
-                                  style: TextStyle(fontSize: 16)),
+                              : const Text(
+                                  '登 录',
+                                  style: TextStyle(fontSize: 16),
+                                ),
                         ),
                       ),
                     ),

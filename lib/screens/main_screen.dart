@@ -9,11 +9,7 @@ class MainScreen extends StatefulWidget {
   final String userId;
   final String userName;
 
-  const MainScreen({
-    super.key,
-    required this.userId,
-    required this.userName,
-  });
+  const MainScreen({super.key, required this.userId, required this.userName});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -64,10 +60,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ],
         ),
-        child: IndexedStack(
-          index: _currentIndex,
-          children: _pages,
-        ),
+        child: IndexedStack(index: _currentIndex, children: _pages),
       ),
     );
   }

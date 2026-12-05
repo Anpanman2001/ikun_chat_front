@@ -7,6 +7,8 @@ import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
+
+import '../uikit/widgets/error_state.dart';
 import '../services/chat_service.dart';
 import '../services/auth_service.dart';
 import '../services/notification_service.dart';
@@ -15,11 +17,7 @@ class ChatScreen extends StatefulWidget {
   final String userId;
   final String userName;
 
-  const ChatScreen({
-    super.key,
-    required this.userId,
-    required this.userName,
-  });
+  const ChatScreen({super.key, required this.userId, required this.userName});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -53,9 +51,7 @@ class _ChatScreenState extends State<ChatScreen> {
       id: widget.userId,
       firstName: nickname,
       imageUrl: avatar != null && avatar.isNotEmpty
-          ? (avatar.startsWith('/')
-              ? '${ChatService.baseUrl}$avatar'
-              : avatar)
+          ? (avatar.startsWith('/') ? '${ChatService.baseUrl}$avatar' : avatar)
           : null,
     );
   }
@@ -121,8 +117,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   // ---- HTTP 轮询 ----
   void _startPolling() {
-    _pollTimer =
-        Timer.periodic(const Duration(seconds: 2), (_) => _pollLatest());
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 2),
+      (_) => _pollLatest(),
+    );
   }
 
   Future<void> _pollLatest() async {
@@ -139,10 +137,7 @@ class _ChatScreenState extends State<ChatScreen> {
           if (msg.author.id != widget.userId) {
             final nickname = msg.author.firstName ?? '未知用户';
             final text = msg is types.TextMessage ? msg.text : '[图片]';
-            NotificationService.showNotification(
-              title: nickname,
-              body: text,
-            );
+            NotificationService.showNotification(title: nickname, body: text);
           }
         }
       }
@@ -158,7 +153,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_seenIds.contains(serverId)) return;
     _seenIds.add(serverId);
 
-    final msg = _parseIncomingMessage(json, serverId);
+    final msg = _parseIncomingMessage(json);
     setState(() {
       _messages.add(msg);
       _sortMessages();
@@ -168,49 +163,12 @@ class _ChatScreenState extends State<ChatScreen> {
     if (senderId != widget.userId) {
       final nickname = json['sender_nickname'] ?? json['user_name'] ?? '未知用户';
       final text = json['text'] ?? '[图片]';
-      NotificationService.showNotification(
-        title: nickname,
-        body: text,
-      );
+      NotificationService.showNotification(title: nickname, body: text);
     }
   }
 
-  types.Message _parseIncomingMessage(Map<String, dynamic> json, String id) {
-    final nickname = json['sender_nickname'] ?? json['user_name'] ?? '';
-    var avatarUrl = json['sender_avatar'] as String?;
-    if (avatarUrl != null && avatarUrl.startsWith('/')) {
-      avatarUrl = '${ChatService.baseUrl}$avatarUrl';
-    }
-    final author = types.User(
-      id: json['user_id'] ?? '',
-      firstName: nickname,
-      imageUrl: avatarUrl,
-    );
-    final createdAt =
-        DateTime.parse(json['created_at']).millisecondsSinceEpoch;
-    final rawImageUrl = json['image_url'] as String?;
-
-    if (rawImageUrl != null && rawImageUrl.isNotEmpty) {
-      final fullUrl = rawImageUrl.startsWith('/')
-          ? '${ChatService.baseUrl}$rawImageUrl'
-          : rawImageUrl;
-      return types.ImageMessage(
-        author: author,
-        createdAt: createdAt,
-        id: id,
-        uri: fullUrl,
-        name: rawImageUrl.split('/').last,
-        size: 0,
-      );
-    }
-
-    return types.TextMessage(
-      author: author,
-      createdAt: createdAt,
-      id: id,
-      text: json['text'] ?? '',
-    );
-  }
+  types.Message _parseIncomingMessage(Map<String, dynamic> json) =>
+      ChatService.parseIncomingMessage(json);
 
   // ---- 发送文字消息 ----
   void _handleSendPressed(types.PartialText message) {
@@ -232,33 +190,35 @@ class _ChatScreenState extends State<ChatScreen> {
       _sortMessages();
     });
 
-    ChatService.sendMessage(text: text).then((serverMsg) {
-      setState(() {
-        final idx = _messages.indexWhere((m) => m.id == tempId);
-        if (idx != -1) {
-          _messages[idx] = serverMsg;
-          _seenIds.add(serverMsg.id);
-        }
-      });
-    }).catchError((e) {
-      if (e is UnauthorizedException || !mounted) return;
-      debugPrint('发送消息失败: $e');
-      setState(() {
-        final idx = _messages.indexWhere((m) => m.id == tempId);
-        if (idx != -1) {
-          _messages[idx] = (_messages[idx] as types.TextMessage).copyWith(
-            metadata: {'failed': true},
-          );
-        }
-      });
-      if (mounted) {
-        showFToast(
-          context: context,
-          variant: FToastVariant.destructive,
-          title: const Text('发送失败，请重试'),
-        );
-      }
-    });
+    ChatService.sendMessage(text: text)
+        .then((serverMsg) {
+          setState(() {
+            final idx = _messages.indexWhere((m) => m.id == tempId);
+            if (idx != -1) {
+              _messages[idx] = serverMsg;
+              _seenIds.add(serverMsg.id);
+            }
+          });
+        })
+        .catchError((e) {
+          if (e is UnauthorizedException || !mounted) return;
+          debugPrint('发送消息失败: $e');
+          setState(() {
+            final idx = _messages.indexWhere((m) => m.id == tempId);
+            if (idx != -1) {
+              _messages[idx] = (_messages[idx] as types.TextMessage).copyWith(
+                metadata: {'failed': true},
+              );
+            }
+          });
+          if (mounted) {
+            showFToast(
+              context: context,
+              variant: FToastVariant.destructive,
+              title: const Text('发送失败，请重试'),
+            );
+          }
+        });
   }
 
   // ---- 发送图片消息 ----
@@ -338,8 +298,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-
     if (!_initialized) {
       return const Center(child: FCircularProgress());
     }
@@ -362,29 +320,13 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         Expanded(
           child: _errorMessage != null && _messages.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(FIcons.cloudOff,
-                          size: 64,
-                          color: theme.colors.mutedForeground),
-                      const SizedBox(height: 16),
-                      Text(_errorMessage!,
-                          style: TextStyle(
-                              color: theme.colors.mutedForeground)),
-                      const SizedBox(height: 16),
-                      FButton(
-                        onPress: () {
-                          setState(() => _errorMessage = null);
-                          _loadMessages();
-                          if (!_socket.connected) _socket.connect();
-                        },
-                        prefix: const Icon(FIcons.refreshCw),
-                        child: const Text('重试'),
-                      ),
-                    ],
-                  ),
+              ? ErrorState(
+                  message: _errorMessage!,
+                  onRetry: () {
+                    setState(() => _errorMessage = null);
+                    _loadMessages();
+                    if (!_socket.connected) _socket.connect();
+                  },
                 )
               : Chat(
                   messages: _messages,
@@ -398,17 +340,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: Row(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.notifications),
-                          onPressed: () {
-                            NotificationService.showNotification(
-                              title: '测试通知',
-                              body: '这是一条测试消息',
-                            );
-                          },
-                        ),
-                        IconButton(
                           icon: const Icon(Icons.image_outlined),
-                          onPressed: _isUploading ? null : _handleAttachmentPressed,
+                          onPressed: _isUploading
+                              ? null
+                              : _handleAttachmentPressed,
                         ),
                         Expanded(
                           child: TextField(
@@ -418,7 +353,9 @@ class _ChatScreenState extends State<ChatScreen> {
                             decoration: InputDecoration(
                               hintText: '输入消息...',
                               border: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                             ),
                             onSubmitted: (text) {
                               if (text.trim().isNotEmpty) {

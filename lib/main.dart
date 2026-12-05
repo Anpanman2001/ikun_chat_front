@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
+import 'package:provider/provider.dart';
+
+import 'core/state/auth_controller.dart';
 import 'services/auth_service.dart';
 import 'services/notification_service.dart';
 import 'screens/login_screen.dart';
@@ -11,6 +14,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.init();
+  await AuthController.instance.initialize();
   AuthService.onSessionExpired = _navigateToLogin;
   runApp(const ChatApp());
 }
@@ -29,16 +33,19 @@ class ChatApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ikun',
-      navigatorKey: navigatorKey,
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
-      builder: (context, child) => FTheme(
-        data: FThemes.blue.light.touch,
-        child: FToaster(child: child!),
+    return ChangeNotifierProvider.value(
+      value: AuthController.instance,
+      child: MaterialApp(
+        title: 'ikun',
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(useMaterial3: true),
+        builder: (context, child) => FTheme(
+          data: FThemes.blue.light.touch,
+          child: FToaster(child: child!),
+        ),
+        home: const SplashGate(),
       ),
-      home: const SplashGate(),
     );
   }
 }
@@ -59,8 +66,8 @@ class _SplashGateState extends State<SplashGate> {
   }
 
   Future<void> _checkAuth() async {
-    final hasSession = await AuthService.loadSession();
-    final isValid = hasSession && await AuthService.validateSession();
+    final auth = context.read<AuthController>();
+    final isValid = auth.isLoggedIn && await auth.validateSession();
 
     if (!mounted) return;
 
@@ -74,9 +81,9 @@ class _SplashGateState extends State<SplashGate> {
         ),
       );
     } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
     }
   }
 
@@ -86,11 +93,7 @@ class _SplashGateState extends State<SplashGate> {
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FCircularProgress(),
-            SizedBox(height: 16),
-            Text('加载中...'),
-          ],
+          children: [FCircularProgress(), SizedBox(height: 16), Text('加载中...')],
         ),
       ),
     );
