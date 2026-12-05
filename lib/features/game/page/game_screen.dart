@@ -1,221 +1,60 @@
-import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 
-import '../../chat/service/chat_service.dart';
-import '../service/game_audio.dart';
+import '../controller/game_controller.dart';
 import '../widget/leaderboard_dialog.dart';
 import '../../../utils/lottie_helper.dart';
 
-class GameScreen extends StatefulWidget {
+/// 游戏页入口：注入 Controller。
+class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
 
   @override
-  State<GameScreen> createState() => _GameScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => GameController(),
+      child: const GameView(),
+    );
+  }
 }
 
-class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
-  static const int _totalTime = 60;
-  static const int _holeCount = 9;
-  static const int _pointsPerHit = 10;
+/// 游戏页视图：只负责渲染与弹窗，游戏规则由 Controller 处理。
+class GameView extends StatefulWidget {
+  const GameView({super.key});
 
-  bool _playing = false;
-  int _score = 0;
-  int _timeLeft = _totalTime;
-  int _bestScore = 0;
+  @override
+  State<GameView> createState() => _GameViewState();
+}
 
-  // 每个洞的地鼠状态：0=空, 1=冒出中, 2=等待被敲, 3=被打中, 4=缩回中
-  final List<int> _moleStates = List.filled(_holeCount, 0);
-  Timer? _timer;
-  Timer? _moleTimer;
-
-  int _moleVisibleMs = 800;
-  int _moleIntervalMs = 1500;
-
-  final Random _random = Random();
-
-  // 得分飘字动画
-  int _popupScore = 0;
-  Timer? _popupTimer;
-
-  // 连击
-  int _combo = 0;
-  int _comboDisplay = 0;
-  Timer? _comboTimer;
-
-  // 背景音乐
-  bool _bgmPlaying = false;
-
+class _GameViewState extends State<GameView> {
   @override
   void initState() {
     super.initState();
-    _loadBestScore();
+    final controller = context.read<GameController>();
+    controller.onNotice = _notice;
+    controller.onError = _error;
+    controller.onGameOver = _showGameOverDialog;
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _moleTimer?.cancel();
-    _popupTimer?.cancel();
-    _comboTimer?.cancel();
-    super.dispose();
+  void _notice(String message) {
+    if (!mounted) return;
+    showFToast(context: context, title: Text(message));
   }
 
-  Future<void> _loadBestScore() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() => _bestScore = prefs.getInt('game_best_score') ?? 0);
+  void _error(String message) {
+    if (!mounted) return;
+    showFToast(
+      context: context,
+      variant: FToastVariant.destructive,
+      title: Text(message),
+    );
   }
-
-  Future<void> _saveBestScore() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('game_best_score', _bestScore);
-  }
-
-  // ---- 游戏控制 ----
-
-  void _startGame() {
-    setState(() {
-      _playing = true;
-      _score = 0;
-      _timeLeft = _totalTime;
-      _moleVisibleMs = 800;
-      _moleIntervalMs = 1500;
-      _combo = 0;
-      for (int i = 0; i < _holeCount; i++) {
-        _moleStates[i] = 0;
-      }
-    });
-
-    // 播放背景音乐
-    _playBgm();
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_playing) return;
-      setState(() {
-        _timeLeft--;
-        if (_timeLeft <= 0) _endGame();
-      });
-    });
-
-    _scheduleMole();
-  }
-
-  void _playBgm() {
-    if (_bgmPlaying) return;
-    GameAudio.play('assets/music/ikunmusic.mp3');
-    _bgmPlaying = true;
-  }
-
-  void _stopBgm() {
-    GameAudio.stop();
-    _bgmPlaying = false;
-  }
-
-  void _scheduleMole() {
-    if (!_playing) return;
-    _moleTimer?.cancel();
-    _moleTimer = Timer(Duration(milliseconds: _moleIntervalMs), _popMole);
-  }
-
-  void _popMole() {
-    if (!_playing) return;
-
-    final emptyHoles = <int>[];
-    for (int i = 0; i < _holeCount; i++) {
-      if (_moleStates[i] == 0) emptyHoles.add(i);
-    }
-    if (emptyHoles.isEmpty) {
-      _scheduleMole();
-      return;
-    }
-
-    final hole = emptyHoles[_random.nextInt(emptyHoles.length)];
-    setState(() => _moleStates[hole] = 1); // 冒出中
-
-    // 冒出动画结束后进入等待状态
-    Future.delayed(const Duration(milliseconds: 200), () {
-      if (!_playing || _moleStates[hole] != 1) return;
-      setState(() => _moleStates[hole] = 2); // 等待被敲
-    });
-
-    _moleTimer = Timer(Duration(milliseconds: _moleVisibleMs), () {
-      if (!_playing) return;
-      if (_moleStates[hole] == 2 || _moleStates[hole] == 1) {
-        setState(() => _moleStates[hole] = 4); // 缩回中
-        _combo = 0;
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (_moleStates[hole] == 4) setState(() => _moleStates[hole] = 0);
-        });
-      }
-      _scheduleMole();
-    });
-  }
-
-  void _whack(int hole) {
-    if (!_playing || _moleStates[hole] != 2) return;
-
-    _combo++;
-    final points =
-        _pointsPerHit *
-        (_combo >= 10
-            ? 3
-            : _combo >= 5
-            ? 2
-            : 1);
-
-    setState(() {
-      _moleStates[hole] = 3; // 被打中
-      _score += points;
-
-      // 连击显示
-      if (_combo >= 3) {
-        _comboDisplay = _combo;
-        _comboTimer?.cancel();
-        _comboTimer = Timer(const Duration(seconds: 1), () {
-          setState(() => _comboDisplay = 0);
-        });
-      }
-
-      // 得分飘字
-      _popupScore = points;
-      _popupTimer?.cancel();
-      _popupTimer = Timer(const Duration(milliseconds: 600), () {
-        if (mounted) setState(() => _popupScore = 0);
-      });
-
-      // 难度递增
-      if (_score % 50 == 0) {
-        _moleIntervalMs = max(500, _moleIntervalMs - 100);
-        _moleVisibleMs = max(400, _moleVisibleMs - 50);
-      }
-    });
-
-    // 被打动画后恢复
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (_moleStates[hole] == 3) setState(() => _moleStates[hole] = 0);
-    });
-  }
-
-  void _endGame() {
-    _timer?.cancel();
-    _moleTimer?.cancel();
-    _stopBgm();
-    setState(() => _playing = false);
-
-    if (_score > _bestScore) {
-      _bestScore = _score;
-      _saveBestScore();
-    }
-
-    _showGameOverDialog();
-  }
-
-  // ---- 弹窗 ----
 
   void _showGameOverDialog() {
+    if (!mounted) return;
     final theme = FTheme.of(context);
+    final controller = context.read<GameController>();
 
     showFDialog(
       context: context,
@@ -225,7 +64,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         body: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 奖杯 Lottie 动画
             SizedBox(
               height: 100,
               child: LottieHelper.network(
@@ -239,12 +77,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             ),
             const SizedBox(height: 8),
             Text(
-              '本次得分：$_score',
+              '本次得分：${controller.score}',
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              '历史最高：$_bestScore',
+              '历史最高：${controller.bestScore}',
               style: TextStyle(color: theme.colors.mutedForeground),
             ),
           ],
@@ -252,7 +90,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         actions: [
           FButton(
             variant: FButtonVariant.ghost,
-            onPress: _submitScore,
+            onPress: controller.submitScore,
             child: const Text('提交分数'),
           ),
           FButton(
@@ -263,7 +101,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           FButton(
             onPress: () {
               Navigator.of(ctx).pop();
-              _startGame();
+              controller.startGame();
             },
             child: const Text('再来一局'),
           ),
@@ -272,35 +110,19 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  Future<void> _submitScore() async {
-    try {
-      await ChatService.submitScore(_score);
-      if (mounted) {
-        showFToast(context: context, title: const Text('分数提交成功！'));
-      }
-    } catch (e) {
-      if (mounted) {
-        showFToast(
-          context: context,
-          variant: FToastVariant.destructive,
-          title: Text('提交失败: $e'),
-        );
-      }
-    }
-  }
-
   void _showLeaderboard() {
+    if (!mounted) return;
     showFDialog(
       context: context,
       builder: (ctx, style, animation) => const LeaderboardDialog(),
     );
   }
 
-  // ---- UI ----
-
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
+    final controller = context.watch<GameController>();
+    final totalTime = GameController.totalTime;
 
     return FScaffold(
       header: FHeader.nested(
@@ -314,19 +136,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             children: [
               Column(
                 children: [
-                  // 顶部状态栏
                   Row(
                     children: [
                       Text(
-                        '分数: $_score',
+                        '分数: ${controller.score}',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const Spacer(),
-                      // 倒计时（最后10秒心跳动画）
-                      if (_playing && _timeLeft <= 10)
+                      if (controller.playing && controller.timeLeft <= 10)
                         SizedBox(
                           width: 36,
                           height: 36,
@@ -337,11 +157,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           ),
                         ),
                       Text(
-                        '时间: ${_timeLeft}s',
+                        '时间: ${controller.timeLeft}s',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
-                          color: _timeLeft <= 10
+                          color: controller.timeLeft <= 10
                               ? theme.colors.destructive
                               : null,
                         ),
@@ -349,7 +169,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  // 进度条
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: SizedBox(
@@ -364,10 +183,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           ),
                           FractionallySizedBox(
                             alignment: Alignment.centerLeft,
-                            widthFactor: _timeLeft / _totalTime,
+                            widthFactor: controller.timeLeft / totalTime,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: _timeLeft > 10
+                                color: controller.timeLeft > 10
                                     ? theme.colors.primary
                                     : theme.colors.destructive,
                                 borderRadius: BorderRadius.circular(4),
@@ -379,33 +198,29 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     ),
                   ),
                   const SizedBox(height: 24),
-
-                  // 游戏区 3x3
                   Expanded(
                     child: GridView.count(
                       crossAxisCount: 3,
                       mainAxisSpacing: 16,
                       crossAxisSpacing: 16,
-                      children: List.generate(_holeCount, (i) {
+                      children: List.generate(GameController.holeCount, (i) {
                         return GestureDetector(
-                          onTap: () => _whack(i),
-                          child: _buildCell(i),
+                          onTap: () => controller.whack(i),
+                          child: _buildCell(i, controller.moleStates[i]),
                         );
                       }),
                     ),
                   ),
-
-                  // 底部
-                  if (!_playing) ...[
+                  if (!controller.playing) ...[
                     Text(
-                      '最高分: $_bestScore',
+                      '最高分: ${controller.bestScore}',
                       style: TextStyle(color: theme.colors.mutedForeground),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: FButton(
-                        onPress: _startGame,
+                        onPress: controller.startGame,
                         size: FButtonSizeVariant.lg,
                         prefix: const Icon(FIcons.play),
                         child: const Text(
@@ -418,9 +233,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   ],
                 ],
               ),
-
-              // 得分飘字
-              if (_popupScore > 0)
+              if (controller.popupScore > 0)
                 Positioned(
                   top: MediaQuery.of(context).size.height * 0.25,
                   left: 0,
@@ -433,7 +246,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       builder: (context, scale, child) =>
                           Transform.scale(scale: scale, child: child),
                       child: Text(
-                        '+$_popupScore',
+                        '+${controller.popupScore}',
                         style: TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,
@@ -443,22 +256,20 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
-
-              // 连击显示
-              if (_comboDisplay >= 3)
+              if (controller.comboDisplay >= 3)
                 Positioned(
                   top: MediaQuery.of(context).size.height * 0.65,
                   left: 0,
                   right: 0,
                   child: Center(
                     child: Text(
-                      'Combo x$_comboDisplay',
+                      'Combo x${controller.comboDisplay}',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: _comboDisplay >= 10
+                        color: controller.comboDisplay >= 10
                             ? Colors.purple
-                            : _comboDisplay >= 5
+                            : controller.comboDisplay >= 5
                             ? Colors.red
                             : Colors.orange,
                         shadows: const [
@@ -475,11 +286,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildCell(int index) {
-    final state = _moleStates[index];
+  Widget _buildCell(int index, int state) {
     if (state == 0) return _buildHole();
 
-    // 地鼠用 AnimatedSwitcher 实现四种状态过渡
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),
       child: _buildMole(state, key: ValueKey('mole_${index}_$state')),
@@ -525,24 +334,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  // ---- 地鼠状态动画参数 ----
   double _moleSize(int state) {
     switch (state) {
       case 1:
-        return 1.15; // 冒出中弹性放大
+        return 1.15;
       case 2:
-        return 1.0; // 正常
-      case 3:
-        return 0.7; // 被打中缩小旋转
-      case 4:
-        return 0.2; // 缩回中变小
-      default:
         return 1.0;
-    }
-  }
-
-  double _moleOpacity(int state) {
-    switch (state) {
+      case 3:
+        return 0.7;
       case 4:
         return 0.2;
       default:
@@ -550,16 +349,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     }
   }
 
-  double _moleAngle(int state) {
-    switch (state) {
-      case 3:
-        return 0.3; // 被打微微倾斜
-      default:
-        return 0;
-    }
-  }
-}
+  double _moleOpacity(int state) => state == 4 ? 0.2 : 1.0;
 
-// ================================================================
-//  排行榜弹窗
-// ================================================================
+  double _moleAngle(int state) => state == 3 ? 0.3 : 0;
+}

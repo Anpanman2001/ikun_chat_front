@@ -1,25 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
-import '../service/auth_service.dart';
-import '../../../utils/lottie_helper.dart';
+import 'package:provider/provider.dart';
 
-class RegisterScreen extends StatefulWidget {
+import '../../../utils/lottie_helper.dart';
+import '../controller/register_controller.dart';
+
+/// 注册页入口：注入 Controller。
+class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => RegisterController(),
+      child: const RegisterView(),
+    );
+  }
 }
 
-class _RegisterScreenState extends State<RegisterScreen>
+/// 注册页视图：负责输入、动画、提示与返回，校验和请求交给 Controller。
+class RegisterView extends StatefulWidget {
+  const RegisterView({super.key});
+
+  @override
+  State<RegisterView> createState() => _RegisterViewState();
+}
+
+class _RegisterViewState extends State<RegisterView>
     with SingleTickerProviderStateMixin {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _isLoading = false;
-
-  String? _usernameError;
-  String? _passwordError;
-  String? _confirmError;
 
   late final AnimationController _shakeController;
 
@@ -29,6 +40,39 @@ class _RegisterScreenState extends State<RegisterScreen>
     _shakeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
+    );
+
+    final controller = context.read<RegisterController>();
+    controller.onSuccess = _handleSuccess;
+    controller.onError = _error;
+    controller.onValidationFailed = _triggerShake;
+  }
+
+  void _triggerShake() {
+    if (!mounted) return;
+    _shakeController.forward(from: 0);
+  }
+
+  void _error(String message) {
+    if (!mounted) return;
+    showFToast(
+      context: context,
+      variant: FToastVariant.destructive,
+      title: Text(message),
+    );
+  }
+
+  void _handleSuccess() {
+    if (!mounted) return;
+    showFToast(context: context, title: const Text('注册成功，请登录'));
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _register() {
+    return context.read<RegisterController>().register(
+      username: _usernameController.text,
+      password: _passwordController.text,
+      confirmPassword: _confirmPasswordController.text,
     );
   }
 
@@ -41,85 +85,10 @@ class _RegisterScreenState extends State<RegisterScreen>
     super.dispose();
   }
 
-  void _triggerShake() {
-    _shakeController.forward(from: 0);
-  }
-
-  bool _validate() {
-    bool valid = true;
-    setState(() {
-      final username = _usernameController.text.trim();
-
-      if (username.isEmpty) {
-        _usernameError = '请输入用户名';
-        valid = false;
-      } else if (username.length < 2) {
-        _usernameError = '用户名至少 2 个字符';
-        valid = false;
-      } else if (username.length > 32) {
-        _usernameError = '用户名最多 32 个字符';
-        valid = false;
-      } else {
-        _usernameError = null;
-      }
-
-      final password = _passwordController.text;
-      if (password.isEmpty) {
-        _passwordError = '请输入密码';
-        valid = false;
-      } else if (password.length < 6) {
-        _passwordError = '密码至少 6 位';
-        valid = false;
-      } else {
-        _passwordError = null;
-      }
-
-      if (_confirmPasswordController.text.isEmpty) {
-        _confirmError = '请再次输入密码';
-        valid = false;
-      } else if (_confirmPasswordController.text != password) {
-        _confirmError = '两次密码输入不一致';
-        valid = false;
-      } else {
-        _confirmError = null;
-      }
-    });
-    return valid;
-  }
-
-  Future<void> _register() async {
-    if (!_validate()) return;
-
-    setState(() => _isLoading = true);
-
-    final result = await AuthService.register(
-      username: _usernameController.text.trim(),
-      password: _passwordController.text,
-    );
-
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-
-    if (result.isSuccess) {
-      if (mounted) {
-        showFToast(context: context, title: const Text('注册成功，请登录'));
-        Navigator.of(context).pop();
-      }
-    } else {
-      _triggerShake();
-      if (mounted) {
-        showFToast(
-          context: context,
-          variant: FToastVariant.destructive,
-          title: Text(result.errorMessage!),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
+    final controller = context.watch<RegisterController>();
 
     return FScaffold(
       header: FHeader.nested(
@@ -137,7 +106,6 @@ class _RegisterScreenState extends State<RegisterScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Lottie 动画
                 SizedBox(
                   height: 100,
                   child: LottieHelper.network(
@@ -159,46 +127,48 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ),
                 const SizedBox(height: 32),
 
-                // 用户名
                 FTextField(
                   control: FTextFieldControl.managed(
                     controller: _usernameController,
                   ),
                   label: const Text('用户名'),
                   hint: '2-32 个字符',
-                  error: _usernameError != null ? Text(_usernameError!) : null,
+                  error: controller.usernameError != null
+                      ? Text(controller.usernameError!)
+                      : null,
                   textInputAction: TextInputAction.next,
                   prefixBuilder: (context, style, variants) =>
                       const Icon(FIcons.user),
                 ),
                 const SizedBox(height: 16),
 
-                // 密码
                 FTextField.password(
                   control: FTextFieldControl.managed(
                     controller: _passwordController,
                   ),
                   label: const Text('密码'),
                   hint: '至少 6 位',
-                  error: _passwordError != null ? Text(_passwordError!) : null,
+                  error: controller.passwordError != null
+                      ? Text(controller.passwordError!)
+                      : null,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 16),
 
-                // 确认密码
                 FTextField.password(
                   control: FTextFieldControl.managed(
                     controller: _confirmPasswordController,
                   ),
                   label: const Text('确认密码'),
                   hint: '请再次输入密码',
-                  error: _confirmError != null ? Text(_confirmError!) : null,
+                  error: controller.confirmError != null
+                      ? Text(controller.confirmError!)
+                      : null,
                   textInputAction: TextInputAction.done,
                   onSubmit: (_) => _register(),
                 ),
                 const SizedBox(height: 24),
 
-                // 注册按钮（失败抖动）
                 AnimatedBuilder(
                   animation: _shakeController,
                   builder: (context, child) {
@@ -214,9 +184,9 @@ class _RegisterScreenState extends State<RegisterScreen>
                   child: SizedBox(
                     height: 48,
                     child: FButton(
-                      onPress: _isLoading ? null : _register,
+                      onPress: controller.loading ? null : _register,
                       size: FButtonSizeVariant.lg,
-                      child: _isLoading
+                      child: controller.loading
                           ? LottieHelper.loadingIndicator(size: 28)
                           : const Text('注 册', style: TextStyle(fontSize: 16)),
                     ),
@@ -224,7 +194,6 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ),
                 const SizedBox(height: 12),
 
-                // 返回登录
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

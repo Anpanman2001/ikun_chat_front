@@ -1,23 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
+import 'package:provider/provider.dart';
+
 import '../../chat/page/chat_screen.dart';
 import '../../game/page/game_screen.dart';
 import '../../profile/page/profile_screen.dart';
 import '../../welfare/page/welfare_screen.dart';
+import '../controller/shell_controller.dart';
 
-class MainScreen extends StatefulWidget {
+/// 主页入口：注入 Shell Controller。
+class MainScreen extends StatelessWidget {
   final String userId;
   final String userName;
 
   const MainScreen({super.key, required this.userId, required this.userName});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => ShellController(),
+      child: MainView(userId: userId, userName: userName),
+    );
+  }
 }
 
-class _MainScreenState extends State<MainScreen> {
-  int _currentIndex = 0;
+/// 主页视图：负责页面容器与导航渲染，选中项由 Controller 管理。
+class MainView extends StatefulWidget {
+  final String userId;
+  final String userName;
 
+  const MainView({super.key, required this.userId, required this.userName});
+
+  @override
+  State<MainView> createState() => _MainViewState();
+}
+
+class _MainViewState extends State<MainView> {
   late final List<Widget> _pages;
 
   @override
@@ -33,14 +51,14 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.watch<ShellController>();
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: FScaffold(
         footer: FBottomNavigationBar(
-          index: _currentIndex,
-          onChange: (index) {
-            setState(() => _currentIndex = index);
-          },
+          index: controller.currentIndex,
+          onChange: controller.changeTab,
           children: const [
             FBottomNavigationBarItem(
               icon: Icon(FIcons.messagesSquare),
@@ -60,7 +78,10 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ],
         ),
-        child: IndexedStack(index: _currentIndex, children: _pages),
+        child: IndexedStack(
+          index: controller.currentIndex,
+          children: _pages,
+        ),
       ),
     );
   }
