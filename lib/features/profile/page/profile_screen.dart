@@ -3,12 +3,13 @@ import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../uikit/widgets/error_state.dart';
+import '../widget/profile_row.dart';
 import '../../../config.dart';
-import '../../../services/auth_service.dart';
-import '../../../services/chat_service.dart';
+import '../../../core/router/app_routes.dart';
+import '../../auth/service/auth_service.dart';
+import '../../chat/service/chat_service.dart';
 import '../../../models/user_model.dart';
 import '../../../utils/lottie_helper.dart';
-import '../../auth/page/login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String userName;
@@ -268,10 +269,9 @@ class _ProfileScreenState extends State<ProfileScreen>
     await AuthService.logout();
 
     if (context.mounted) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
     }
   }
 
@@ -385,7 +385,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   const SizedBox(height: 32),
 
                   // 昵称（点击修改）
-                  _ProfileRow(
+                  ProfileRow(
                     icon: FIcons.idCard,
                     label: '昵称',
                     value: _profile?.nickname ?? '',
@@ -398,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   const Divider(height: 1),
 
                   // 账号（只读）
-                  _ProfileRow(
+                  ProfileRow(
                     icon: FIcons.user,
                     label: '账号',
                     value: _profile?.username ?? widget.userName,
@@ -424,39 +424,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ],
               ),
             ),
-    );
-  }
-}
-
-/// 个人资料行组件
-class _ProfileRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-
-  const _ProfileRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.trailing,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-
-    return FTile(
-      prefix: Icon(icon),
-      title: Text(
-        label,
-        style: TextStyle(color: theme.colors.mutedForeground, fontSize: 14),
-      ),
-      subtitle: Text(value, style: const TextStyle(fontSize: 16)),
-      suffix: trailing,
-      onPress: onTap,
     );
   }
 }

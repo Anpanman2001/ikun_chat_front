@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
-import '../../../services/auth_service.dart';
+import '../service/auth_service.dart';
 import '../../../utils/lottie_helper.dart';
 
 class RegisterScreen extends StatefulWidget {

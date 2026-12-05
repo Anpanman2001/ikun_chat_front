@@ -9,9 +9,9 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
 
 import '../../../uikit/widgets/error_state.dart';
-import '../../../services/chat_service.dart';
-import '../../../services/auth_service.dart';
-import '../../../services/notification_service.dart';
+import '../service/chat_service.dart';
+import '../../auth/service/auth_service.dart';
+import '../../../core/notification/notification_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final String userId;

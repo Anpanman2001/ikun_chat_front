@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:video_player/video_player.dart';
-import '../../../services/auth_service.dart';
+import '../../../core/router/app_routes.dart';
+import '../service/auth_service.dart';
 import '../../../utils/lottie_helper.dart';
-import 'register_screen.dart';
-import '../../shell/page/main_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -91,12 +90,11 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _isLoading = false);
 
     if (result.isSuccess) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => MainScreen(
-            userId: AuthService.userId!,
-            userName: AuthService.userName!,
-          ),
+      Navigator.of(context).pushReplacementNamed(
+        AppRoutes.main,
+        arguments: MainRouteArgs(
+          userId: AuthService.userId!,
+          userName: AuthService.userName!,
         ),
       );
     } else {
@@ -250,13 +248,9 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
                         FButton(
                           variant: FButtonVariant.ghost,
-                          onPress: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const RegisterScreen(),
-                              ),
-                            );
-                          },
+                          onPress: () => Navigator.of(
+                            context,
+                          ).pushNamed(AppRoutes.register),
                           child: const Text('立即注册'),
                         ),
                       ],

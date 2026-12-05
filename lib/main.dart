@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import 'core/router/app_routes.dart';
 import 'core/state/auth_controller.dart';
-import 'services/auth_service.dart';
-import 'services/notification_service.dart';
+import 'core/notification/notification_service.dart';
+import 'features/auth/service/auth_service.dart';
 import 'features/auth/page/login_screen.dart';
+import 'features/auth/page/register_screen.dart';
 import 'features/shell/page/main_screen.dart';
 
 /// 全局导航 key，用于在任何页面收到 401/403 时跳回登录页
@@ -21,11 +23,35 @@ void main() async {
 
 void _navigateToLogin() {
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    navigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+    navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      AppRoutes.login,
       (_) => false,
     );
   });
+}
+
+Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
+  switch (settings.name) {
+    case AppRoutes.login:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const LoginScreen(),
+      );
+    case AppRoutes.register:
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const RegisterScreen(),
+      );
+    case AppRoutes.main:
+      final args = settings.arguments as MainRouteArgs;
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) =>
+            MainScreen(userId: args.userId, userName: args.userName),
+      );
+    default:
+      return null;
+  }
 }
 
 class ChatApp extends StatelessWidget {
@@ -45,6 +71,7 @@ class ChatApp extends StatelessWidget {
           child: FToaster(child: child!),
         ),
         home: const SplashGate(),
+        onGenerateRoute: _onGenerateRoute,
       ),
     );
   }
@@ -72,18 +99,15 @@ class _SplashGateState extends State<SplashGate> {
     if (!mounted) return;
 
     if (isValid) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => MainScreen(
-            userId: AuthService.userId!,
-            userName: AuthService.userName!,
-          ),
+      Navigator.of(context).pushReplacementNamed(
+        AppRoutes.main,
+        arguments: MainRouteArgs(
+          userId: AuthService.userId!,
+          userName: AuthService.userName!,
         ),
       );
     } else {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+      Navigator.of(context).pushReplacementNamed(AppRoutes.login);
     }
   }
 

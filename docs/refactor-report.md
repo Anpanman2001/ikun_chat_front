@@ -124,7 +124,12 @@ lib/
 
 **风险提示**：巨型页面（welfare 1054 行）不做整页重写，以保证视觉不变、降低回归风险。
 
-**补充执行（同一 PR）**：页面已按业务域垂直拆分到 `features/{auth,chat,game,profile,welfare,shell}/page/`，旧 `screens/` 路径保留为兼容导出；welfare 页抽出 `WelfareTopBar`、`WelfareLogo`、`WelfareTaskCard` 三个组件到 `features/welfare/widget/`，页面从 1125 行降到约 999 行，视觉与交互不变。
+**补充执行（同一 PR）**：
+
+- 页面已按业务域垂直拆分到 `features/{auth,chat,game,profile,welfare,shell}/page/`，旧 `screens/` 路径保留为兼容导出。
+- `services/` 归域：`auth_service` → `features/auth/service/`，`chat_service` → `features/chat/service/`，`game_audio` → `features/game/service/`，`notification_service` → `core/notification/`；旧路径保留兼容导出。
+- 新增 `core/router/app_routes.dart` 与集中 `onGenerateRoute`，登录/注册/主页跳转改用命名路由，不再在各页面直接构造 `MaterialPageRoute`。
+- 抽取组件：welfare 的 `WelfareTopBar`/`WelfareLogo`/`WelfareTaskCard`、profile 的 `ProfileRow`、game 的 `LeaderboardDialog`，均放入对应 `features/*/widget/`，视觉与交互不变。
 
 ---
 
