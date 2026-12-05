@@ -1,29 +1,21 @@
-class UserModel {
-  final String id;
-  final String username;
-  final String nickname;
-  final String? avatarUrl;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const UserModel({
-    required this.id,
-    required this.username,
-    required this.nickname,
-    this.avatarUrl,
-  });
+part 'user_model.freezed.dart';
+part 'user_model.g.dart';
 
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    return UserModel(
-      id: (json['id'] ?? '').toString(),
-      username: json['username'] ?? '',
-      nickname: json['nickname'] ?? json['username'] ?? '',
-      avatarUrl: json['avatar_url'] as String?,
-    );
-  }
+String _stringFromJson(dynamic value) => value?.toString() ?? '';
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'nickname': nickname,
-        'avatar_url': avatarUrl,
-      };
+@freezed
+abstract class UserModel with _$UserModel {
+  const UserModel._();
+
+  const factory UserModel({
+    @JsonKey(fromJson: _stringFromJson) required String id,
+    required String username,
+    required String nickname,
+    @JsonKey(name: 'avatar_url') String? avatarUrl,
+  }) = _UserModel;
+
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(json);
 }

@@ -63,9 +63,7 @@ class LottieHelper {
             const SizedBox(
               width: 48,
               height: 48,
-              child: Center(
-                child: Icon(Icons.animation, color: Colors.grey),
-              ),
+              child: Center(child: Icon(Icons.animation, color: Colors.grey)),
             );
       },
       frameBuilder: (context, child, composition) {
