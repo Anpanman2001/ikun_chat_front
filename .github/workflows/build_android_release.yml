@@ -28,6 +28,8 @@ jobs:
           set -euo pipefail
           : "${KEYSTORE_BASE64:?ANDROID_KEYSTORE_BASE64 is not configured}"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          test -s android/app/upload-keystore.jks || { echo "::error::Keystore decode produced an empty file"; exit 1; }
+          echo "Keystore decoded: $(wc -c < android/app/upload-keystore.jks) bytes"
 
       - name: Write key.properties
         env:
@@ -39,8 +41,8 @@ jobs:
           : "${STORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is not configured}"
           : "${KEY_ALIAS:?ANDROID_KEY_ALIAS is not configured}"
           : "${KEY_PASSWORD:?ANDROID_KEY_PASSWORD is not configured}"
-          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=app/upload-keystore.jks\n' \
-            "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
+            "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" "$(pwd)/android/app/upload-keystore.jks" > android/key.properties
 
       - name: Get dependencies
         run: flutter pub get
