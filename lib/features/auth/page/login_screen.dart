@@ -123,6 +123,7 @@ class _LoginViewState extends State<LoginView>
     final subduedOnGlass = onGlass.withValues(alpha: 0.75);
 
     return FScaffold(
+      childPad: false,
       child: Stack(
         children: [
           if (isVideoReady)
@@ -143,8 +144,19 @@ class _LoginViewState extends State<LoginView>
               ),
             ),
           Positioned.fill(
-            child: ColoredBox(
-              color: context.appColor(AppColorSet.overlayScrim),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    context.appColor(AppColorSet.overlayScrim),
+                    context
+                        .appColor(AppColorSet.overlayScrim)
+                        .withValues(alpha: 0.12),
+                  ],
+                ),
+              ),
             ),
           ),
           SafeArea(
