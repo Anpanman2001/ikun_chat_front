@@ -460,6 +460,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoPlayerTitle => 'Video';
 
   @override
+  String get videoPlay => 'Play';
+
+  @override
+  String get videoPause => 'Pause';
+
+  @override
+  String get videoFullscreen => 'Fullscreen';
+
+  @override
+  String get videoExitFullscreen => 'Exit fullscreen';
+
+  @override
   String get welfarePrizeListHint => 'You might win these prizes';
 
   @override

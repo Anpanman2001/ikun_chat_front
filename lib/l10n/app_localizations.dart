@@ -896,6 +896,30 @@ abstract class AppLocalizations {
   /// **'视频播放'**
   String get videoPlayerTitle;
 
+  /// No description provided for @videoPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放'**
+  String get videoPlay;
+
+  /// No description provided for @videoPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停'**
+  String get videoPause;
+
+  /// No description provided for @videoFullscreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'全屏'**
+  String get videoFullscreen;
+
+  /// No description provided for @videoExitFullscreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出全屏'**
+  String get videoExitFullscreen;
+
   /// No description provided for @welfarePrizeListHint.
   ///
   /// In zh, this message translates to:

@@ -168,6 +168,10 @@
   "videoLoadFailed": "视频列表加载失败",
   "videoRetry": "重试",
   "videoPlayerTitle": "视频播放",
+  "videoPlay": "播放",
+  "videoPause": "暂停",
+  "videoFullscreen": "全屏",
+  "videoExitFullscreen": "退出全屏",
 
   "welfarePrizeListHint": "有机会刮出以下奖品",
   "welfareDailyChanceHint": "每日1次抽奖机会，详见活动规则",

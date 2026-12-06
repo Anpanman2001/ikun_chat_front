@@ -452,6 +452,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoPlayerTitle => '视频播放';
 
   @override
+  String get videoPlay => '播放';
+
+  @override
+  String get videoPause => '暂停';
+
+  @override
+  String get videoFullscreen => '全屏';
+
+  @override
+  String get videoExitFullscreen => '退出全屏';
+
+  @override
   String get welfarePrizeListHint => '有机会刮出以下奖品';
 
   @override

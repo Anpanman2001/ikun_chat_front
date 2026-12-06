@@ -168,6 +168,10 @@
   "videoLoadFailed": "Failed to load videos",
   "videoRetry": "Retry",
   "videoPlayerTitle": "Video",
+  "videoPlay": "Play",
+  "videoPause": "Pause",
+  "videoFullscreen": "Fullscreen",
+  "videoExitFullscreen": "Exit fullscreen",
 
   "welfarePrizeListHint": "You might win these prizes",
   "welfareDailyChanceHint": "One draw per day. See rules for details.",

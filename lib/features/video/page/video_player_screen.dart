@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:video_player/video_player.dart';
 
@@ -33,6 +34,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   final _repository = VideoRepository();
   VideoPlayerController? _controller;
   bool _loading = true;
+  bool _fullScreenOpened = false;
   String? _error;
 
   @override
@@ -70,6 +72,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   void dispose() {
     _controller?.dispose();
+    if (_fullScreenOpened) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    }
     super.dispose();
   }
 
@@ -115,6 +121,38 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
+  Future<void> _openFullScreen() async {
+    if (!mounted) return;
+    _fullScreenOpened = true;
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    if (!mounted) {
+      await _restoreScreenSettings();
+      _fullScreenOpened = false;
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _FullScreenVideoRoute(
+          controller: _controller!,
+          title: widget.video.title,
+        ),
+      ),
+    );
+    await _restoreScreenSettings();
+    _fullScreenOpened = false;
+  }
+
+  Future<void> _restoreScreenSettings() async {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+    ]);
+  }
+
   Widget _player(BuildContext context) {
     if (_loading) {
       return Center(
@@ -141,10 +179,205 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          VideoPlayer(_controller!),
-          VideoProgressIndicator(_controller!, allowScrubbing: true),
+          Positioned.fill(child: VideoPlayer(_controller!)),
+          _VideoControls(
+            controller: _controller!,
+            isFullscreen: false,
+            onToggleFullscreen: _openFullScreen,
+          ),
         ],
       ),
     );
   }
+}
+
+class _FullScreenVideoRoute extends StatelessWidget {
+  const _FullScreenVideoRoute({required this.controller, required this.title});
+
+  final VideoPlayerController controller;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: context.appColor(AppColorSet.background),
+      body: Stack(
+        children: [
+          Center(
+            child: AspectRatio(
+              aspectRatio: controller.value.aspectRatio > 0
+                  ? controller.value.aspectRatio
+                  : 16 / 9,
+              child: VideoPlayer(controller),
+            ),
+          ),
+          Align(
+            alignment: Alignment.topLeft,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    context.appColor(AppColorSet.overlayScrim),
+                    context.appColor(AppColorSet.transparent),
+                  ],
+                ),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Row(
+                  children: [
+                    Tooltip(
+                      message: l10n.videoExitFullscreen,
+                      child: IconButton(
+                        icon: const Icon(Icons.fullscreen_exit_rounded),
+                        color: context.appColor(AppColorSet.iconOnPrimary),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .appTypography(AppFontSet.body)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.textOnPrimary),
+                            ),
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.lg),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: _VideoControls(
+              controller: controller,
+              isFullscreen: true,
+              onToggleFullscreen: () async => Navigator.of(context).pop(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoControls extends StatelessWidget {
+  const _VideoControls({
+    required this.controller,
+    required this.isFullscreen,
+    this.onToggleFullscreen,
+  });
+
+  final VideoPlayerController controller;
+  final bool isFullscreen;
+  final Future<void> Function()? onToggleFullscreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final toggleFullscreen = onToggleFullscreen;
+    return ValueListenableBuilder<VideoPlayerValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final iconColor = context.appColor(AppColorSet.iconOnPrimary);
+        return Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                context.appColor(AppColorSet.overlayScrim),
+                context.appColor(AppColorSet.transparent),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            bottom: isFullscreen,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      Tooltip(
+                        message: value.isPlaying
+                            ? l10n.videoPause
+                            : l10n.videoPlay,
+                        child: IconButton(
+                          icon: Icon(
+                            value.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                          ),
+                          color: iconColor,
+                          onPressed: () => value.isPlaying
+                              ? controller.pause()
+                              : controller.play(),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                      Text(
+                        '${_formatDuration(value.position)} / ${_formatDuration(value.duration)}',
+                        style: context
+                            .appTypography(AppFontSet.bodySmall)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.textOnPrimary),
+                            ),
+                      ),
+                      const Spacer(),
+                      if (toggleFullscreen != null)
+                        Tooltip(
+                          message: isFullscreen
+                              ? l10n.videoExitFullscreen
+                              : l10n.videoFullscreen,
+                          child: IconButton(
+                            icon: Icon(
+                              isFullscreen
+                                  ? Icons.fullscreen_exit_rounded
+                                  : Icons.fullscreen_rounded,
+                            ),
+                            color: iconColor,
+                            onPressed: toggleFullscreen,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                VideoProgressIndicator(
+                  controller,
+                  allowScrubbing: true,
+                  padding: EdgeInsets.zero,
+                  colors: VideoProgressColors(
+                    playedColor: context.appColor(AppColorSet.fillPrimary),
+                    bufferedColor: context.appColor(AppColorSet.fillPrimarySubtle),
+                    backgroundColor: context.appColor(AppColorSet.glassBorder),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+String _formatDuration(Duration duration) {
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
 }
