@@ -11,17 +11,17 @@ import 'package:flutter/material.dart';
 abstract final class AppPalette {
   AppPalette._();
 
-  // ---------- 品牌色：暖橙（基于项目原有品牌色 #F14E1F 扩展） ----------
-  static const Color brand50 = Color(0xFFFFF3ED);
-  static const Color brand100 = Color(0xFFFFE1D2);
-  static const Color brand200 = Color(0xFFFFC3A6);
-  static const Color brand300 = Color(0xFFFFA273);
-  static const Color brand400 = Color(0xFFFB7842);
-  static const Color brand500 = Color(0xFFF14E1F);
-  static const Color brand600 = Color(0xFFD93E12);
-  static const Color brand700 = Color(0xFFB32F0D);
-  static const Color brand800 = Color(0xFF8C250B);
-  static const Color brand900 = Color(0xFF661C08);
+  // ---------- 品牌色：深紫（violet，主色 #6D28D9） ----------
+  static const Color brand50 = Color(0xFFF5F3FF);
+  static const Color brand100 = Color(0xFFEDE9FE);
+  static const Color brand200 = Color(0xFFDDD6FE);
+  static const Color brand300 = Color(0xFFC4B5FD);
+  static const Color brand400 = Color(0xFFA78BFA);
+  static const Color brand500 = Color(0xFF6D28D9);
+  static const Color brand600 = Color(0xFF5B21B6);
+  static const Color brand700 = Color(0xFF4C1D95);
+  static const Color brand800 = Color(0xFF3B0F70);
+  static const Color brand900 = Color(0xFF2E1065);
 
   // ---------- 中性色：冷灰 ----------
   static const Color neutral0 = Color(0xFFFFFFFF);
@@ -68,7 +68,9 @@ abstract final class AppPalette {
   static const Color transparent = Color(0x00000000);
 
   // ---------- Alpha 叠加 ----------
-  static Color white(double alpha) => Color(0xFFFFFFFF).withValues(alpha: alpha);
-  static Color black(double alpha) => Color(0xFF000000).withValues(alpha: alpha);
+  static Color white(double alpha) =>
+      Color(0xFFFFFFFF).withValues(alpha: alpha);
+  static Color black(double alpha) =>
+      Color(0xFF000000).withValues(alpha: alpha);
   static Color brand(double alpha) => brand500.withValues(alpha: alpha);
 }

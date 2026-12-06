@@ -190,6 +190,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSendFailed => 'Failed to send. Please try again.';
 
   @override
+  String get chatConnectionConnected => 'Connected';
+
+  @override
+  String get chatConnectionDisconnected => 'Disconnected';
+
+  @override
+  String get chatQuickHello => 'Hi';
+
+  @override
+  String get chatQuickEmoji => 'Haha';
+
+  @override
+  String get chatQuickThanks => 'Thanks';
+
+  @override
+  String get chatAiSummaryTitle => 'Quick Summary';
+
+  @override
+  String get chatSessionsTitle => 'Sessions';
+
+  @override
+  String chatAiSummaryFailed(String error) {
+    return 'Failed to load summary: $error';
+  }
+
+  @override
+  String chatSessionsFailed(String error) {
+    return 'Failed to load sessions: $error';
+  }
+
+  @override
   String get gameTitle => 'Whack-a-Mole';
 
   @override
@@ -344,6 +375,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAvatarUploadFailed => 'Failed to upload avatar';
 
   @override
+  String get profileAchievementTitle => 'Achievements';
+
+  @override
+  String profileLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String profileBestScore(int score) {
+    return 'Best score $score';
+  }
+
+  @override
+  String profileRank(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String profileNotifications(int count) {
+    return 'Notifications $count';
+  }
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
   String get tabChat => 'Chat';
 
   @override
@@ -418,6 +481,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welfareClaimTask => 'Claim task';
+
+  @override
+  String get welfareTaskClaimed => 'Task claimed, points will arrive soon';
 
   @override
   String get welfareCoinCaption => 'Blue Sky Coming';

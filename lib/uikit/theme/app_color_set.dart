@@ -8,6 +8,14 @@ enum AppColorSet {
   surface,
   surfaceElevated,
   surfaceDisabled,
+  glassSurface,
+  glassBorder,
+  overlayScrim,
+  brandWash,
+  successGlow,
+
+  // 阴影
+  shadow,
 
   // 文字
   textPrimary,

@@ -23,6 +23,12 @@ class AppLightTheme implements AppThemeProviding {
     AppColorSet.surface => AppPalette.neutral0,
     AppColorSet.surfaceElevated => AppPalette.neutral0,
     AppColorSet.surfaceDisabled => AppPalette.neutral100,
+    AppColorSet.glassSurface => AppPalette.white(0.72),
+    AppColorSet.glassBorder => AppPalette.white(0.6),
+    AppColorSet.overlayScrim => AppPalette.black(0.38),
+    AppColorSet.brandWash => AppPalette.brand50,
+    AppColorSet.successGlow => AppPalette.success100,
+    AppColorSet.shadow => AppPalette.black(0.08),
 
     AppColorSet.textPrimary => AppPalette.neutral900,
     AppColorSet.textSecondary => AppPalette.neutral600,
@@ -123,6 +129,7 @@ class AppLightTheme implements AppThemeProviding {
     AppShapeSet.radiusSm => 8,
     AppShapeSet.radiusMd => 12,
     AppShapeSet.radiusLg => 16,
+    AppShapeSet.radiusCard => 20,
     AppShapeSet.radiusXl => 24,
     AppShapeSet.radiusPill => 999,
     AppShapeSet.borderWidthThin => 0.5,
@@ -141,6 +148,12 @@ class AppDarkTheme implements AppThemeProviding {
     AppColorSet.surface => AppPalette.neutral900,
     AppColorSet.surfaceElevated => AppPalette.neutral800,
     AppColorSet.surfaceDisabled => AppPalette.neutral700,
+    AppColorSet.glassSurface => AppPalette.white(0.08),
+    AppColorSet.glassBorder => AppPalette.white(0.14),
+    AppColorSet.overlayScrim => AppPalette.black(0.6),
+    AppColorSet.brandWash => AppPalette.brand900,
+    AppColorSet.successGlow => AppPalette.success700,
+    AppColorSet.shadow => AppPalette.black(0.45),
 
     AppColorSet.textPrimary => AppPalette.neutral50,
     AppColorSet.textSecondary => AppPalette.neutral300,
@@ -182,7 +195,8 @@ class AppDarkTheme implements AppThemeProviding {
   };
 
   @override
-  AppTypography typography(AppFontSet set) => const AppLightTheme().typography(set);
+  AppTypography typography(AppFontSet set) =>
+      const AppLightTheme().typography(set);
 
   @override
   double shape(AppShapeSet set) => const AppLightTheme().shape(set);

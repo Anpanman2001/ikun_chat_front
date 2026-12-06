@@ -104,8 +104,8 @@ class _ThemedApp extends StatelessWidget {
           AppL10n.setCurrent(AppLocalizations.of(context));
           return FTheme(
             data: isDark
-                ? FThemes.blue.dark.touch
-                : FThemes.blue.light.touch,
+                ? FThemes.violet.dark.touch
+                : FThemes.violet.light.touch,
             child: FToaster(child: child!),
           );
         },

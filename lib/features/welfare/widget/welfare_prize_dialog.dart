@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_shape_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_button.dart';
 import 'welfare_coin.dart';
 
 /// 中奖弹窗展示数据，由 Controller 生成。
@@ -25,16 +31,19 @@ class WelfarePrizeDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final secondary = context.appColor(AppColorSet.textSecondary);
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_Constants.dialogRadius),
+        borderRadius: BorderRadius.circular(
+          context.appShape(AppShapeSet.radiusCard),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          _Constants.horizontalPadding,
-          _Constants.topPadding,
-          _Constants.horizontalPadding,
-          _Constants.bottomPadding,
+          AppSpacing.xl,
+          AppSpacing.xxl,
+          AppSpacing.xl,
+          AppSpacing.xl,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -44,48 +53,48 @@ class WelfarePrizeDialog extends StatelessWidget {
                 alignment: Alignment.topRight,
                 child: GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close,
-                    size: _Constants.closeIconSize,
-                    color: Colors.grey,
+                    size: AppSpacing.xl,
+                    color: secondary,
                   ),
                 ),
               ),
               WelfareCoin(
                 number: data.coin,
-                size: _Constants.coinSize,
+                size: AppSpacing.xxl * 3 + AppSpacing.md,
                 showConfetti: true,
               ),
-              const SizedBox(height: _Constants.sectionGap),
+              SizedBox(height: AppSpacing.xl),
               Text(
                 l10n.welfarePrizeWonTitle,
-                style: const TextStyle(
-                  fontSize: _Constants.subtitleFontSize,
-                  color: Colors.grey,
-                ),
+                style: context
+                    .appTypography(AppFontSet.bodySmall)
+                    .textStyle
+                    .copyWith(color: secondary),
               ),
-              const SizedBox(height: _Constants.smallGap),
+              SizedBox(height: AppSpacing.sm),
               Text(
                 data.prize,
-                style: const TextStyle(
-                  fontSize: _Constants.prizeFontSize,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: context
+                    .appTypography(AppFontSet.title)
+                    .textStyle
+                    .copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: _Constants.fieldGap),
+              SizedBox(height: AppSpacing.md),
               Text.rich(
                 TextSpan(
                   text: '${l10n.welfarePointsHint} ',
-                  style: const TextStyle(
-                    fontSize: _Constants.hintFontSize,
-                    color: Colors.grey,
-                  ),
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(color: secondary),
                   children: [
                     TextSpan(
                       text: l10n.welfareViewPrizes,
-                      style: const TextStyle(
-                        color: _Constants.accentColor,
+                      style: TextStyle(
+                        color: context.appColor(AppColorSet.fillPrimary),
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -93,37 +102,20 @@ class WelfarePrizeDialog extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: _Constants.fieldGapLarge),
+              SizedBox(height: AppSpacing.lg),
               Text(
-                l10n.welfareStreakHint(
-                  _Constants.streakTarget - data.streak,
-                ),
-                style: const TextStyle(
-                  fontSize: _Constants.hintFontSize,
-                  color: Colors.grey,
-                ),
+                l10n.welfareStreakHint(_Constants.streakTarget - data.streak),
+                style: context
+                    .appTypography(AppFontSet.caption)
+                    .textStyle
+                    .copyWith(color: secondary),
               ),
-              const SizedBox(height: _Constants.sectionGap),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        _Constants.buttonRadius,
-                      ),
-                    ),
-                    side: const BorderSide(color: Colors.grey),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: _Constants.buttonVerticalPadding,
-                    ),
-                  ),
-                  child: Text(
-                    l10n.welfareShareJoy,
-                    style: const TextStyle(color: Colors.black87),
-                  ),
-                ),
+              SizedBox(height: AppSpacing.xl),
+              AppButton(
+                label: l10n.welfareShareJoy,
+                variant: AppButtonVariant.secondary,
+                expanded: true,
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),
@@ -134,21 +126,5 @@ class WelfarePrizeDialog extends StatelessWidget {
 }
 
 abstract class _Constants {
-  static const double dialogRadius = 20;
-  static const double horizontalPadding = 24;
-  static const double topPadding = 28;
-  static const double bottomPadding = 24;
-  static const double closeIconSize = 20;
-  static const double coinSize = 90;
-  static const double sectionGap = 20;
-  static const double subtitleFontSize = 14;
-  static const double smallGap = 6;
-  static const double prizeFontSize = 20;
-  static const double fieldGap = 10;
-  static const double fieldGapLarge = 14;
-  static const double hintFontSize = 13;
-  static const Color accentColor = Color(0xFFF14E1F);
   static const int streakTarget = 7;
-  static const double buttonRadius = 28;
-  static const double buttonVerticalPadding = 14;
 }

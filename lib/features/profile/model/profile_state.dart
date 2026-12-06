@@ -4,6 +4,9 @@ import '../../../models/user_model.dart';
 class ProfileState {
   const ProfileState({
     this.profile,
+    this.bestScore = 0,
+    this.rank = 0,
+    this.unreadNotifications = 0,
     this.loading = true,
     this.loggingOut = false,
     this.errorMessage,
@@ -12,6 +15,9 @@ class ProfileState {
   });
 
   final UserModel? profile;
+  final int bestScore;
+  final int rank;
+  final int unreadNotifications;
   final bool loading;
   final bool loggingOut;
 
@@ -26,6 +32,9 @@ class ProfileState {
 
   ProfileState copyWith({
     UserModel? profile,
+    int? bestScore,
+    int? rank,
+    int? unreadNotifications,
     bool? loading,
     bool? loggingOut,
     String? errorMessage,
@@ -37,13 +46,14 @@ class ProfileState {
   }) {
     return ProfileState(
       profile: profile ?? this.profile,
+      bestScore: bestScore ?? this.bestScore,
+      rank: rank ?? this.rank,
+      unreadNotifications: unreadNotifications ?? this.unreadNotifications,
       loading: loading ?? this.loading,
       loggingOut: loggingOut ?? this.loggingOut,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       notice: clearNotice ? null : (notice ?? this.notice),
-      actionError: clearActionError
-          ? null
-          : (actionError ?? this.actionError),
+      actionError: clearActionError ? null : (actionError ?? this.actionError),
     );
   }
 }

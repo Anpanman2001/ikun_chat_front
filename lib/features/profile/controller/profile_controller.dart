@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/storage/preferences_store.dart';
 import '../../auth/service/auth_service.dart';
 import '../model/profile_state.dart';
+import '../service/notification_repository.dart';
 import '../service/profile_repository.dart';
+import '../service/profile_stats_repository.dart';
 import '../widget/profile_header.dart';
 import '../widget/profile_row.dart';
 
@@ -13,16 +16,25 @@ class ProfileController extends ChangeNotifier {
   ProfileController({
     required this.userName,
     ProfileRepository? repository,
+    ProfileStatsRepository? statsRepository,
+    NotificationRepository? notificationRepository,
     Future<void> Function(String nickname)? syncNickname,
     Future<void> Function(String? avatarUrl)? syncAvatar,
     Future<void> Function()? logoutAction,
-  })  : _repository = repository ?? ProfileRepository(),
-        _syncNickname = syncNickname ?? AuthService.updateNickname,
-        _syncAvatar = syncAvatar ?? AuthService.updateAvatar,
-        _logout = logoutAction ?? AuthService.logout;
+  }) : _repository = repository ?? ProfileRepository(),
+       _statsRepository = statsRepository ?? ProfileStatsRepository(),
+       _notificationRepository =
+           notificationRepository ?? NotificationRepository(),
+       _syncNickname = syncNickname ?? AuthService.updateNickname,
+       _syncAvatar = syncAvatar ?? AuthService.updateAvatar,
+       _logout = logoutAction ?? AuthService.logout;
+
+  static const String _bestScoreKey = 'game_best_score';
 
   final String userName;
   final ProfileRepository _repository;
+  final ProfileStatsRepository _statsRepository;
+  final NotificationRepository _notificationRepository;
   final Future<void> Function(String nickname) _syncNickname;
   final Future<void> Function(String? avatarUrl) _syncAvatar;
   final Future<void> Function() _logout;
@@ -50,6 +62,11 @@ class ProfileController extends ChangeNotifier {
     );
   }
 
+  int get achievementLevel => (_state.bestScore ~/ 100) + 1;
+
+  double get achievementProgress =>
+      ((_state.bestScore % 100) / 100).clamp(0.0, 1.0);
+
   List<ProfileRowData> get rows {
     final l10n = AppL10n.require;
     return [
@@ -73,7 +90,45 @@ class ProfileController extends ChangeNotifier {
   // Actions
   // ---------------------------------------------------------------------------
 
-  Future<void> initialize() => loadProfile();
+  Future<void> initialize() async {
+    await Future.wait([
+      loadProfile(),
+      _loadBestScore(),
+      _loadStats(),
+      _loadNotifications(),
+    ]);
+  }
+
+  Future<void> _loadStats() async {
+    try {
+      final stats = await _statsRepository.fetchStats();
+      if (_disposed) return;
+      _state = _state.copyWith(bestScore: stats.bestScore, rank: stats.rank);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('加载用户统计失败: $e');
+    }
+  }
+
+  Future<void> _loadNotifications() async {
+    try {
+      final notifications = await _notificationRepository.fetchNotifications();
+      if (_disposed) return;
+      _state = _state.copyWith(
+        unreadNotifications: notifications.where((n) => !n.read).length,
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('加载通知失败: $e');
+    }
+  }
+
+  Future<void> _loadBestScore() async {
+    final best = await PreferencesStore.readInt(_bestScoreKey);
+    if (_disposed) return;
+    _state = _state.copyWith(bestScore: best);
+    notifyListeners();
+  }
 
   Future<void> loadProfile() async {
     _state = _state.copyWith(loading: true, clearError: true);

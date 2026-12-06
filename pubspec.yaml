@@ -44,6 +44,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/music/
+    - assets/lottie/
     - assets/kunkun.mp4
 
 flutter_launcher_icons:

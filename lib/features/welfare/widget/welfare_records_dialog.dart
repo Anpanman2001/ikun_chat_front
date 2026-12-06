@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
 
 /// 单条抽奖记录的展示数据，由 Controller 生成。
 class WelfareRecordData {
@@ -46,10 +49,10 @@ class WelfareRecordsDialog extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close,
                     size: 20,
-                    color: Colors.grey,
+                    color: context.appColor(AppColorSet.textSecondary),
                   ),
                 ),
               ],
@@ -63,7 +66,12 @@ class WelfareRecordsDialog extends StatelessWidget {
                 child: Center(
                   child: Text(
                     l10n.welfareNoRecords,
-                    style: const TextStyle(color: Colors.grey),
+                    style: context
+                        .appTypography(AppFontSet.bodySmall)
+                        .textStyle
+                        .copyWith(
+                          color: context.appColor(AppColorSet.textSecondary),
+                        ),
                   ),
                 ),
               )

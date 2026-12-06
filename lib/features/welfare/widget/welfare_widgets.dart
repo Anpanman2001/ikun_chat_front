@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_shape_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
 
 /// 福利页顶栏：重置入口与抽奖记录入口。
 class WelfareTopBar extends StatelessWidget {
@@ -23,20 +28,20 @@ class WelfareTopBar extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: onReset,
-          child: const Icon(
+          child: Icon(
             Icons.restart_alt,
-            size: _Constants.resetIconSize,
-            color: Colors.grey,
+            size: AppSpacing.xl,
+            color: context.appColor(AppColorSet.textSecondary),
           ),
         ),
         GestureDetector(
           onTap: onRecords,
           child: Text(
             l10n.welfareRecordsTitle,
-            style: const TextStyle(
-              fontSize: _Constants.recordsFontSize,
-              color: Colors.black87,
-            ),
+            style: context
+                .appTypography(AppFontSet.body)
+                .textStyle
+                .copyWith(color: context.appColor(AppColorSet.textPrimary)),
           ),
         ),
       ],
@@ -53,27 +58,28 @@ class WelfareLogo extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final brand = context.appColor(AppColorSet.fillPrimary);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: _Constants.logoVerticalGap),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
       child: RichText(
         text: TextSpan(
-          style: const TextStyle(
-            fontSize: _Constants.logoFontSize,
-            fontWeight: FontWeight.w900,
-            color: _Constants.logoColor,
-            letterSpacing: _Constants.logoLetterSpacing,
-          ),
+          style: context
+              .appTypography(AppFontSet.display)
+              .textStyle
+              .copyWith(
+                color: context.appColor(AppColorSet.textPrimary),
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
           children: [
             TextSpan(text: l10n.welfareLogoPrefix),
             TextSpan(
               text: l10n.welfareLogoAccent,
               style: TextStyle(
                 color: brand,
-                fontSize: _Constants.logoAccentFontSize,
                 shadows: [
                   Shadow(
-                    color: _Constants.logoShadowColor,
+                    color: context.appColor(AppColorSet.fillPrimaryStrong),
                     offset: Offset(1, 3),
-                    blurRadius: 4,
+                    blurRadius: AppSpacing.sm,
                   ),
                 ],
               ),
@@ -97,28 +103,22 @@ class WelfareTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final brand = context.appColor(AppColorSet.fillPrimary);
-    return Container(
-      padding: const EdgeInsets.all(_Constants.cardPadding),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(_Constants.cardRadius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: _Constants.shadowAlpha),
-            blurRadius: _Constants.shadowBlur,
-            offset: const Offset(0, _Constants.shadowOffsetY),
-          ),
-        ],
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
           Container(
-            width: _Constants.thumbnailSize,
-            height: _Constants.thumbnailSize,
+            width: AppSpacing.xxl * 2,
+            height: AppSpacing.xxl * 2,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_Constants.thumbnailRadius),
-              gradient: const LinearGradient(
-                colors: [_Constants.gradientStart, _Constants.gradientEnd],
+              borderRadius: BorderRadius.circular(
+                context.appShape(AppShapeSet.radiusMd),
+              ),
+              gradient: LinearGradient(
+                colors: [
+                  context.appColor(AppColorSet.fillPrimarySubtle),
+                  context.appColor(AppColorSet.brandWash),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -126,93 +126,53 @@ class WelfareTaskCard extends StatelessWidget {
             child: Center(
               child: Icon(
                 Icons.celebration,
-                size: _Constants.thumbnailIconSize,
+                size: AppSpacing.xxl + AppSpacing.sm,
                 color: brand,
               ),
             ),
           ),
-          const SizedBox(width: _Constants.fieldGap),
+          SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: _Constants.titleFontSize,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: context
+                      .appTypography(AppFontSet.titleSmall)
+                      .textStyle
+                      .copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: _Constants.smallGap),
+                SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.welfareTaskPointsHint,
-                  style: const TextStyle(
-                    fontSize: _Constants.hintFontSize,
-                    color: Colors.grey,
-                  ),
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(
+                        color: context.appColor(AppColorSet.textSecondary),
+                      ),
                 ),
                 Text(
                   l10n.welfareTaskDeadline,
-                  style: const TextStyle(
-                    fontSize: _Constants.deadlineFontSize,
-                    color: Colors.grey,
-                  ),
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(
+                        color: context.appColor(AppColorSet.textTertiary),
+                      ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: _Constants.smallGap),
-          ElevatedButton(
+          SizedBox(width: AppSpacing.sm),
+          AppButton(
+            label: l10n.welfareClaimTask,
+            variant: AppButtonVariant.secondary,
             onPressed: onClaim,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.black87,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(_Constants.buttonRadius),
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: _Constants.buttonHorizontalPadding,
-                vertical: _Constants.buttonVerticalPadding,
-              ),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              l10n.welfareClaimTask,
-              style: const TextStyle(fontSize: _Constants.hintFontSize),
-            ),
           ),
         ],
       ),
     );
   }
-}
-
-abstract class _Constants {
-  static const double resetIconSize = 20;
-  static const double recordsFontSize = 15;
-  static const double logoVerticalGap = 18;
-  static const double logoFontSize = 46;
-  static const double logoAccentFontSize = 50;
-  static const double logoLetterSpacing = 2;
-  static const Color logoColor = Color(0xFF4A4A4A);
-  static const Color logoShadowColor = Color(0xFFB83300);
-  static const double cardPadding = 12;
-  static const double cardRadius = 14;
-  static const double shadowAlpha = 0.06;
-  static const double shadowBlur = 8;
-  static const double shadowOffsetY = 3;
-  static const double thumbnailSize = 62;
-  static const double thumbnailRadius = 10;
-  static const double thumbnailIconSize = 30;
-  static const Color gradientStart = Color(0xFFFFD9C0);
-  static const Color gradientEnd = Color(0xFFFFB98A);
-  static const double fieldGap = 12;
-  static const double smallGap = 4;
-  static const double titleFontSize = 14;
-  static const double hintFontSize = 12;
-  static const double deadlineFontSize = 11;
-  static const double buttonRadius = 18;
-  static const double buttonHorizontalPadding = 14;
-  static const double buttonVerticalPadding = 8;
 }

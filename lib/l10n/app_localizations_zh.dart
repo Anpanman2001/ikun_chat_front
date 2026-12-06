@@ -183,6 +183,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatSendFailed => '发送失败，请重试';
 
   @override
+  String get chatConnectionConnected => '连接正常';
+
+  @override
+  String get chatConnectionDisconnected => '连接已断开';
+
+  @override
+  String get chatQuickHello => '你好';
+
+  @override
+  String get chatQuickEmoji => '哈哈';
+
+  @override
+  String get chatQuickThanks => '谢谢';
+
+  @override
+  String get chatAiSummaryTitle => '消息速览';
+
+  @override
+  String get chatSessionsTitle => '会话列表';
+
+  @override
+  String chatAiSummaryFailed(String error) {
+    return 'AI 摘要加载失败: $error';
+  }
+
+  @override
+  String chatSessionsFailed(String error) {
+    return '会话列表加载失败: $error';
+  }
+
+  @override
   String get gameTitle => '打地鼠';
 
   @override
@@ -337,6 +368,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileAvatarUploadFailed => '上传头像失败';
 
   @override
+  String get profileAchievementTitle => '我的成就';
+
+  @override
+  String profileLevel(int level) {
+    return '等级 $level';
+  }
+
+  @override
+  String profileBestScore(int score) {
+    return '最高分 $score';
+  }
+
+  @override
+  String profileRank(int rank) {
+    return '排名 $rank';
+  }
+
+  @override
+  String profileNotifications(int count) {
+    return '通知 $count';
+  }
+
+  @override
+  String get settingsTheme => '主题模式';
+
+  @override
+  String get settingsThemeLight => '浅色';
+
+  @override
+  String get settingsThemeDark => '深色';
+
+  @override
   String get tabChat => '聊天';
 
   @override
@@ -409,6 +472,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get welfareClaimTask => '领取任务';
+
+  @override
+  String get welfareTaskClaimed => '任务已领取，积分稍后到账';
 
   @override
   String get welfareCoinCaption => 'Blue Sky Coming';

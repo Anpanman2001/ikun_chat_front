@@ -4,6 +4,11 @@ import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_badge.dart';
+import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../controller/chat_controller.dart';
 import '../model/chat_state.dart';
@@ -19,10 +24,8 @@ class ChatScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => ChatController(
-        userId: userId,
-        userName: userName,
-      )..initialize(),
+      create: (_) =>
+          ChatController(userId: userId, userName: userName)..initialize(),
       child: const ChatView(),
     );
   }
@@ -74,11 +77,89 @@ class _ChatViewState extends State<ChatView> {
           suffixes: [
             FHeaderAction(
               icon: Icon(
-                FIcons.circle,
-                size: _Constants.statusIconSize,
-                color: state.connected ? Colors.green : Colors.orange,
+                Icons.auto_awesome,
+                size: AppSpacing.lg,
+                color: context.appColor(AppColorSet.fillPrimary),
               ),
-              onPress: () {},
+              onPress: () async {
+                final dialogContext = context;
+                await controller.loadAiSummary();
+                if (!dialogContext.mounted) return;
+                final summary =
+                    dialogContext.read<ChatController>().state.aiSummary;
+                if (summary == null) return;
+                showFDialog(
+                  context: dialogContext,
+                  builder: (ctx, style, animation) => FDialog(
+                    title: Text(l10n.chatAiSummaryTitle),
+                    body: Text(summary.summary),
+                    actions: [
+                      AppButton(
+                        label: l10n.commonClose,
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            FHeaderAction(
+              icon: Icon(
+                Icons.forum_outlined,
+                size: AppSpacing.lg,
+                color: context.appColor(AppColorSet.iconSecondary),
+              ),
+              onPress: () async {
+                final dialogContext = context;
+                await controller.loadSessions();
+                if (!dialogContext.mounted) return;
+                final sessions = dialogContext.read<ChatController>().state.sessions;
+                showFDialog(
+                  context: dialogContext,
+                  builder: (ctx, style, animation) => FDialog(
+                    title: Text(l10n.chatSessionsTitle),
+                    body: SizedBox(
+                      width: double.maxFinite,
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: sessions.length,
+                        itemBuilder: (_, i) => ListTile(
+                          title: Text(sessions[i].username),
+                          subtitle: Text(sessions[i].lastMessage),
+                          trailing: sessions[i].unread > 0
+                              ? AppBadge(label: '${sessions[i].unread}')
+                              : null,
+                        ),
+                      ),
+                    ),
+                    actions: [
+                      AppButton(
+                        label: l10n.commonClose,
+                        onPressed: () => Navigator.of(ctx).pop(),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            FHeaderAction(
+              icon: Icon(
+                FIcons.circle,
+                size: AppSpacing.md,
+                color: state.connected
+                    ? context.appColor(AppColorSet.success)
+                    : context.appColor(AppColorSet.warning),
+              ),
+              onPress: () {
+                showFToast(
+                  context: context,
+                  title: Text(
+                    state.connected
+                        ? l10n.chatConnectionConnected
+                        : l10n.chatConnectionDisconnected,
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -105,8 +186,4 @@ class _ChatViewState extends State<ChatView> {
       ],
     );
   }
-}
-
-abstract class _Constants {
-  static const double statusIconSize = 12;
 }

@@ -5,6 +5,15 @@ import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_controller.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_badge.dart';
+import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_stat_tile.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/profile_controller.dart';
@@ -68,8 +77,7 @@ class _ProfileViewState extends State<ProfileView>
         showFToast(context: context, title: Text(notice));
         controller.clearNotice();
       }
-      if (actionError != null &&
-          controller.state.actionError == actionError) {
+      if (actionError != null && controller.state.actionError == actionError) {
         showFToast(
           context: context,
           variant: FToastVariant.destructive,
@@ -136,8 +144,9 @@ class _ProfileViewState extends State<ProfileView>
             ListTile(
               leading: const Icon(Icons.photo_library),
               title: Text(l10n.profilePickFromGallery),
-              onTap: () =>
-                  Navigator.of(ctx).pop(_AvatarAction.pick(ImageSource.gallery)),
+              onTap: () => Navigator.of(
+                ctx,
+              ).pop(_AvatarAction.pick(ImageSource.gallery)),
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
@@ -147,10 +156,16 @@ class _ProfileViewState extends State<ProfileView>
             ),
             if (hasAvatar)
               ListTile(
-                leading: const Icon(Icons.delete, color: Colors.red),
+                leading: Icon(
+                  Icons.delete,
+                  color: context.appColor(AppColorSet.danger),
+                ),
                 title: Text(
                   l10n.profileRemoveAvatar,
-                  style: const TextStyle(color: Colors.red),
+                  style: context
+                      .appTypography(AppFontSet.body)
+                      .textStyle
+                      .copyWith(color: context.appColor(AppColorSet.danger)),
                 ),
                 onTap: () => Navigator.of(ctx).pop(_AvatarAction.remove),
               ),
@@ -191,7 +206,7 @@ class _ProfileViewState extends State<ProfileView>
                 placeholder: Icon(
                   FIcons.logOut,
                   size: _Constants.logoIconSize,
-                  color: FTheme.of(context).colors.mutedForeground,
+                  color: context.appColor(AppColorSet.textSecondary),
                 ),
               ),
             ),
@@ -215,10 +230,9 @@ class _ProfileViewState extends State<ProfileView>
     final success = await context.read<ProfileController>().logout();
     if (!success || !mounted) return;
     if (mounted) {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.login,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
     }
   }
 
@@ -226,6 +240,7 @@ class _ProfileViewState extends State<ProfileView>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = context.watch<ProfileController>();
+    final themeController = context.watch<AppThemeController>();
     final state = controller.state;
     _syncMessages(state);
 
@@ -235,7 +250,11 @@ class _ProfileViewState extends State<ProfileView>
         titleAlignment: Alignment.center,
       ),
       child: state.loading
-          ? Center(child: LottieHelper.loadingIndicator(size: _Constants.loadingSize))
+          ? Center(
+              child: LottieHelper.loadingIndicator(
+                size: _Constants.loadingSize,
+              ),
+            )
           : state.errorMessage != null
           ? ErrorState(
               message: state.errorMessage!,
@@ -249,43 +268,125 @@ class _ProfileViewState extends State<ProfileView>
                   vertical: _Constants.verticalPadding,
                 ),
                 children: [
-                  ProfileHeader(
-                    data: controller.headerData,
-                    animation: _avatarController,
-                    onTap: _editAvatar,
-                  ),
-                  const SizedBox(height: _Constants.smallGap),
-                  GestureDetector(
-                    onLongPress: () => _avatarController.forward(from: 0),
-                    child: Center(
-                      child: Text(
-                        controller.headerData.hint,
-                        style: TextStyle(
-                          color: FTheme.of(context).colors.mutedForeground,
-                          fontSize: _Constants.hintFontSize,
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Column(
+                      children: [
+                        ProfileHeader(
+                          data: controller.headerData,
+                          animation: _avatarController,
+                          onTap: _editAvatar,
                         ),
-                      ),
+                        SizedBox(height: AppSpacing.sm),
+                        GestureDetector(
+                          onLongPress: () => _avatarController.forward(from: 0),
+                          child: Center(
+                            child: Text(
+                              controller.headerData.hint,
+                              style: context
+                                  .appTypography(AppFontSet.bodySmall)
+                                  .textStyle
+                                  .copyWith(
+                                    color: context.appColor(
+                                      AppColorSet.textSecondary,
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: _Constants.sectionGap),
-                  ..._buildRows(controller),
-                  const Divider(height: _Constants.dividerHeight),
-                  SizedBox(
-                    width: double.infinity,
-                    height: _Constants.buttonHeight,
-                    child: FButton(
-                      variant: FButtonVariant.destructive,
-                      onPress: state.loggingOut ? null : _handleLogout,
-                      prefix: const Icon(FIcons.logOut),
-                      child: Text(
-                        state.loggingOut
-                            ? l10n.profileLoggingOut
-                            : l10n.profileLogout,
-                        style: const TextStyle(
-                          fontSize: _Constants.buttonFontSize,
+                  SizedBox(height: AppSpacing.lg),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              l10n.profileAchievementTitle,
+                              style: context
+                                  .appTypography(AppFontSet.title)
+                                  .textStyle
+                                  .copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const Spacer(),
+                            AppBadge(
+                              label: l10n.profileRank(state.rank),
+                              icon: Icons.bar_chart,
+                            ),
+                            SizedBox(width: AppSpacing.xs),
+                            AppBadge(
+                              label: l10n.profileNotifications(
+                                state.unreadNotifications,
+                              ),
+                              icon: Icons.notifications_none,
+                              tone: AppColorSet.info,
+                            ),
+                            SizedBox(width: AppSpacing.xs),
+                            AppBadge(
+                              label: l10n.profileLevel(
+                                controller.achievementLevel,
+                              ),
+                              icon: FIcons.trophy,
+                            ),
+                          ],
                         ),
-                      ),
+                        SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AppStatTile(
+                                label: l10n.profileBestScore(state.bestScore),
+                                value: '${state.bestScore}',
+                                icon: FIcons.trophy,
+                              ),
+                            ),
+                            SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: AppStatTile(
+                                label: l10n.settingsTheme,
+                                value: themeController.darkMode
+                                    ? l10n.settingsThemeDark
+                                    : l10n.settingsThemeLight,
+                                icon: Icons.brightness_6,
+                                accent: AppColorSet.info,
+                                onTap: themeController.toggleDarkMode,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.md),
+                        LinearProgressIndicator(
+                          value: controller.achievementProgress,
+                          minHeight: AppSpacing.xs / 2,
+                          backgroundColor: context.appColor(
+                            AppColorSet.fillNeutral,
+                          ),
+                          color: context.appColor(AppColorSet.fillPrimary),
+                        ),
+                      ],
                     ),
+                  ),
+                  SizedBox(height: AppSpacing.lg),
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Column(children: _buildRows(controller)),
+                  ),
+                  SizedBox(height: AppSpacing.lg),
+                  AppButton(
+                    variant: AppButtonVariant.destructive,
+                    label: state.loggingOut
+                        ? l10n.profileLoggingOut
+                        : l10n.profileLogout,
+                    icon: FIcons.logOut,
+                    onPressed: state.loggingOut ? null : _handleLogout,
+                    loading: state.loggingOut,
+                    expanded: true,
                   ),
                 ],
               ),
@@ -324,12 +425,6 @@ abstract class _Constants {
   static const double loadingSize = 64;
   static const double horizontalPadding = 32;
   static const double verticalPadding = 32;
-  static const double smallGap = 12;
-  static const double sectionGap = 32;
-  static const double dividerHeight = 32;
-  static const double buttonHeight = 48;
-  static const double buttonFontSize = 16;
-  static const double hintFontSize = 12;
   static const double fieldGap = 12;
   static const double logoLottieHeight = 80;
   static const double logoIconSize = 48;

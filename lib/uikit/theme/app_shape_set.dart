@@ -4,6 +4,7 @@ enum AppShapeSet {
   radiusSm,
   radiusMd,
   radiusLg,
+  radiusCard,
   radiusXl,
   radiusPill,
   borderWidthThin,

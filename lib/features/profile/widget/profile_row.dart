@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+
 /// 可点击的资料行类型，由 Controller 决定，view 只负责映射事件。
 enum ProfileRowKind { nickname, username }
 
@@ -30,30 +34,25 @@ class ProfileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-
+    final muted = context.appColor(AppColorSet.textSecondary);
     return FTile(
-      prefix: Icon(data.icon),
+      prefix: Icon(data.icon, color: context.appColor(AppColorSet.iconPrimary)),
       title: Text(
         data.label,
-        style: TextStyle(
-          color: theme.colors.mutedForeground,
-          fontSize: _Constants.labelFontSize,
-        ),
+        style: context
+            .appTypography(AppFontSet.bodySmall)
+            .textStyle
+            .copyWith(color: muted),
       ),
       subtitle: Text(
         data.value,
-        style: const TextStyle(fontSize: _Constants.valueFontSize),
+        style: context
+            .appTypography(AppFontSet.body)
+            .textStyle
+            .copyWith(color: context.appColor(AppColorSet.textPrimary)),
       ),
-      suffix: data.showChevron
-          ? Icon(FIcons.chevronRight, color: theme.colors.mutedForeground)
-          : null,
+      suffix: data.showChevron ? Icon(FIcons.chevronRight, color: muted) : null,
       onPress: onTap,
     );
   }
-}
-
-abstract class _Constants {
-  static const double labelFontSize = 14;
-  static const double valueFontSize = 16;
 }

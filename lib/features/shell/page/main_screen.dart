@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
 import '../../chat/page/chat_screen.dart';
 import '../../game/page/game_screen.dart';
 import '../../profile/page/profile_screen.dart';
@@ -61,9 +63,12 @@ class _MainViewState extends State<MainView> {
           data: controller.navigationData,
           onChange: controller.changeTab,
         ),
-        child: IndexedStack(
-          index: controller.state.currentIndex,
-          children: _pages,
+        child: ColoredBox(
+          color: context.appColor(AppColorSet.background),
+          child: IndexedStack(
+            index: controller.state.currentIndex,
+            children: _pages,
+          ),
         ),
       ),
     );

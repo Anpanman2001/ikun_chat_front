@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+
 /// 资料页头像区域的展示数据，由 Controller 生成。
 class ProfileHeaderData {
   const ProfileHeaderData({
@@ -29,8 +33,6 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-
     return GestureDetector(
       onTap: onTap,
       child: Center(
@@ -44,7 +46,8 @@ class ProfileHeader extends StatelessWidget {
                 return Transform.rotate(
                   angle: angle,
                   child: Transform.scale(
-                    scale: 1 +
+                    scale:
+                        1 +
                         (animation.value <= 0.5
                             ? animation.value * 0.2
                             : (1 - animation.value) * 0.2),
@@ -52,21 +55,21 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 );
               },
-              child: _buildAvatar(theme),
+              child: _buildAvatar(context),
             ),
             Positioned(
               bottom: 0,
               right: 0,
               child: Container(
-                padding: const EdgeInsets.all(_Constants.badgePadding),
+                padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
-                  color: theme.colors.primary,
+                  color: context.appColor(AppColorSet.fillPrimary),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   FIcons.pencil,
-                  size: _Constants.badgeIconSize,
-                  color: Colors.white,
+                  size: AppSpacing.lg,
+                  color: context.appColor(AppColorSet.textOnPrimary),
                 ),
               ),
             ),
@@ -76,31 +79,27 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(FThemeData theme) {
+  Widget _buildAvatar(BuildContext context) {
     final url = data.avatarUrl;
     if (url != null) {
-      return FAvatar(image: NetworkImage(url), size: _Constants.avatarSize);
+      return FAvatar(
+        image: NetworkImage(url),
+        size: AppSpacing.xxl * 3 + AppSpacing.md,
+      );
     }
     return FAvatar.raw(
-      size: _Constants.avatarSize,
+      size: AppSpacing.xxl * 3 + AppSpacing.md,
       child: Container(
         decoration: BoxDecoration(
-          color: theme.colors.secondary,
+          color: context.appColor(AppColorSet.fillPrimarySubtle),
           shape: BoxShape.circle,
         ),
         child: Icon(
           FIcons.user,
-          size: _Constants.placeholderIconSize,
-          color: theme.colors.primary,
+          size: AppSpacing.xxl * 2,
+          color: context.appColor(AppColorSet.fillPrimary),
         ),
       ),
     );
   }
-}
-
-abstract class _Constants {
-  static const double avatarSize = 104;
-  static const double badgePadding = 4;
-  static const double badgeIconSize = 16;
-  static const double placeholderIconSize = 52;
 }

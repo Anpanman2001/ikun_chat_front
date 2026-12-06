@@ -13,6 +13,7 @@ import '../../../core/network/unauthorized_exception.dart';
 import '../../../core/notification/notification_service.dart';
 import '../../../core/state/auth_controller.dart';
 import '../model/chat_state.dart';
+import '../service/chat_insight_repository.dart';
 import '../service/chat_repository.dart';
 import '../widget/chat_composer.dart';
 
@@ -22,15 +23,17 @@ class ChatController extends ChangeNotifier {
     required String userId,
     required String userName,
     ChatRepository? repository,
+    ChatInsightRepository? insightRepository,
     AuthController? auth,
     ImagePicker? imagePicker,
     Uuid? uuid,
-  })  : _userId = userId,
-        _userName = userName,
-        _repository = repository ?? ChatRepository(),
-        _auth = auth ?? AuthController.instance,
-        _imagePicker = imagePicker ?? ImagePicker(),
-        _uuid = uuid ?? const Uuid() {
+  }) : _userId = userId,
+       _userName = userName,
+       _repository = repository ?? ChatRepository(),
+       _insightRepository = insightRepository ?? ChatInsightRepository(),
+       _auth = auth ?? AuthController.instance,
+       _imagePicker = imagePicker ?? ImagePicker(),
+       _uuid = uuid ?? const Uuid() {
     _currentUser = _buildCurrentUser();
     _auth.addListener(_onAuthChanged);
   }
@@ -44,6 +47,7 @@ class ChatController extends ChangeNotifier {
   final String _userId;
   final String _userName;
   final ChatRepository _repository;
+  final ChatInsightRepository _insightRepository;
   final AuthController _auth;
   final ImagePicker _imagePicker;
   final Uuid _uuid;
@@ -76,7 +80,9 @@ class ChatController extends ChangeNotifier {
 
   bool get showLoading => !_state.initialized;
   bool get showLoadError =>
-      _state.initialized && _state.errorMessage != null && _state.messages.isEmpty;
+      _state.initialized &&
+      _state.errorMessage != null &&
+      _state.messages.isEmpty;
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -114,7 +120,9 @@ class ChatController extends ChangeNotifier {
     _repository
         .sendMessage(text: trimmed)
         .then(_replaceLocal(tempId))
-        .catchError((Object e) => _handleSendFailure(tempId, e, isImage: false));
+        .catchError(
+          (Object e) => _handleSendFailure(tempId, e, isImage: false),
+        );
   }
 
   Future<void> sendImage() async {
@@ -156,6 +164,38 @@ class ChatController extends ChangeNotifier {
     }
   }
 
+  Future<void> loadAiSummary() async {
+    try {
+      final summary = await _insightRepository.fetchAiSummary();
+      if (_disposed) return;
+      _state = _state.copyWith(aiSummary: summary);
+      notifyListeners();
+    } catch (e) {
+      if (_disposed) return;
+      _state = _state.copyWith(
+        actionError: AppL10n.require.chatAiSummaryFailed('$e'),
+      );
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadSessions() async {
+    try {
+      final sessions = await _insightRepository.fetchSessions();
+      if (_disposed) return;
+      _state = _state.copyWith(sessions: sessions);
+      notifyListeners();
+    } catch (e) {
+      if (_disposed) return;
+      _state = _state.copyWith(
+        actionError: AppL10n.require.chatSessionsFailed('$e'),
+      );
+      notifyListeners();
+    }
+  }
+
+  void clearAiSummary() => _state = _state.copyWith(aiSummary: null);
+
   void clearActionError() => _state = _state.copyWith(clearActionError: true);
 
   // ---------------------------------------------------------------------------
@@ -187,9 +227,7 @@ class ChatController extends ChangeNotifier {
       if (e is UnauthorizedException) return;
       debugPrint('加载消息失败: $e');
       if (_state.messages.isEmpty) {
-        _state = _state.copyWith(
-          errorMessage: AppL10n.require.chatLoadError,
-        );
+        _state = _state.copyWith(errorMessage: AppL10n.require.chatLoadError);
         notifyListeners();
       }
     }
@@ -277,7 +315,8 @@ class ChatController extends ChangeNotifier {
     if (senderId != _userId) {
       final l10n = AppL10n.require;
       NotificationService.showNotification(
-        title: json['sender_nickname'] ??
+        title:
+            json['sender_nickname'] ??
             json['user_name'] ??
             l10n.chatUnknownUser,
         body: json['text'] ?? l10n.chatImagePlaceholder,
@@ -321,9 +360,7 @@ class ChatController extends ChangeNotifier {
     final l10n = AppL10n.require;
     _state = _state.copyWith(
       messages: messages,
-      actionError: isImage
-          ? l10n.chatImageSendFailed
-          : l10n.chatSendFailed,
+      actionError: isImage ? l10n.chatImageSendFailed : l10n.chatSendFailed,
     );
     notifyListeners();
   }

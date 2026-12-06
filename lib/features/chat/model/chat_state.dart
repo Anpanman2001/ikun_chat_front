@@ -1,5 +1,7 @@
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
+import 'chat_insight.dart';
+
 /// 聊天页完整状态。消息列表通过 copyWith 产生新实例，避免 Widget 持有可变引用。
 class ChatState {
   const ChatState({
@@ -7,6 +9,8 @@ class ChatState {
     this.initialized = false,
     this.connected = false,
     this.isUploading = false,
+    this.aiSummary,
+    this.sessions = const [],
     this.errorMessage,
     this.actionError,
   });
@@ -15,6 +19,8 @@ class ChatState {
   final bool initialized;
   final bool connected;
   final bool isUploading;
+  final AiSummary? aiSummary;
+  final List<ChatSessionSummary> sessions;
 
   /// 页面级加载失败，由 ErrorState 展示。
   final String? errorMessage;
@@ -27,6 +33,8 @@ class ChatState {
     bool? initialized,
     bool? connected,
     bool? isUploading,
+    AiSummary? aiSummary,
+    List<ChatSessionSummary>? sessions,
     String? errorMessage,
     String? actionError,
     bool clearError = false,
@@ -37,10 +45,10 @@ class ChatState {
       initialized: initialized ?? this.initialized,
       connected: connected ?? this.connected,
       isUploading: isUploading ?? this.isUploading,
+      aiSummary: aiSummary ?? this.aiSummary,
+      sessions: sessions ?? this.sessions,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      actionError: clearActionError
-          ? null
-          : (actionError ?? this.actionError),
+      actionError: clearActionError ? null : (actionError ?? this.actionError),
     );
   }
 }

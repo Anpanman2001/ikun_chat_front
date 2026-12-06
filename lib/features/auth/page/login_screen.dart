@@ -5,6 +5,12 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/login_controller.dart';
 import '../model/login_state.dart';
@@ -45,7 +51,7 @@ class _LoginViewState extends State<LoginView>
       vsync: this,
       duration: const Duration(milliseconds: _Constants.shakeDurationMs),
     );
-    _videoController = VideoPlayerController.asset('assets/kunkun.mp4')
+    _videoController = VideoPlayerController.asset(_Constants.videoAsset)
       ..initialize().then((_) {
         if (!mounted) return;
         setState(() {});
@@ -107,12 +113,14 @@ class _LoginViewState extends State<LoginView>
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
     final l10n = AppLocalizations.of(context);
     final controller = context.watch<LoginController>();
     final state = controller.state;
     _syncState(state);
     final isVideoReady = _videoController.value.isInitialized;
+
+    final onGlass = context.appColor(AppColorSet.textOnPrimary);
+    final subduedOnGlass = onGlass.withValues(alpha: 0.75);
 
     return FScaffold(
       child: Stack(
@@ -129,132 +137,132 @@ class _LoginViewState extends State<LoginView>
               ),
             )
           else
-            Positioned.fill(child: Container(color: theme.colors.background)),
-
+            Positioned.fill(
+              child: ColoredBox(
+                color: context.appColor(AppColorSet.background),
+              ),
+            ),
           Positioned.fill(
-            child: Container(
-              color: Colors.black.withValues(alpha: _Constants.overlayAlpha),
+            child: ColoredBox(
+              color: context.appColor(AppColorSet.overlayScrim),
             ),
           ),
-
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: _Constants.horizontalPadding,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: _Constants.artHeight,
-                      child: LottieHelper.network(
-                        LottieHelper.chatBubble,
-                        placeholder: Icon(
-                          FIcons.messagesSquare,
-                          size: _Constants.artIconSize,
-                          color: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: AppCard(
+                  style: AppCardStyle.glass,
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: AppSpacing.xxl * 3,
+                        child: LottieHelper.network(
+                          LottieHelper.chatBubble,
+                          placeholder: Icon(
+                            FIcons.messagesSquare,
+                            size: AppSpacing.xxl * 2,
+                            color: onGlass,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: _Constants.smallGap),
-                    Text(
-                      l10n.loginBrand,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.xl3.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                      SizedBox(height: AppSpacing.sm),
+                      Text(
+                        l10n.loginBrand,
+                        textAlign: TextAlign.center,
+                        style: context
+                            .appTypography(AppFontSet.headline)
+                            .textStyle
+                            .copyWith(
+                              color: onGlass,
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
-                    ),
-                    const SizedBox(height: _Constants.smallGap),
-                    Text(
-                      l10n.loginSubtitle,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.sm.copyWith(
-                        color: Colors.white70,
+                      SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.loginSubtitle,
+                        textAlign: TextAlign.center,
+                        style: context
+                            .appTypography(AppFontSet.body)
+                            .textStyle
+                            .copyWith(color: subduedOnGlass),
                       ),
-                    ),
-                    const SizedBox(height: _Constants.sectionGap),
+                      SizedBox(height: AppSpacing.xl),
 
-                    FTextField(
-                      control: FTextFieldControl.managed(
-                        controller: _usernameController,
+                      FTextField(
+                        control: FTextFieldControl.managed(
+                          controller: _usernameController,
+                        ),
+                        label: Text(l10n.loginUsernameLabel),
+                        hint: l10n.loginUsernameHint,
+                        error: state.usernameError != null
+                            ? Text(state.usernameError!)
+                            : null,
+                        textInputAction: TextInputAction.next,
+                        prefixBuilder: (context, style, variants) =>
+                            const Icon(FIcons.user),
                       ),
-                      label: Text(l10n.loginUsernameLabel),
-                      hint: l10n.loginUsernameHint,
-                      error: state.usernameError != null
-                          ? Text(state.usernameError!)
-                          : null,
-                      textInputAction: TextInputAction.next,
-                      prefixBuilder: (context, style, variants) =>
-                          const Icon(FIcons.user),
-                    ),
-                    const SizedBox(height: _Constants.fieldGap),
+                      SizedBox(height: AppSpacing.lg),
 
-                    FTextField.password(
-                      control: FTextFieldControl.managed(
-                        controller: _passwordController,
+                      FTextField.password(
+                        control: FTextFieldControl.managed(
+                          controller: _passwordController,
+                        ),
+                        label: Text(l10n.commonPasswordLabel),
+                        hint: l10n.commonPasswordHint,
+                        error: state.passwordError != null
+                            ? Text(state.passwordError!)
+                            : null,
+                        textInputAction: TextInputAction.done,
+                        onSubmit: (_) => _login(),
                       ),
-                      label: Text(l10n.commonPasswordLabel),
-                      hint: l10n.commonPasswordHint,
-                      error: state.passwordError != null
-                          ? Text(state.passwordError!)
-                          : null,
-                      textInputAction: TextInputAction.done,
-                      onSubmit: (_) => _login(),
-                    ),
-                    const SizedBox(height: _Constants.fieldGapLarge),
+                      SizedBox(height: AppSpacing.xl),
 
-                    AnimatedBuilder(
-                      animation: _shakeController,
-                      builder: (context, child) {
-                        final offset =
-                            (_shakeController.value * 2 - 1) *
-                            _Constants.shakeAmplitude *
-                            (1 - _shakeController.value).abs();
-                        return Transform.translate(
-                          offset: Offset(offset, 0),
-                          child: child,
-                        );
-                      },
-                      child: SizedBox(
-                        height: _Constants.buttonHeight,
-                        child: FButton(
-                          onPress: state.loading ? null : _login,
-                          size: FButtonSizeVariant.lg,
-                          child: state.loading
-                              ? LottieHelper.loadingIndicator(
-                                  size: _Constants.buttonLoadingSize,
-                                )
-                              : Text(
-                                  l10n.loginSubmit,
-                                  style: const TextStyle(
-                                    fontSize: _Constants.buttonFontSize,
-                                  ),
-                                ),
+                      AnimatedBuilder(
+                        animation: _shakeController,
+                        builder: (context, child) {
+                          final offset =
+                              (_shakeController.value * 2 - 1) *
+                              _Constants.shakeAmplitude *
+                              (1 - _shakeController.value).abs();
+                          return Transform.translate(
+                            offset: Offset(offset, 0),
+                            child: child,
+                          );
+                        },
+                        child: AppButton(
+                          label: l10n.loginSubmit,
+                          onPressed: state.loading ? null : _login,
+                          loading: state.loading,
+                          expanded: true,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: _Constants.fieldGap),
+                      SizedBox(height: AppSpacing.md),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          l10n.loginNoAccount,
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                        FButton(
-                          variant: FButtonVariant.ghost,
-                          onPress: () => Navigator.of(
-                            context,
-                          ).pushNamed(AppRoutes.register),
-                          child: Text(l10n.loginGoRegister),
-                        ),
-                      ],
-                    ),
-                  ],
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            l10n.loginNoAccount,
+                            style: context
+                                .appTypography(AppFontSet.bodySmall)
+                                .textStyle
+                                .copyWith(color: subduedOnGlass),
+                          ),
+                          AppButton(
+                            variant: AppButtonVariant.ghost,
+                            label: l10n.loginGoRegister,
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.register),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -267,16 +275,6 @@ class _LoginViewState extends State<LoginView>
 
 abstract class _Constants {
   static const int shakeDurationMs = 400;
-  static const double overlayAlpha = 0.45;
-  static const double horizontalPadding = 32;
-  static const double artHeight = 120;
-  static const double artIconSize = 80;
-  static const double smallGap = 8;
-  static const double sectionGap = 40;
-  static const double fieldGap = 16;
-  static const double fieldGapLarge = 24;
   static const double shakeAmplitude = 6;
-  static const double buttonHeight = 48;
-  static const double buttonLoadingSize = 28;
-  static const double buttonFontSize = 16;
+  static const String videoAsset = 'assets/kunkun.mp4';
 }

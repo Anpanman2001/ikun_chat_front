@@ -3,6 +3,12 @@ import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/game_controller.dart';
 import '../model/game_state.dart';
@@ -75,50 +81,51 @@ class _GameViewState extends State<GameView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: _Constants.trophyHeight,
+              height: AppSpacing.xxl * 3,
               child: LottieHelper.network(
                 LottieHelper.trophy,
                 placeholder: Icon(
                   FIcons.trophy,
-                  size: _Constants.trophyIconSize,
-                  color: _Constants.trophyColor,
+                  size: AppSpacing.xxl * 2,
+                  color: context.appColor(AppColorSet.gold),
                 ),
               ),
             ),
-            const SizedBox(height: _Constants.smallGap),
+            SizedBox(height: AppSpacing.sm),
             Text(
               l10n.gameScoreCurrent(score),
-              style: const TextStyle(
-                fontSize: _Constants.scoreFontSize,
-                fontWeight: FontWeight.bold,
-              ),
+              style: context
+                  .appTypography(AppFontSet.title)
+                  .textStyle
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: _Constants.smallGap),
+            SizedBox(height: AppSpacing.sm),
             Text(
               l10n.gameScoreBest(bestScore),
-              style: TextStyle(
-                color: FTheme.of(context).colors.mutedForeground,
-              ),
+              style: context
+                  .appTypography(AppFontSet.bodySmall)
+                  .textStyle
+                  .copyWith(color: context.appColor(AppColorSet.textSecondary)),
             ),
           ],
         ),
         actions: [
-          FButton(
-            variant: FButtonVariant.ghost,
-            onPress: controller.submitScore,
-            child: Text(l10n.gameSubmitScore),
+          AppButton(
+            variant: AppButtonVariant.ghost,
+            label: l10n.gameSubmitScore,
+            onPressed: controller.submitScore,
           ),
-          FButton(
-            variant: FButtonVariant.ghost,
-            onPress: _showLeaderboard,
-            child: Text(l10n.gameViewLeaderboard),
+          AppButton(
+            variant: AppButtonVariant.ghost,
+            label: l10n.gameViewLeaderboard,
+            onPressed: _showLeaderboard,
           ),
-          FButton(
-            onPress: () {
+          AppButton(
+            label: l10n.gamePlayAgain,
+            onPressed: () {
               Navigator.of(ctx).pop();
               controller.startGame();
             },
-            child: Text(l10n.gamePlayAgain),
           ),
         ],
       ),
@@ -140,6 +147,12 @@ class _GameViewState extends State<GameView> {
     final state = controller.state;
     _syncState(state);
 
+    final comboColor = state.comboDisplay >= _Constants.comboPurpleThreshold
+        ? context.appColor(AppColorSet.fillPrimaryStrong)
+        : state.comboDisplay >= _Constants.comboRedThreshold
+        ? context.appColor(AppColorSet.warning)
+        : context.appColor(AppColorSet.fillPrimary);
+
     return FScaffold(
       header: FHeader.nested(
         title: Text(l10n.gameTitle),
@@ -147,18 +160,21 @@ class _GameViewState extends State<GameView> {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(_Constants.pagePadding),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Stack(
             children: [
               Column(
                 children: [
-                  GameHeader(data: controller.headerData),
-                  const SizedBox(height: _Constants.sectionGap),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: GameHeader(data: controller.headerData),
+                  ),
+                  SizedBox(height: AppSpacing.lg),
                   Expanded(
                     child: GridView.count(
                       crossAxisCount: _Constants.gridColumns,
-                      mainAxisSpacing: _Constants.gridSpacing,
-                      crossAxisSpacing: _Constants.gridSpacing,
+                      mainAxisSpacing: AppSpacing.lg,
+                      crossAxisSpacing: AppSpacing.lg,
                       children: controller.cells
                           .map(
                             (cell) => GameCell(
@@ -172,32 +188,29 @@ class _GameViewState extends State<GameView> {
                   if (!state.playing) ...[
                     Text(
                       l10n.gameBestScore(state.bestScore),
-                      style: TextStyle(
-                        color: FTheme.of(context).colors.mutedForeground,
-                      ),
-                    ),
-                    const SizedBox(height: _Constants.fieldGap),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FButton(
-                        onPress: controller.startGame,
-                        size: FButtonSizeVariant.lg,
-                        prefix: const Icon(FIcons.play),
-                        child: Text(
-                          l10n.gameStart,
-                          style: const TextStyle(
-                            fontSize: _Constants.startFontSize,
+                      style: context
+                          .appTypography(AppFontSet.bodySmall)
+                          .textStyle
+                          .copyWith(
+                            color: context.appColor(AppColorSet.textSecondary),
                           ),
-                        ),
-                      ),
                     ),
-                    const SizedBox(height: _Constants.fieldGapLarge),
+                    SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: l10n.gameStart,
+                      icon: FIcons.play,
+                      onPressed: controller.startGame,
+                      expanded: true,
+                    ),
+                    SizedBox(height: AppSpacing.lg),
                   ],
                 ],
               ),
               if (state.popupScore > 0)
                 Positioned(
-                  top: MediaQuery.of(context).size.height * _Constants.popupTopRatio,
+                  top:
+                      MediaQuery.of(context).size.height *
+                      _Constants.popupTopRatio,
                   left: 0,
                   right: 0,
                   child: Center(
@@ -211,35 +224,40 @@ class _GameViewState extends State<GameView> {
                           Transform.scale(scale: scale, child: child),
                       child: Text(
                         l10n.gameScorePopup(state.popupScore),
-                        style: const TextStyle(
-                          fontSize: _Constants.popupFontSize,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.orange,
-                        ),
+                        style: context
+                            .appTypography(AppFontSet.display)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.fillPrimary),
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
                     ),
                   ),
                 ),
               if (state.comboDisplay >= _Constants.comboVisibleThreshold)
                 Positioned(
-                  top: MediaQuery.of(context).size.height * _Constants.comboTopRatio,
+                  top:
+                      MediaQuery.of(context).size.height *
+                      _Constants.comboTopRatio,
                   left: 0,
                   right: 0,
                   child: Center(
                     child: Text(
                       l10n.gameCombo(state.comboDisplay),
-                      style: TextStyle(
-                        fontSize: _Constants.comboFontSize,
-                        fontWeight: FontWeight.bold,
-                        color: state.comboDisplay >= _Constants.comboPurpleThreshold
-                            ? Colors.purple
-                            : state.comboDisplay >= _Constants.comboRedThreshold
-                            ? Colors.red
-                            : Colors.orange,
-                        shadows: const [
-                          Shadow(color: Colors.black26, blurRadius: 4),
-                        ],
-                      ),
+                      style: context
+                          .appTypography(AppFontSet.titleLarge)
+                          .textStyle
+                          .copyWith(
+                            color: comboColor,
+                            fontWeight: FontWeight.w700,
+                            shadows: [
+                              Shadow(
+                                color: context.appColor(AppColorSet.shadow),
+                                blurRadius: AppSpacing.sm,
+                              ),
+                            ],
+                          ),
                     ),
                   ),
                 ),
@@ -252,24 +270,11 @@ class _GameViewState extends State<GameView> {
 }
 
 abstract class _Constants {
-  static const double pagePadding = 16;
-  static const double sectionGap = 24;
   static const int gridColumns = 3;
-  static const double gridSpacing = 16;
-  static const double fieldGap = 12;
-  static const double fieldGapLarge = 16;
-  static const double trophyHeight = 100;
-  static const double trophyIconSize = 64;
-  static const Color trophyColor = Color(0xFFFFC107);
-  static const double smallGap = 8;
-  static const double scoreFontSize = 20;
-  static const double startFontSize = 18;
   static const double popupTopRatio = 0.25;
   static const double comboTopRatio = 0.65;
   static const double popupScaleBegin = 1.4;
   static const int popupAnimMs = 500;
-  static const double popupFontSize = 36;
-  static const double comboFontSize = 24;
   static const int comboVisibleThreshold = 3;
   static const int comboPurpleThreshold = 10;
   static const int comboRedThreshold = 5;

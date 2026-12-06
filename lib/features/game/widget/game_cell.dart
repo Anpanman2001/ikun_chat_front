@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
 
 /// 单个地鼠洞的展示数据，由 Controller 生成。
 class GameCellData {
@@ -27,6 +30,7 @@ class GameCell extends StatelessWidget {
           : AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: _buildMole(
+                context,
                 data.state,
                 key: ValueKey('mole_${data.index}_${data.state}'),
               ),
@@ -35,33 +39,34 @@ class GameCell extends StatelessWidget {
   }
 
   Widget _buildHole(BuildContext context) {
-    final theme = FTheme.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: theme.colors.muted,
+        color: context.appColor(AppColorSet.fillNeutral),
         shape: BoxShape.circle,
       ),
     );
   }
 
-  Widget _buildMole(int state, {Key? key}) {
+  Widget _buildMole(BuildContext context, int state, {Key? key}) {
     final widget = Container(
       key: key,
       decoration: BoxDecoration(
-        color: state == 3 ? Colors.orange[300] : Colors.brown[400],
+        color: state == 3
+            ? context.appColor(AppColorSet.fillWarningSubtle)
+            : context.appColor(AppColorSet.brandWash),
         shape: BoxShape.circle,
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black26,
-            blurRadius: _Constants.shadowBlur,
-            offset: Offset(0, _Constants.shadowOffsetY),
+            color: context.appColor(AppColorSet.shadow),
+            blurRadius: AppSpacing.sm,
+            offset: Offset(0, AppSpacing.xs / 2),
           ),
         ],
       ),
       child: Center(
         child: Text(
           state == 3 ? '💥' : '🐹',
-          style: const TextStyle(fontSize: _Constants.moleFontSize),
+          style: TextStyle(fontSize: AppSpacing.xxl + AppSpacing.md),
         ),
       ),
     );
@@ -82,10 +87,4 @@ class GameCell extends StatelessWidget {
     4 => 0.2,
     _ => 1.0,
   };
-}
-
-abstract class _Constants {
-  static const double moleFontSize = 32;
-  static const double shadowBlur = 4;
-  static const double shadowOffsetY = 2;
 }

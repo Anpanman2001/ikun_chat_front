@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_card.dart';
 
 /// 福利页提示气泡展示数据，由 Controller 生成。
 class WelfareTipBubbleData {
@@ -22,39 +27,32 @@ class WelfareTipBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.md,
       ),
       child: Column(
         children: [
           Text(
-            l10n.welfareStreakHint(
-              _Constants.streakTarget - data.streak,
-            ),
-            style: const TextStyle(
-              fontSize: _Constants.hintFontSize,
-              color: _Constants.accentColor,
-            ),
+            l10n.welfareStreakHint(_Constants.streakTarget - data.streak),
+            style: context
+                .appTypography(AppFontSet.body)
+                .textStyle
+                .copyWith(
+                  color: context.appColor(AppColorSet.fillPrimary),
+                  fontWeight: FontWeight.w600,
+                ),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: AppSpacing.xs),
           Text(
             data.hasScratchedToday
                 ? l10n.welfareTodayUsed
                 : l10n.welfareTodayAvailable,
-            style: const TextStyle(
-              fontSize: _Constants.subHintFontSize,
-              color: Colors.black87,
-            ),
+            style: context
+                .appTypography(AppFontSet.bodySmall)
+                .textStyle
+                .copyWith(color: context.appColor(AppColorSet.textSecondary)),
           ),
         ],
       ),
@@ -64,7 +62,4 @@ class WelfareTipBubble extends StatelessWidget {
 
 abstract class _Constants {
   static const int streakTarget = 7;
-  static const double hintFontSize = 14;
-  static const double subHintFontSize = 13;
-  static const Color accentColor = Color(0xFFE85D2A);
 }

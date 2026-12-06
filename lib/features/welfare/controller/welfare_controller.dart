@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/localization/app_l10n.dart';
 import '../model/welfare_state.dart';
+import '../model/welfare_task.dart';
 import '../service/welfare_repository.dart';
+import '../service/welfare_task_repository.dart';
 import '../widget/welfare_prize_dialog.dart';
 import '../widget/welfare_prize_preview.dart';
 import '../widget/welfare_records_dialog.dart';
@@ -10,8 +12,11 @@ import '../widget/welfare_tip_bubble.dart';
 
 /// 福利页 Controller：持有 State、调用 Repository、输出 ViewModel。
 class WelfareController extends ChangeNotifier {
-  WelfareController({WelfareRepository? repository})
-    : _repository = repository ?? WelfareRepository() {
+  WelfareController({
+    WelfareRepository? repository,
+    WelfareTaskRepository? taskRepository,
+  }) : _repository = repository ?? WelfareRepository(),
+       _taskRepository = taskRepository ?? WelfareTaskRepository() {
     initialize();
   }
 
@@ -29,6 +34,8 @@ class WelfareController extends ChangeNotifier {
       .substring(0, 10);
 
   final WelfareRepository _repository;
+  final WelfareTaskRepository _taskRepository;
+  List<WelfareTask> _remoteTasks = const [];
   bool _disposed = false;
 
   WelfareState _state = const WelfareState();
@@ -48,15 +55,17 @@ class WelfareController extends ChangeNotifier {
     hasScratchedToday: _state.hasScratchedToday,
   );
 
-  WelfarePrizePreviewData get prizePreviewData => WelfarePrizePreviewData(
-    amounts: previewAmounts,
-  );
+  WelfarePrizePreviewData get prizePreviewData =>
+      WelfarePrizePreviewData(amounts: previewAmounts);
 
   WelfarePrizeDialogData get prizeDialogData => WelfarePrizeDialogData(
     coin: _state.todayCoin,
     prize: _state.todayPrize,
     streak: _state.streak,
   );
+
+  List<String> get taskTitles =>
+      _remoteTasks.map((task) => task.title).toList();
 
   List<WelfareRecordData> get recordRows => _state.records
       .map(
@@ -73,7 +82,20 @@ class WelfareController extends ChangeNotifier {
   // Actions
   // ---------------------------------------------------------------------------
 
-  Future<void> initialize() => loadState();
+  Future<void> initialize() async {
+    await Future.wait([loadState(), _loadTasks()]);
+  }
+
+  Future<void> _loadTasks() async {
+    try {
+      final tasks = await _taskRepository.fetchTasks();
+      if (_disposed) return;
+      _remoteTasks = tasks;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('加载福利任务失败: $e');
+    }
+  }
 
   Future<void> loadState() async {
     try {

@@ -3,6 +3,12 @@ import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/register_controller.dart';
 import '../model/register_state.dart';
@@ -95,7 +101,6 @@ class _RegisterViewState extends State<RegisterView>
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
     final l10n = AppLocalizations.of(context);
     final controller = context.watch<RegisterController>();
     final state = controller.state;
@@ -112,123 +117,124 @@ class _RegisterViewState extends State<RegisterView>
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _Constants.horizontalPadding,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: _Constants.artHeight,
-                  child: LottieHelper.network(
-                    LottieHelper.chatBubble,
-                    placeholder: Icon(
-                      FIcons.userPlus,
-                      size: _Constants.artIconSize,
-                      color: theme.colors.primary,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: AppCard(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: AppSpacing.xxl * 3,
+                    child: LottieHelper.network(
+                      LottieHelper.chatBubble,
+                      placeholder: Icon(
+                        FIcons.userPlus,
+                        size: AppSpacing.xxl * 2,
+                        color: context.appColor(AppColorSet.fillPrimary),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: _Constants.smallGap),
-                Text(
-                  l10n.registerCreateTitle,
-                  textAlign: TextAlign.center,
-                  style: theme.typography.xl2.copyWith(
-                    fontWeight: FontWeight.bold,
+                  SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.registerCreateTitle,
+                    textAlign: TextAlign.center,
+                    style: context
+                        .appTypography(AppFontSet.headline)
+                        .textStyle
+                        .copyWith(
+                          color: context.appColor(AppColorSet.textPrimary),
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
-                ),
-                const SizedBox(height: _Constants.sectionGap),
+                  SizedBox(height: AppSpacing.xl),
 
-                FTextField(
-                  control: FTextFieldControl.managed(
-                    controller: _usernameController,
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: _usernameController,
+                    ),
+                    label: Text(l10n.commonUsernameLabel),
+                    hint: l10n.registerUsernameHint,
+                    error: state.usernameError != null
+                        ? Text(state.usernameError!)
+                        : null,
+                    textInputAction: TextInputAction.next,
+                    prefixBuilder: (context, style, variants) =>
+                        const Icon(FIcons.user),
                   ),
-                  label: Text(l10n.commonUsernameLabel),
-                  hint: l10n.registerUsernameHint,
-                  error: state.usernameError != null
-                      ? Text(state.usernameError!)
-                      : null,
-                  textInputAction: TextInputAction.next,
-                  prefixBuilder: (context, style, variants) =>
-                      const Icon(FIcons.user),
-                ),
-                const SizedBox(height: _Constants.fieldGap),
+                  SizedBox(height: AppSpacing.lg),
 
-                FTextField.password(
-                  control: FTextFieldControl.managed(
-                    controller: _passwordController,
+                  FTextField.password(
+                    control: FTextFieldControl.managed(
+                      controller: _passwordController,
+                    ),
+                    label: Text(l10n.commonPasswordLabel),
+                    hint: l10n.registerPasswordHint,
+                    error: state.passwordError != null
+                        ? Text(state.passwordError!)
+                        : null,
+                    textInputAction: TextInputAction.next,
                   ),
-                  label: Text(l10n.commonPasswordLabel),
-                  hint: l10n.registerPasswordHint,
-                  error: state.passwordError != null
-                      ? Text(state.passwordError!)
-                      : null,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: _Constants.fieldGap),
+                  SizedBox(height: AppSpacing.lg),
 
-                FTextField.password(
-                  control: FTextFieldControl.managed(
-                    controller: _confirmPasswordController,
+                  FTextField.password(
+                    control: FTextFieldControl.managed(
+                      controller: _confirmPasswordController,
+                    ),
+                    label: Text(l10n.registerConfirmLabel),
+                    hint: l10n.commonConfirmPasswordHint,
+                    error: state.confirmError != null
+                        ? Text(state.confirmError!)
+                        : null,
+                    textInputAction: TextInputAction.done,
+                    onSubmit: (_) => _register(),
                   ),
-                  label: Text(l10n.registerConfirmLabel),
-                  hint: l10n.commonConfirmPasswordHint,
-                  error: state.confirmError != null
-                      ? Text(state.confirmError!)
-                      : null,
-                  textInputAction: TextInputAction.done,
-                  onSubmit: (_) => _register(),
-                ),
-                const SizedBox(height: _Constants.fieldGapLarge),
+                  SizedBox(height: AppSpacing.xl),
 
-                AnimatedBuilder(
-                  animation: _shakeController,
-                  builder: (context, child) {
-                    final offset =
-                        (_shakeController.value * 2 - 1) *
-                        _Constants.shakeAmplitude *
-                        (1 - _shakeController.value).abs();
-                    return Transform.translate(
-                      offset: Offset(offset, 0),
-                      child: child,
-                    );
-                  },
-                  child: SizedBox(
-                    height: _Constants.buttonHeight,
-                    child: FButton(
-                      onPress: state.loading ? null : _register,
-                      size: FButtonSizeVariant.lg,
-                      child: state.loading
-                          ? LottieHelper.loadingIndicator(
-                              size: _Constants.buttonLoadingSize,
-                            )
-                          : Text(
-                              l10n.registerSubmit,
-                              style: const TextStyle(
-                                fontSize: _Constants.buttonFontSize,
+                  AnimatedBuilder(
+                    animation: _shakeController,
+                    builder: (context, child) {
+                      final offset =
+                          (_shakeController.value * 2 - 1) *
+                          _Constants.shakeAmplitude *
+                          (1 - _shakeController.value).abs();
+                      return Transform.translate(
+                        offset: Offset(offset, 0),
+                        child: child,
+                      );
+                    },
+                    child: AppButton(
+                      label: l10n.registerSubmit,
+                      onPressed: state.loading ? null : _register,
+                      loading: state.loading,
+                      expanded: true,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.md),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        l10n.registerHasAccount,
+                        style: context
+                            .appTypography(AppFontSet.bodySmall)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(
+                                AppColorSet.textSecondary,
                               ),
                             ),
-                    ),
+                      ),
+                      AppButton(
+                        variant: AppButtonVariant.ghost,
+                        label: l10n.registerBackToLogin,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: _Constants.smallGap),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      l10n.registerHasAccount,
-                      style: TextStyle(color: theme.colors.mutedForeground),
-                    ),
-                    FButton(
-                      variant: FButtonVariant.ghost,
-                      onPress: () => Navigator.of(context).pop(),
-                      child: Text(l10n.registerBackToLogin),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -239,15 +245,5 @@ class _RegisterViewState extends State<RegisterView>
 
 abstract class _Constants {
   static const int shakeDurationMs = 400;
-  static const double horizontalPadding = 32;
-  static const double artHeight = 100;
-  static const double artIconSize = 72;
-  static const double smallGap = 12;
-  static const double sectionGap = 32;
-  static const double fieldGap = 16;
-  static const double fieldGapLarge = 24;
   static const double shakeAmplitude = 6;
-  static const double buttonHeight = 48;
-  static const double buttonLoadingSize = 28;
-  static const double buttonFontSize = 16;
 }

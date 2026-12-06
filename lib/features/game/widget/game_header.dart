@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_shape_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../utils/lottie_helper.dart';
 
 /// 游戏顶部状态区展示数据，由 Controller 生成。
@@ -27,64 +31,61 @@ class GameHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
     final l10n = AppLocalizations.of(context);
     final urgent = data.timeLeft <= _Constants.urgentTimeSeconds;
+    final textStyle = context
+        .appTypography(AppFontSet.title)
+        .textStyle
+        .copyWith(fontWeight: FontWeight.w600);
+    final timeColor = urgent
+        ? context.appColor(AppColorSet.danger)
+        : context.appColor(AppColorSet.textPrimary);
+    final radius = context.appShape(AppShapeSet.radiusSm);
 
     return Column(
       children: [
         Row(
           children: [
-            Text(
-              l10n.gameHeaderScore(data.score),
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(l10n.gameHeaderScore(data.score), style: textStyle),
             const Spacer(),
             if (data.playing && urgent)
               SizedBox(
-                width: _Constants.heartIconSize,
-                height: _Constants.heartIconSize,
+                width: AppSpacing.xl + AppSpacing.sm,
+                height: AppSpacing.xl + AppSpacing.sm,
                 child: LottieHelper.network(
                   LottieHelper.heartBeat,
-                  width: _Constants.heartIconSize,
-                  height: _Constants.heartIconSize,
+                  width: AppSpacing.xl + AppSpacing.sm,
+                  height: AppSpacing.xl + AppSpacing.sm,
                 ),
               ),
             Text(
               l10n.gameHeaderTime(data.timeLeft),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: urgent ? theme.colors.destructive : null,
-              ),
+              style: textStyle.copyWith(color: timeColor),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: AppSpacing.sm),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(radius),
           child: SizedBox(
             height: _Constants.progressHeight,
             child: Stack(
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: theme.colors.muted,
-                    borderRadius: BorderRadius.circular(4),
+                    color: context.appColor(AppColorSet.fillNeutral),
+                    borderRadius: BorderRadius.circular(radius),
                   ),
                 ),
                 FractionallySizedBox(
                   alignment: Alignment.centerLeft,
-                  widthFactor: data.timeLeft / data.totalTime,
+                  widthFactor: (data.timeLeft / data.totalTime).clamp(0.0, 1.0),
                   child: Container(
                     decoration: BoxDecoration(
                       color: urgent
-                          ? theme.colors.destructive
-                          : theme.colors.primary,
-                      borderRadius: BorderRadius.circular(4),
+                          ? context.appColor(AppColorSet.danger)
+                          : context.appColor(AppColorSet.fillPrimary),
+                      borderRadius: BorderRadius.circular(radius),
                     ),
                   ),
                 ),
@@ -99,6 +100,5 @@ class GameHeader extends StatelessWidget {
 
 abstract class _Constants {
   static const int urgentTimeSeconds = 10;
-  static const double heartIconSize = 36;
   static const double progressHeight = 6;
 }

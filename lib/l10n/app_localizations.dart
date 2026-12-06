@@ -434,6 +434,60 @@ abstract class AppLocalizations {
   /// **'发送失败，请重试'**
   String get chatSendFailed;
 
+  /// No description provided for @chatConnectionConnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接正常'**
+  String get chatConnectionConnected;
+
+  /// No description provided for @chatConnectionDisconnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接已断开'**
+  String get chatConnectionDisconnected;
+
+  /// No description provided for @chatQuickHello.
+  ///
+  /// In zh, this message translates to:
+  /// **'你好'**
+  String get chatQuickHello;
+
+  /// No description provided for @chatQuickEmoji.
+  ///
+  /// In zh, this message translates to:
+  /// **'哈哈'**
+  String get chatQuickEmoji;
+
+  /// No description provided for @chatQuickThanks.
+  ///
+  /// In zh, this message translates to:
+  /// **'谢谢'**
+  String get chatQuickThanks;
+
+  /// No description provided for @chatAiSummaryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息速览'**
+  String get chatAiSummaryTitle;
+
+  /// No description provided for @chatSessionsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'会话列表'**
+  String get chatSessionsTitle;
+
+  /// No description provided for @chatAiSummaryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 摘要加载失败: {error}'**
+  String chatAiSummaryFailed(String error);
+
+  /// No description provided for @chatSessionsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'会话列表加载失败: {error}'**
+  String chatSessionsFailed(String error);
+
   /// No description provided for @gameTitle.
   ///
   /// In zh, this message translates to:
@@ -698,6 +752,54 @@ abstract class AppLocalizations {
   /// **'上传头像失败'**
   String get profileAvatarUploadFailed;
 
+  /// No description provided for @profileAchievementTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的成就'**
+  String get profileAchievementTitle;
+
+  /// No description provided for @profileLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'等级 {level}'**
+  String profileLevel(int level);
+
+  /// No description provided for @profileBestScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'最高分 {score}'**
+  String profileBestScore(int score);
+
+  /// No description provided for @profileRank.
+  ///
+  /// In zh, this message translates to:
+  /// **'排名 {rank}'**
+  String profileRank(int rank);
+
+  /// No description provided for @profileNotifications.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知 {count}'**
+  String profileNotifications(int count);
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题模式'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In zh, this message translates to:
+  /// **'浅色'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In zh, this message translates to:
+  /// **'深色'**
+  String get settingsThemeDark;
+
   /// No description provided for @tabChat.
   ///
   /// In zh, this message translates to:
@@ -841,6 +943,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'领取任务'**
   String get welfareClaimTask;
+
+  /// No description provided for @welfareTaskClaimed.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务已领取，积分稍后到账'**
+  String get welfareTaskClaimed;
 
   /// No description provided for @welfareCoinCaption.
   ///
