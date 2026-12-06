@@ -85,8 +85,10 @@ class _ChatViewState extends State<ChatView> {
                 final dialogContext = context;
                 await controller.loadAiSummary();
                 if (!dialogContext.mounted) return;
-                final summary =
-                    dialogContext.read<ChatController>().state.aiSummary;
+                final summary = dialogContext
+                    .read<ChatController>()
+                    .state
+                    .aiSummary;
                 if (summary == null) return;
                 showFDialog(
                   context: dialogContext,
@@ -113,22 +115,28 @@ class _ChatViewState extends State<ChatView> {
                 final dialogContext = context;
                 await controller.loadSessions();
                 if (!dialogContext.mounted) return;
-                final sessions = dialogContext.read<ChatController>().state.sessions;
+                final sessions = dialogContext
+                    .read<ChatController>()
+                    .state
+                    .sessions;
                 showFDialog(
                   context: dialogContext,
                   builder: (ctx, style, animation) => FDialog(
                     title: Text(l10n.chatSessionsTitle),
                     body: SizedBox(
                       width: double.maxFinite,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: sessions.length,
-                        itemBuilder: (_, i) => ListTile(
-                          title: Text(sessions[i].username),
-                          subtitle: Text(sessions[i].lastMessage),
-                          trailing: sessions[i].unread > 0
-                              ? AppBadge(label: '${sessions[i].unread}')
-                              : null,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: sessions.length,
+                          itemBuilder: (_, i) => ListTile(
+                            title: Text(sessions[i].username),
+                            subtitle: Text(sessions[i].lastMessage),
+                            trailing: sessions[i].unread > 0
+                                ? AppBadge(label: '${sessions[i].unread}')
+                                : null,
+                          ),
                         ),
                       ),
                     ),
