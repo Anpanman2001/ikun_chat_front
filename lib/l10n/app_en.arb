@@ -71,6 +71,7 @@
   "chatQuickThanks": "Thanks",
   "chatAiSummaryTitle": "Quick Summary",
   "chatSessionsTitle": "Sessions",
+  "chatInsightUnavailable": "Temporarily unavailable. Please try again later.",
   "chatAiSummaryFailed": "Failed to load summary: {error}",
   "@chatAiSummaryFailed": { "placeholders": { "error": { "type": "String" } } },
   "chatSessionsFailed": "Failed to load sessions: {error}",

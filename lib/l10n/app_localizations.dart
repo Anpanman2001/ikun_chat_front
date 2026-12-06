@@ -476,6 +476,12 @@ abstract class AppLocalizations {
   /// **'会话列表'**
   String get chatSessionsTitle;
 
+  /// No description provided for @chatInsightUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'该功能暂不可用，请稍后再试'**
+  String get chatInsightUnavailable;
+
   /// No description provided for @chatAiSummaryFailed.
   ///
   /// In zh, this message translates to:

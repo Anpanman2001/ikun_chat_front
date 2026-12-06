@@ -164,6 +164,13 @@ class ChatController extends ChangeNotifier {
     }
   }
 
+  String _insightErrorMessage(Object error, String Function(String) detail) {
+    if (error is InsightException && error.statusCode == 404) {
+      return AppL10n.require.chatInsightUnavailable;
+    }
+    return detail('$error');
+  }
+
   Future<void> loadAiSummary() async {
     try {
       final summary = await _insightRepository.fetchAiSummary();
@@ -173,7 +180,10 @@ class ChatController extends ChangeNotifier {
     } catch (e) {
       if (_disposed) return;
       _state = _state.copyWith(
-        actionError: AppL10n.require.chatAiSummaryFailed('$e'),
+        actionError: _insightErrorMessage(
+          e,
+          AppL10n.require.chatAiSummaryFailed,
+        ),
       );
       notifyListeners();
     }
@@ -188,7 +198,10 @@ class ChatController extends ChangeNotifier {
     } catch (e) {
       if (_disposed) return;
       _state = _state.copyWith(
-        actionError: AppL10n.require.chatSessionsFailed('$e'),
+        actionError: _insightErrorMessage(
+          e,
+          AppL10n.require.chatSessionsFailed,
+        ),
       );
       notifyListeners();
     }

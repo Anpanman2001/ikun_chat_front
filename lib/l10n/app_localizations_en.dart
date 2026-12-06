@@ -211,6 +211,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSessionsTitle => 'Sessions';
 
   @override
+  String get chatInsightUnavailable =>
+      'Temporarily unavailable. Please try again later.';
+
+  @override
   String chatAiSummaryFailed(String error) {
     return 'Failed to load summary: $error';
   }

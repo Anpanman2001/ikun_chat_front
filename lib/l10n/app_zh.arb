@@ -71,6 +71,7 @@
   "chatQuickThanks": "谢谢",
   "chatAiSummaryTitle": "消息速览",
   "chatSessionsTitle": "会话列表",
+  "chatInsightUnavailable": "该功能暂不可用，请稍后再试",
   "chatAiSummaryFailed": "AI 摘要加载失败: {error}",
   "@chatAiSummaryFailed": { "placeholders": { "error": { "type": "String" } } },
   "chatSessionsFailed": "会话列表加载失败: {error}",

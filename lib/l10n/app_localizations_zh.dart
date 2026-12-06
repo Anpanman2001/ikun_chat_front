@@ -204,6 +204,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatSessionsTitle => '会话列表';
 
   @override
+  String get chatInsightUnavailable => '该功能暂不可用，请稍后再试';
+
+  @override
   String chatAiSummaryFailed(String error) {
     return 'AI 摘要加载失败: $error';
   }

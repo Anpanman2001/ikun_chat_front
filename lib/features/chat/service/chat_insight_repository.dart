@@ -1,6 +1,17 @@
 import '../../../core/network/api_client.dart';
 import '../model/chat_insight.dart';
 
+/// 聊天洞察接口异常，携带 HTTP 状态码以便上层区分 404。
+class InsightException implements Exception {
+  const InsightException(this.message, this.statusCode);
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
 /// 聊天洞察接口：AI 摘要与会话列表。
 class ChatInsightRepository {
   ChatInsightRepository({ApiClient? apiClient})
@@ -15,7 +26,8 @@ class ChatInsightRepository {
     );
     return result.when(
       success: (data) => data,
-      failure: (_, message) => throw Exception(message),
+      failure: (statusCode, message) =>
+          throw InsightException(message, statusCode),
     );
   }
 
@@ -28,7 +40,8 @@ class ChatInsightRepository {
     );
     return result.when(
       success: (data) => data,
-      failure: (_, message) => throw Exception(message),
+      failure: (statusCode, message) =>
+          throw InsightException(message, statusCode),
     );
   }
 }
