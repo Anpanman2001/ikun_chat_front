@@ -15,30 +15,49 @@ E:\SDK\PostgreSQL\bin\pg_ctl.exe -D E:\SDK\PostgreSQL\data stop
 
 # 2. 启动后端（Java 21 + Spring Boot 微服务，端口仍为 3000）
 
-后端已拆为微服务架构：Spring Cloud Gateway（3000 统一入口）+ 4 个业务服务。前端仍只连 `http://localhost:3000`，无需改动。
+后端已拆为微服务架构：Spring Cloud Gateway（3000 统一入口）+ 5 个业务服务。前端仍只连 `http://localhost:3000`，无需改动。
 
 ```powershell
 cd D:\WorkSpace\Flutter\chat\chat-backend-java
 mvn clean package -DskipTests
 ```
 
-启动 5 个服务（5 个终端，按顺序）：
+启动 6 个服务（6 个终端，按顺序）：
 
 ```powershell
 java -jar chat-auth-service\target\chat-auth-service-1.0.0.jar      # 3001 认证 + 内部用户 API
 java -jar chat-user-service\target\chat-user-service-1.0.0.jar     # 3002 用户资料
 java -jar chat-message-service\target\chat-message-service-1.0.0.jar # 3003 消息 + Socket.IO
 java -jar chat-game-service\target\chat-game-service-1.0.0.jar     # 3004 游戏分数
+java -jar chat-video-service\target\chat-video-service-1.0.0.jar   # 3005 视频 Feed/播放/上传
 java -jar chat-gateway\target\chat-gateway-1.0.0.jar               # 3000 统一入口
 ```
 
 开发模式可用 `mvn spring-boot:run -pl chat-auth-service` 等分别启动。
 
-模块结构：`chat-api`（DTO 契约 + `UserFeignClient`）、`chat-common`（异常/JWT 基础设施）、`chat-gateway`、`chat-auth-service`、`chat-user-service`、`chat-message-service`、`chat-game-service`。user/message/game 通过 Feign 调用 auth 服务的 `/internal/users/**`，网关按路径分发，前端 API 路径不变。接口文档见 `http://localhost:3000/swagger-ui.html`。
+模块结构：`chat-api`（DTO 契约 + `UserFeignClient`）、`chat-common`（异常/JWT 基础设施）、`chat-gateway`、`chat-auth-service`、`chat-user-service`、`chat-message-service`、`chat-game-service`、`chat-video-service`。user/message/game 通过 Feign 调用 auth 服务的 `/internal/users/**`，网关按路径分发，前端 API 路径不变。接口文档见 `http://localhost:3000/swagger-ui.html`。
 
 数据库连接、JWT 密钥、上传目录、Feign 目标地址可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`、`UPLOAD_DIR`、`AUTH_SERVICE_URL` 环境变量覆盖。JWT 密钥各服务必须一致。本机 PostgreSQL 默认用户/密码为 `postgres` / `postgres`，`DB_URL` 默认为 `jdbc:postgresql://localhost:5432/chat_app`，无需额外设置。Flyway 仅在 auth 服务开启，启动时建全部表。
 
 注意：旧的 Node.js 后端如果还占用 3000 端口，网关会因为端口冲突启动失败。先停掉旧进程，或临时改网关端口验证。
+
+后端状态自检（6 个端口都应处于监听，网关静态封面应返回 200）：
+
+```powershell
+Get-NetTCPConnection -State Listen |
+  Where-Object { $_.LocalPort -ge 3000 -and $_.LocalPort -le 3005 } |
+  Select-Object LocalPort, OwningProcess
+
+Invoke-WebRequest http://localhost:3000/videos/covers/cover-1.png
+```
+
+在 Android 模拟器内验证网关可达：
+
+```powershell
+adb shell nc -z -w 3 10.0.2.2 3000 && echo OK
+```
+
+如果 `3000` 不通，先检查网关进程；如果 `3001–3005` 缺失，说明对应微服务未启动。
 
 # 3. 启动 ngrok（固定域名，不会变）
 
@@ -60,6 +79,14 @@ Android 模拟器访问宿主机后端时，需用 `10.0.2.2` 覆盖，否则会
 ```powershell
 flutter run -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
 ```
+
+> 重要：如果用 Android Studio 的 Run/Debug 按钮启动，默认不会带 `--dart-define`，App 会继续使用默认 ngrok 地址，表现为后端已启动但聊天/视频/我的页面一直 loading。请在运行配置的 `Additional arguments` 中加入：
+>
+> ```text
+> -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
+> ```
+>
+> 或统一改用上面的命令行启动。切换地址后必须热重启（`R`）或重新启动 App，`dart-define` 是编译期注入，热重载不会生效。
 
 Android 真机请改成电脑在同一局域网的 IP，例如：
 
