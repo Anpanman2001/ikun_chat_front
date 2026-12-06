@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_controller.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
@@ -371,6 +372,65 @@ class _ProfileViewState extends State<ProfileView>
                             AppColorSet.fillNeutral,
                           ),
                           color: context.appColor(AppColorSet.fillPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.lg),
+                  AppCard(
+                    onTap: () => Navigator.of(context).pushNamed(
+                      AppRoutes.welfare,
+                      arguments: WelfareRouteArgs(userName: widget.userName),
+                    ),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: AppSpacing.xxl * 2,
+                          height: AppSpacing.xxl * 2,
+                          decoration: BoxDecoration(
+                            color: context.appColor(
+                              AppColorSet.fillPrimarySubtle,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              context.appShape(AppShapeSet.radiusMd),
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.card_giftcard,
+                            color: context.appColor(AppColorSet.fillPrimary),
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.tabWelfare,
+                                style: context
+                                    .appTypography(AppFontSet.titleSmall)
+                                    .textStyle
+                                    .copyWith(fontWeight: FontWeight.w700),
+                              ),
+                              SizedBox(height: AppSpacing.xs),
+                              Text(
+                                l10n.welfareTasksTitle,
+                                style: context
+                                    .appTypography(AppFontSet.bodySmall)
+                                    .textStyle
+                                    .copyWith(
+                                      color: context.appColor(
+                                        AppColorSet.textSecondary,
+                                      ),
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          FIcons.chevronRight,
+                          color: context.appColor(AppColorSet.textTertiary),
                         ),
                       ],
                     ),

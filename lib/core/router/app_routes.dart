@@ -5,6 +5,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String main = '/main';
+  static const String welfare = '/welfare';
 }
 
 /// 主页参数，供命名路由传递。
@@ -12,5 +13,12 @@ class MainRouteArgs {
   const MainRouteArgs({required this.userId, required this.userName});
 
   final String userId;
+  final String userName;
+}
+
+/// 福利二级页参数。
+class WelfareRouteArgs {
+  const WelfareRouteArgs({required this.userName});
+
   final String userName;
 }

@@ -7,7 +7,6 @@ import '../../../uikit/theme/app_theme_scope.dart';
 import '../../chat/page/chat_screen.dart';
 import '../../game/page/game_screen.dart';
 import '../../profile/page/profile_screen.dart';
-import '../../welfare/page/welfare_screen.dart';
 import '../controller/shell_controller.dart';
 import '../widget/shell_navigation.dart';
 
@@ -47,7 +46,6 @@ class _MainViewState extends State<MainView> {
     _pages = [
       ChatScreen(userId: widget.userId, userName: widget.userName),
       const GameScreen(),
-      WelfareScreen(userName: widget.userName),
       ProfileScreen(userName: widget.userName),
     ];
   }

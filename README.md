@@ -57,7 +57,7 @@ flutter run
 
 后端已从 Node.js/Express/MySQL 重构为 Java Spring Boot/PostgreSQL，API 路径、状态码与响应字段保持不变，前端无需修改。原 Node.js 后端 `chat-backend` 仅作对照保留，不再需要启动 MySQL。
 
-UI 已改为深紫品牌色（主色 `#6D28D9`，ForUI 使用 `FThemes.violet`），统一由 `lib/uikit/theme/` 的语义 Token 驱动。新增统一组件 `AppCard`、`AppButton`、`AppStatTile`、`AppBadge`，登录/注册/聊天/个人中心/游戏/福利页均已卡片化。新增模块：成就等级与主题中心、聊天快捷回复、AI 消息速览与会话列表、福利任务闭环、通知与排名徽标。所有 Lottie 动画已本地化到 `assets/lottie/`，不再依赖远程 CDN。
+UI 已改为深紫品牌色（主色 `#6D28D9`，ForUI 使用 `FThemes.violet`），统一由 `lib/uikit/theme/` 的语义 Token 驱动。新增统一组件 `AppCard`、`AppButton`、`AppStatTile`、`AppBadge`，登录/注册/聊天/个人中心/游戏/福利页均已卡片化。新增模块：成就等级与主题中心、聊天快捷回复、AI 消息速览与会话列表、福利任务闭环、通知与排名徽标。所有 Lottie 动画已本地化到 `assets/lottie/`，不再依赖远程 CDN。主导航现为 3 Tab（聊天/游戏/我的），福利改为“我的页”Bento 卡片入口 + 二级页 `/welfare`。
 
 新增后端接口（前端已接入）：`GET /api/messages/ai-summary`、`GET /api/messages/sessions`、`GET /api/game/stats`、`GET /api/welfare/tasks`、`GET /api/user/notifications`。
 
