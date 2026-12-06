@@ -46,12 +46,28 @@ java -jar chat-gateway\target\chat-gateway-1.0.0.jar               # 3000 统一
 ngrok http --domain=sharpener-hydrated-mammogram.ngrok-free.dev 3000
 ```
 
-# 4. 启动前端（config.dart 不用改，直接 run）
+# 4. 启动前端
+
+默认 `APP_BASE_URL` 为 ngrok 域名 `https://sharpener-hydrated-mammogram.ngrok-free.dev`，真机/桌面/Web 可直接运行：
 
 ```powershell
 cd D:\WorkSpace\Flutter\chat\chat-front
 flutter run
 ```
+
+Android 模拟器访问宿主机后端时，需用 `10.0.2.2` 覆盖，否则会出现“无法连接到服务器，请检查网络”：
+
+```powershell
+flutter run -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
+```
+
+Android 真机请改成电脑在同一局域网的 IP，例如：
+
+```powershell
+flutter run --dart-define=APP_BASE_URL=http://192.168.1.10:3000
+```
+
+`config.dart` 无需手改，所有地址都通过 `--dart-define=APP_BASE_URL=...` 注入。
 
 # 5. 说明
 
