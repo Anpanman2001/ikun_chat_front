@@ -31,6 +31,18 @@ class ChatInsightRepository {
     );
   }
 
+  Future<void> markSessionRead(int senderId) async {
+    final result = await _api.post<bool>(
+      '/api/messages/sessions/$senderId/read',
+      fromJson: (_) => true,
+    );
+    result.when(
+      success: (_) => true,
+      failure: (statusCode, message) =>
+          throw InsightException(message, statusCode),
+    );
+  }
+
   Future<List<ChatSessionSummary>> fetchSessions() async {
     final result = await _api.get<List<ChatSessionSummary>>(
       '/api/messages/sessions',

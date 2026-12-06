@@ -136,6 +136,12 @@ class _ChatViewState extends State<ChatView> {
                             trailing: sessions[i].unread > 0
                                 ? AppBadge(label: '${sessions[i].unread}')
                                 : null,
+                            onTap: () {
+                              dialogContext
+                                  .read<ChatController>()
+                                  .markSessionRead(sessions[i].userId);
+                              Navigator.of(ctx).pop();
+                            },
                           ),
                         ),
                       ),

@@ -207,6 +207,22 @@ class ChatController extends ChangeNotifier {
     }
   }
 
+  Future<void> markSessionRead(int senderId) async {
+    try {
+      await _insightRepository.markSessionRead(senderId);
+      await loadSessions();
+    } catch (e) {
+      if (_disposed) return;
+      _state = _state.copyWith(
+        actionError: _insightErrorMessage(
+          e,
+          AppL10n.require.chatSessionsFailed,
+        ),
+      );
+      notifyListeners();
+    }
+  }
+
   void clearAiSummary() => _state = _state.copyWith(aiSummary: null);
 
   void clearActionError() => _state = _state.copyWith(clearActionError: true);
