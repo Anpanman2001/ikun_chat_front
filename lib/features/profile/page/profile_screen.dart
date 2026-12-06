@@ -303,7 +303,8 @@ class _ProfileViewState extends State<ProfileView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               l10n.profileAchievementTitle,
@@ -312,25 +313,29 @@ class _ProfileViewState extends State<ProfileView>
                                   .textStyle
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
-                            const Spacer(),
-                            AppBadge(
-                              label: l10n.profileRank(state.rank),
-                              icon: Icons.bar_chart,
-                            ),
-                            SizedBox(width: AppSpacing.xs),
-                            AppBadge(
-                              label: l10n.profileNotifications(
-                                state.unreadNotifications,
-                              ),
-                              icon: Icons.notifications_none,
-                              tone: AppColorSet.info,
-                            ),
-                            SizedBox(width: AppSpacing.xs),
-                            AppBadge(
-                              label: l10n.profileLevel(
-                                controller.achievementLevel,
-                              ),
-                              icon: FIcons.trophy,
+                            SizedBox(height: AppSpacing.sm),
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xs,
+                              children: [
+                                AppBadge(
+                                  label: l10n.profileRank(state.rank),
+                                  icon: Icons.bar_chart,
+                                ),
+                                AppBadge(
+                                  label: l10n.profileNotifications(
+                                    state.unreadNotifications,
+                                  ),
+                                  icon: Icons.notifications_none,
+                                  tone: AppColorSet.info,
+                                ),
+                                AppBadge(
+                                  label: l10n.profileLevel(
+                                    controller.achievementLevel,
+                                  ),
+                                  icon: FIcons.trophy,
+                                ),
+                              ],
                             ),
                           ],
                         ),

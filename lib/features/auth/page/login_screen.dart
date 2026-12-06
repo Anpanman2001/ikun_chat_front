@@ -242,8 +242,9 @@ class _LoginViewState extends State<LoginView>
                       ),
                       SizedBox(height: AppSpacing.md),
 
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             l10n.loginNoAccount,

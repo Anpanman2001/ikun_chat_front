@@ -83,15 +83,18 @@ class AppButton extends StatelessWidget {
             Icon(icon, size: AppSpacing.xl, color: effectiveForeground),
             SizedBox(width: AppSpacing.sm),
           ],
-          Text(
-            label,
-            style: context
-                .appTypography(AppFontSet.label)
-                .textStyle
-                .copyWith(
-                  color: effectiveForeground,
-                  fontWeight: FontWeight.w600,
-                ),
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: context
+                  .appTypography(AppFontSet.label)
+                  .textStyle
+                  .copyWith(
+                    color: effectiveForeground,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
           ),
         ],
       ),

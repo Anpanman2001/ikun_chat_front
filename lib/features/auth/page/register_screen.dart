@@ -212,8 +212,9 @@ class _RegisterViewState extends State<RegisterView>
                   ),
                   SizedBox(height: AppSpacing.md),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         l10n.registerHasAccount,
