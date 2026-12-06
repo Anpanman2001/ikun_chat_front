@@ -13,25 +13,32 @@ E:\SDK\PostgreSQL\bin\pg_ctl.exe -D E:\SDK\PostgreSQL\data status
 E:\SDK\PostgreSQL\bin\pg_ctl.exe -D E:\SDK\PostgreSQL\data stop
 ```
 
-# 2. 启动后端（Java 21 + Spring Boot，端口仍为 3000）
+# 2. 启动后端（Java 21 + Spring Boot 微服务，端口仍为 3000）
+
+后端已拆为微服务架构：Spring Cloud Gateway（3000 统一入口）+ 4 个业务服务。前端仍只连 `http://localhost:3000`，无需改动。
 
 ```powershell
 cd D:\WorkSpace\Flutter\chat\chat-backend-java
-mvn clean package
-java -jar chat-server\target\chat-server-1.0.0.jar
+mvn clean package -DskipTests
 ```
 
-开发模式可直接运行：
+启动 5 个服务（5 个终端，按顺序）：
 
 ```powershell
-mvn spring-boot:run -pl chat-server
+java -jar chat-auth-service\target\chat-auth-service-1.0.0.jar      # 3001 认证 + 内部用户 API
+java -jar chat-user-service\target\chat-user-service-1.0.0.jar     # 3002 用户资料
+java -jar chat-message-service\target\chat-message-service-1.0.0.jar # 3003 消息 + Socket.IO
+java -jar chat-game-service\target\chat-game-service-1.0.0.jar     # 3004 游戏分数
+java -jar chat-gateway\target\chat-gateway-1.0.0.jar               # 3000 统一入口
 ```
 
-后端为 Maven 三模块结构：`chat-api`（DTO 契约）、`chat-common`（异常/JWT 等基础设施）、`chat-server`（可执行服务），DDD 四层分包。启动后接口文档见 `http://localhost:3000/swagger-ui.html`（OpenAPI JSON 在 `/v3/api-docs`）。
+开发模式可用 `mvn spring-boot:run -pl chat-auth-service` 等分别启动。
 
-数据库连接、JWT 密钥、上传目录可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`、`UPLOAD_DIR` 环境变量覆盖。本机 PostgreSQL 默认用户/密码为 `postgres` / `postgres`，`DB_URL` 默认为 `jdbc:postgresql://localhost:5432/chat_app`，无需额外设置。
+模块结构：`chat-api`（DTO 契约 + `UserFeignClient`）、`chat-common`（异常/JWT 基础设施）、`chat-gateway`、`chat-auth-service`、`chat-user-service`、`chat-message-service`、`chat-game-service`。user/message/game 通过 Feign 调用 auth 服务的 `/internal/users/**`，网关按路径分发，前端 API 路径不变。接口文档见 `http://localhost:3000/swagger-ui.html`。
 
-注意：旧的 Node.js 后端如果还占用 3000 端口，Java 后端会因为端口冲突启动失败。先停掉旧进程，或临时用 `SERVER_PORT=3001` 启动验证。
+数据库连接、JWT 密钥、上传目录、Feign 目标地址可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD`、`JWT_SECRET`、`UPLOAD_DIR`、`AUTH_SERVICE_URL` 环境变量覆盖。JWT 密钥各服务必须一致。本机 PostgreSQL 默认用户/密码为 `postgres` / `postgres`，`DB_URL` 默认为 `jdbc:postgresql://localhost:5432/chat_app`，无需额外设置。Flyway 仅在 auth 服务开启，启动时建全部表。
+
+注意：旧的 Node.js 后端如果还占用 3000 端口，网关会因为端口冲突启动失败。先停掉旧进程，或临时改网关端口验证。
 
 # 3. 启动 ngrok（固定域名，不会变）
 
