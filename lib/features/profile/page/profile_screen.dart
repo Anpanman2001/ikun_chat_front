@@ -50,6 +50,7 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _avatarController;
+  TextEditingController? _nicknameController;
 
   @override
   void initState() {
@@ -63,6 +64,7 @@ class _ProfileViewState extends State<ProfileView>
   @override
   void dispose() {
     _avatarController.dispose();
+    _nicknameController?.dispose();
     super.dispose();
   }
 
@@ -92,18 +94,22 @@ class _ProfileViewState extends State<ProfileView>
   Future<void> _editNickname() async {
     final l10n = AppLocalizations.of(context);
     final controller = context.read<ProfileController>();
-    final input = TextEditingController(
+    _nicknameController?.dispose();
+    final input = _nicknameController = TextEditingController(
       text: controller.state.profile?.nickname ?? '',
     );
     final result = await showFDialog<String>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
         title: Text(l10n.profileEditNicknameTitle),
-        body: FTextField(
-          control: FTextFieldControl.managed(controller: input),
-          hint: l10n.profileNicknameHint,
-          maxLength: _Constants.nicknameMaxLength,
-          autofocus: true,
+        body: SizedBox(
+          width: double.maxFinite,
+          child: FTextField(
+            control: FTextFieldControl.managed(controller: input),
+            hint: l10n.profileNicknameHint,
+            maxLength: _Constants.nicknameMaxLength,
+            maxLines: 1,
+          ),
         ),
         actions: [
           FButton(
@@ -118,7 +124,6 @@ class _ProfileViewState extends State<ProfileView>
         ],
       ),
     );
-    input.dispose();
 
     if (result == null || result.isEmpty || !mounted) return;
     if (result.length < _Constants.nicknameMinLength ||
