@@ -12,6 +12,7 @@ import 'features/auth/service/auth_service.dart';
 import 'features/auth/page/login_screen.dart';
 import 'features/auth/page/register_screen.dart';
 import 'features/shell/page/main_screen.dart';
+import 'features/video/page/video_player_screen.dart';
 import 'features/welfare/page/welfare_screen.dart';
 import 'uikit/theme/app_theme_controller.dart';
 import 'uikit/theme/app_theme_scope.dart';
@@ -61,6 +62,12 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
       return MaterialPageRoute(
         settings: settings,
         builder: (_) => WelfareScreen(userName: args.userName),
+      );
+    case AppRoutes.videoPlayer:
+      final args = settings.arguments as VideoPlayerRouteArgs;
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => VideoPlayerScreen(video: args.video),
       );
     default:
       return null;

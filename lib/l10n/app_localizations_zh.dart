@@ -415,6 +415,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabProfile => '我的';
 
   @override
+  String get tabVideo => '视频';
+
+  @override
+  String get videoSearchHint => '搜索视频';
+
+  @override
+  String get videoCategoryRecommend => '推荐';
+
+  @override
+  String get videoCategoryHot => '热门';
+
+  @override
+  String get videoCategoryGame => '游戏';
+
+  @override
+  String get videoCategoryLife => '生活';
+
+  @override
+  String videoPlayCount(String count) {
+    return '$count播放';
+  }
+
+  @override
+  String videoDanmakuCount(String count) {
+    return '$count弹幕';
+  }
+
+  @override
+  String get videoLoadFailed => '视频列表加载失败';
+
+  @override
+  String get videoRetry => '重试';
+
+  @override
+  String get videoPlayerTitle => '视频播放';
+
+  @override
   String get welfarePrizeListHint => '有机会刮出以下奖品';
 
   @override

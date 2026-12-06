@@ -6,6 +6,8 @@ class AppRoutes {
   static const String register = '/register';
   static const String main = '/main';
   static const String welfare = '/welfare';
+  static const String videoFeed = '/video-feed';
+  static const String videoPlayer = '/video-player';
 }
 
 /// 主页参数，供命名路由传递。

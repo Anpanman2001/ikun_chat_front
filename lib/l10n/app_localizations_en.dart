@@ -423,6 +423,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
+  String get tabVideo => 'Video';
+
+  @override
+  String get videoSearchHint => 'Search videos';
+
+  @override
+  String get videoCategoryRecommend => 'For You';
+
+  @override
+  String get videoCategoryHot => 'Trending';
+
+  @override
+  String get videoCategoryGame => 'Gaming';
+
+  @override
+  String get videoCategoryLife => 'Life';
+
+  @override
+  String videoPlayCount(String count) {
+    return '$count plays';
+  }
+
+  @override
+  String videoDanmakuCount(String count) {
+    return '$count danmaku';
+  }
+
+  @override
+  String get videoLoadFailed => 'Failed to load videos';
+
+  @override
+  String get videoRetry => 'Retry';
+
+  @override
+  String get videoPlayerTitle => 'Video';
+
+  @override
   String get welfarePrizeListHint => 'You might win these prizes';
 
   @override

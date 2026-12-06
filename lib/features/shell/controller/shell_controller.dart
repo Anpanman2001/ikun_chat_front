@@ -29,13 +29,17 @@ class ShellController extends ChangeNotifier {
           label: l10n.tabChat,
         ),
         ShellNavigationItemData(icon: FIcons.gamepad2, label: l10n.tabGame),
+        ShellNavigationItemData(
+          icon: Icons.play_circle_outline,
+          label: l10n.tabVideo,
+        ),
         ShellNavigationItemData(icon: FIcons.user, label: l10n.tabProfile),
       ],
     );
   }
 
   void changeTab(int index) {
-    if (index == _state.currentIndex || index < 0 || index > 2) return;
+    if (index == _state.currentIndex || index < 0 || index > 3) return;
     _state = _state.copyWith(currentIndex: index);
     notifyListeners();
   }

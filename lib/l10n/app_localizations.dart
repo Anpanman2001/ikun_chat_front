@@ -830,6 +830,72 @@ abstract class AppLocalizations {
   /// **'我的'**
   String get tabProfile;
 
+  /// No description provided for @tabVideo.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频'**
+  String get tabVideo;
+
+  /// No description provided for @videoSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索视频'**
+  String get videoSearchHint;
+
+  /// No description provided for @videoCategoryRecommend.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐'**
+  String get videoCategoryRecommend;
+
+  /// No description provided for @videoCategoryHot.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门'**
+  String get videoCategoryHot;
+
+  /// No description provided for @videoCategoryGame.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏'**
+  String get videoCategoryGame;
+
+  /// No description provided for @videoCategoryLife.
+  ///
+  /// In zh, this message translates to:
+  /// **'生活'**
+  String get videoCategoryLife;
+
+  /// No description provided for @videoPlayCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}播放'**
+  String videoPlayCount(String count);
+
+  /// No description provided for @videoDanmakuCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}弹幕'**
+  String videoDanmakuCount(String count);
+
+  /// No description provided for @videoLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频列表加载失败'**
+  String get videoLoadFailed;
+
+  /// No description provided for @videoRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get videoRetry;
+
+  /// No description provided for @videoPlayerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频播放'**
+  String get videoPlayerTitle;
+
   /// No description provided for @welfarePrizeListHint.
   ///
   /// In zh, this message translates to:

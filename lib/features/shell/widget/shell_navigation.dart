@@ -10,10 +10,7 @@ class ShellNavigationData {
 }
 
 class ShellNavigationItemData {
-  const ShellNavigationItemData({
-    required this.icon,
-    required this.label,
-  });
+  const ShellNavigationItemData({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -21,7 +18,11 @@ class ShellNavigationItemData {
 
 /// 纯展示组件：底部导航。
 class ShellNavigation extends StatelessWidget {
-  const ShellNavigation({super.key, required this.data, required this.onChange});
+  const ShellNavigation({
+    super.key,
+    required this.data,
+    required this.onChange,
+  });
 
   final ShellNavigationData data;
   final ValueChanged<int> onChange;
