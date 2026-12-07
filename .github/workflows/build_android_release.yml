@@ -2,9 +2,17 @@ name: build-android-release
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        type: string
   push:
     tags:
       - 'v*'
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
 
 jobs:
   build:
@@ -13,13 +21,35 @@ jobs:
       contents: write
 
     steps:
+      - name: Validate release tag
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in
+            v*) ;;
+            *) echo "::error::Release tag must start with 'v' (e.g. v1.0.0)"; exit 1 ;;
+          esac
+          case "$RELEASE_TAG" in
+            */*) echo "::error::Release tag must not contain '/'"; exit 1 ;;
+          esac
+
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref }}
 
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.7'
           channel: stable
           cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build debug APK gate
+        run: flutter build apk --debug
 
       - name: Decode Android keystore
         env:
@@ -44,15 +74,12 @@ jobs:
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
             "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" "$(pwd)/android/app/upload-keystore.jks" > android/key.properties
 
-      - name: Get dependencies
-        run: flutter pub get
-
       - name: Build release APK
         run: flutter build apk --release
 
       - name: Rename APK with version tag
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/chatfront-${GITHUB_REF_NAME}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/chatfront-${RELEASE_TAG}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -64,5 +91,6 @@ jobs:
       - name: Attach APK to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/chatfront-${{ github.ref_name }}.apk
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: build/app/outputs/flutter-apk/chatfront-${{ env.RELEASE_TAG }}.apk
           generate_release_notes: true

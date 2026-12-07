@@ -35,6 +35,8 @@ class GameController extends ChangeNotifier {
   int _moleIntervalMs = 1500;
   bool _bgmPlaying = false;
   bool _submitting = false;
+  bool _active = true;
+  bool _gameSuspended = false;
   bool _disposed = false;
 
   GameState _state = const GameState();
@@ -80,6 +82,31 @@ class GameController extends ChangeNotifier {
     notifyListeners();
 
     _playBgm();
+    _startCountdown();
+    _scheduleMole();
+  }
+
+  void setActive(bool active) {
+    if (_disposed || active == _active) return;
+    _active = active;
+    if (!active) {
+      if (!_state.playing) return;
+      _gameSuspended = true;
+      _timer?.cancel();
+      _moleTimer?.cancel();
+      _popupTimer?.cancel();
+      _comboTimer?.cancel();
+      _stopBgm();
+      return;
+    }
+    if (!_gameSuspended || !_state.playing) return;
+    _gameSuspended = false;
+    _startCountdown();
+    _scheduleMole();
+    _playBgm();
+  }
+
+  void _startCountdown() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!_state.playing) return;
@@ -91,7 +118,6 @@ class GameController extends ChangeNotifier {
         notifyListeners();
       }
     });
-    _scheduleMole();
   }
 
   void whack(int hole) {
@@ -99,7 +125,12 @@ class GameController extends ChangeNotifier {
 
     _combo++;
     final points =
-        pointsPerHit * (_combo >= 10 ? 3 : _combo >= 5 ? 2 : 1);
+        pointsPerHit *
+        (_combo >= 10
+            ? 3
+            : _combo >= 5
+            ? 2
+            : 1);
     final moleStates = [..._state.moleStates]..[hole] = 3;
     var comboDisplay = _state.comboDisplay;
 
@@ -235,6 +266,7 @@ class GameController extends ChangeNotifier {
   }
 
   void _endGame() {
+    _gameSuspended = false;
     _timer?.cancel();
     _moleTimer?.cancel();
     _stopBgm();

@@ -38,6 +38,9 @@ void _navigateToLogin() {
   });
 }
 
+Route<dynamic> _invalidArgsRoute(RouteSettings settings) =>
+    MaterialPageRoute(settings: settings, builder: (_) => const LoginScreen());
+
 Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
   switch (settings.name) {
     case AppRoutes.login:
@@ -51,20 +54,31 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
         builder: (_) => const RegisterScreen(),
       );
     case AppRoutes.main:
-      final args = settings.arguments as MainRouteArgs;
+      final args = settings.arguments;
+      if (args is! MainRouteArgs ||
+          args.userId.isEmpty ||
+          args.userName.isEmpty) {
+        return _invalidArgsRoute(settings);
+      }
       return MaterialPageRoute(
         settings: settings,
         builder: (_) =>
             MainScreen(userId: args.userId, userName: args.userName),
       );
     case AppRoutes.welfare:
-      final args = settings.arguments as WelfareRouteArgs;
+      final args = settings.arguments;
+      if (args is! WelfareRouteArgs || args.userName.isEmpty) {
+        return _invalidArgsRoute(settings);
+      }
       return MaterialPageRoute(
         settings: settings,
         builder: (_) => WelfareScreen(userName: args.userName),
       );
     case AppRoutes.videoPlayer:
-      final args = settings.arguments as VideoPlayerRouteArgs;
+      final args = settings.arguments;
+      if (args is! VideoPlayerRouteArgs) {
+        return _invalidArgsRoute(settings);
+      }
       return MaterialPageRoute(
         settings: settings,
         builder: (_) => VideoPlayerScreen(video: args.video),

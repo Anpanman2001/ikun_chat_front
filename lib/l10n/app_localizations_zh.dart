@@ -529,6 +529,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welfareTaskClaimed => '任务已领取，积分稍后到账';
 
   @override
+  String get welfareTaskClaimedShort => '已领取';
+
+  @override
+  String welfareTaskClaimFailedDetail(String error) {
+    return '任务领取失败：$error';
+  }
+
+  @override
+  String get welfareStreakCompleted => '已连续抽奖7天，额外抽奖机会已解锁！';
+
+  @override
   String get welfareCoinCaption => 'Blue Sky Coming';
 
   @override

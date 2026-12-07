@@ -20,4 +20,15 @@ class WelfareTaskRepository {
       failure: (_, message) => throw Exception(message),
     );
   }
+
+  Future<WelfareTask> claimTask(String id) async {
+    final result = await _api.post<WelfareTask>(
+      '/api/welfare/tasks/$id/claim',
+      fromJson: (json) => WelfareTask.fromJson(json as Map<String, dynamic>),
+    );
+    return result.when(
+      success: (data) => data,
+      failure: (_, message) => throw Exception(message),
+    );
+  }
 }

@@ -10,6 +10,7 @@ import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
 import '../../../utils/lottie_helper.dart';
+import '../../shell/controller/shell_controller.dart';
 import '../controller/game_controller.dart';
 import '../model/game_state.dart';
 import '../widget/game_cell.dart';
@@ -22,22 +23,33 @@ class GameScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final active = context.select<ShellController, bool>(
+      (controller) => controller.state.currentIndex == 1,
+    );
     return ChangeNotifierProvider(
       create: (_) => GameController(),
-      child: const GameView(),
+      child: GameView(active: active),
     );
   }
 }
 
 /// 游戏页视图：只读 State / ViewModel，负责渲染与弹窗。
 class GameView extends StatefulWidget {
-  const GameView({super.key});
+  const GameView({super.key, required this.active});
+
+  final bool active;
 
   @override
   State<GameView> createState() => _GameViewState();
 }
 
 class _GameViewState extends State<GameView> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    context.read<GameController>().setActive(widget.active);
+  }
+
   void _syncState(GameState state) {
     if (!state.gameOver && state.notice == null && state.actionError == null) {
       return;
@@ -72,7 +84,7 @@ class _GameViewState extends State<GameView> {
     final score = controller.state.score;
     final bestScore = controller.state.bestScore;
 
-    showFDialog(
+    showFDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx, style, animation) => FDialog(
@@ -134,7 +146,7 @@ class _GameViewState extends State<GameView> {
 
   void _showLeaderboard() {
     if (!mounted) return;
-    showFDialog(
+    showFDialog<void>(
       context: context,
       builder: (ctx, style, animation) => const LeaderboardDialog(),
     );

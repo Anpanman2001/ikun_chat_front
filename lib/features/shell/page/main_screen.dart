@@ -11,6 +11,9 @@ import '../../video/page/video_feed_screen.dart';
 import '../controller/shell_controller.dart';
 import '../widget/shell_navigation.dart';
 
+/// Shell 是唯一的组合层例外：允许直接依赖各 feature 的页面入口，
+/// 业务页面之间仍禁止互相 import，跨页交互统一由 Shell/路由层转发。
+///
 /// 主页入口：注入 Shell Controller。
 class MainScreen extends StatelessWidget {
   final String userId;
@@ -48,7 +51,7 @@ class _MainViewState extends State<MainView> {
       ChatScreen(userId: widget.userId, userName: widget.userName),
       const GameScreen(),
       const VideoFeedScreen(),
-      ProfileScreen(userName: widget.userName),
+      ProfileScreen(userName: widget.userName, sessionUserId: widget.userId),
     ];
   }
 
@@ -57,7 +60,7 @@ class _MainViewState extends State<MainView> {
     final controller = context.watch<ShellController>();
 
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       body: FScaffold(
         footer: ShellNavigation(
           data: controller.navigationData,

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+
 import 'package:image_picker/image_picker.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
@@ -12,6 +13,7 @@ import '../../../core/localization/app_l10n.dart';
 import '../../../core/network/unauthorized_exception.dart';
 import '../../../core/notification/notification_service.dart';
 import '../../../core/state/auth_controller.dart';
+import '../../../core/utils/app_logger.dart';
 import '../model/chat_state.dart';
 import '../service/chat_insight_repository.dart';
 import '../service/chat_repository.dart';
@@ -34,13 +36,10 @@ class ChatController extends ChangeNotifier {
        _auth = auth ?? AuthController.instance,
        _imagePicker = imagePicker ?? ImagePicker(),
        _uuid = uuid ?? const Uuid() {
-    _currentUser = _buildCurrentUser();
     _auth.addListener(_onAuthChanged);
   }
 
   void _onAuthChanged() {
-    if (_disposed) return;
-    _currentUser = _buildCurrentUser();
     notifyListeners();
   }
 
@@ -55,8 +54,9 @@ class ChatController extends ChangeNotifier {
   final Set<String> _seenIds = {};
   io.Socket? _socket;
   Timer? _pollTimer;
+  bool _polling = false;
+  bool _pollInFlight = false;
   DateTime? _lastSocketErrorLog;
-  late final types.User _currentUser;
   bool _disposed = false;
 
   ChatState _state = const ChatState();
@@ -71,7 +71,7 @@ class ChatController extends ChangeNotifier {
   // ViewModel
   // ---------------------------------------------------------------------------
 
-  types.User get currentUser => _currentUser;
+  types.User get currentUser => _buildCurrentUser();
 
   ChatComposerData get composerData => ChatComposerData(
     isUploading: _state.isUploading,
@@ -90,8 +90,8 @@ class ChatController extends ChangeNotifier {
 
   Future<void> initialize() async {
     await _loadMessages();
+    if (_disposed) return;
     _connectSocket();
-    _startPolling();
     _state = _state.copyWith(initialized: true);
     notifyListeners();
   }
@@ -100,6 +100,7 @@ class ChatController extends ChangeNotifier {
     _state = _state.copyWith(clearError: true);
     notifyListeners();
     await _loadMessages();
+    if (_disposed) return;
     if (_socket != null && !_socket!.connected) _socket!.connect();
   }
 
@@ -110,7 +111,7 @@ class ChatController extends ChangeNotifier {
     final tempId = _uuid.v4();
     _addLocal(
       types.TextMessage(
-        author: _currentUser,
+        author: currentUser,
         createdAt: DateTime.now().millisecondsSinceEpoch,
         id: tempId,
         text: trimmed,
@@ -140,7 +141,7 @@ class ChatController extends ChangeNotifier {
     final size = await File(picked.path).length();
     _addLocal(
       types.ImageMessage(
-        author: _currentUser,
+        author: currentUser,
         createdAt: DateTime.now().millisecondsSinceEpoch,
         id: tempId,
         uri: picked.path,
@@ -156,7 +157,7 @@ class ChatController extends ChangeNotifier {
       final serverMessage = await _repository.sendMessage(imageUrl: imageUrl);
       _replaceLocal(tempId)(serverMessage);
     } catch (e) {
-      debugPrint('图片上传失败: $e');
+      AppLogger.error('ChatUpload', '图片上传失败', e);
       _handleSendFailure(tempId, e, isImage: true);
     } finally {
       _state = _state.copyWith(isUploading: false);
@@ -180,6 +181,7 @@ class ChatController extends ChangeNotifier {
     } catch (e) {
       if (_disposed) return;
       _state = _state.copyWith(
+        clearAiSummary: true,
         actionError: _insightErrorMessage(
           e,
           AppL10n.require.chatAiSummaryFailed,
@@ -223,7 +225,10 @@ class ChatController extends ChangeNotifier {
     }
   }
 
-  void clearAiSummary() => _state = _state.copyWith(aiSummary: null);
+  void clearAiSummary() {
+    _state = _state.copyWith(clearAiSummary: true);
+    notifyListeners();
+  }
 
   void clearActionError() => _state = _state.copyWith(clearActionError: true);
 
@@ -254,7 +259,7 @@ class ChatController extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       if (e is UnauthorizedException) return;
-      debugPrint('加载消息失败: $e');
+      AppLogger.error('ChatLoad', '加载消息失败', e);
       if (_state.messages.isEmpty) {
         _state = _state.copyWith(errorMessage: AppL10n.require.chatLoadError);
         notifyListeners();
@@ -265,20 +270,44 @@ class ChatController extends ChangeNotifier {
   void _connectSocket() {
     _socket = io.io(ChatRepository.wsUrl);
     _socket!.onConnect((_) {
+      if (_disposed) return;
+      _stopPolling();
       _state = _state.copyWith(connected: true);
       notifyListeners();
     });
     _socket!.onConnectError((err) {
-      _logSocketErrorThrottled(err);
+      if (_disposed) return;
+      _logSocketErrorThrottled(err.toString());
+      _startPolling();
     });
     _socket!.on('new_message', (data) {
-      if (data != null) _addIncomingMessage(data);
+      if (_disposed || data == null) return;
+      _addIncomingMessage(data);
     });
     _socket!.onDisconnect((_) {
+      if (_disposed) return;
       _state = _state.copyWith(connected: false);
       notifyListeners();
+      _startPolling();
     });
-    _socket!.onReconnect((_) => _pollLatest());
+    _socket!.onReconnect((_) {
+      if (!_disposed) _pollLatest();
+    });
+  }
+
+  void _startPolling() {
+    if (_polling || _disposed) return;
+    _polling = true;
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: _Constants.pollIntervalSeconds),
+      (_) => _pollLatest(),
+    );
+  }
+
+  void _stopPolling() {
+    _polling = false;
+    _pollTimer?.cancel();
+    _pollTimer = null;
   }
 
   void _logSocketErrorThrottled(Object err) {
@@ -290,17 +319,12 @@ class ChatController extends ChangeNotifier {
       return;
     }
     _lastSocketErrorLog = now;
-    debugPrint('Socket 连接失败，已切换轮询兜底: $err');
-  }
-
-  void _startPolling() {
-    _pollTimer = Timer.periodic(
-      const Duration(seconds: _Constants.pollIntervalSeconds),
-      (_) => _pollLatest(),
-    );
+    AppLogger.error('ChatSocket', '连接失败，已切换轮询兜底', err);
   }
 
   Future<void> _pollLatest() async {
+    if (_pollInFlight || _disposed) return;
+    _pollInFlight = true;
     try {
       final latest = await _repository.fetchMessages();
       if (_disposed) return;
@@ -326,7 +350,13 @@ class ChatController extends ChangeNotifier {
         clearError: true,
       );
       notifyListeners();
-    } catch (_) {}
+    } catch (e) {
+      if (!_disposed && e is! UnauthorizedException) {
+        AppLogger.error('ChatPoll', '轮询最新消息失败', e);
+      }
+    } finally {
+      _pollInFlight = false;
+    }
   }
 
   void _addIncomingMessage(dynamic data) {
@@ -345,10 +375,11 @@ class ChatController extends ChangeNotifier {
       final l10n = AppL10n.require;
       NotificationService.showNotification(
         title:
-            json['sender_nickname'] ??
-            json['user_name'] ??
-            l10n.chatUnknownUser,
-        body: json['text'] ?? l10n.chatImagePlaceholder,
+            (json['sender_nickname'] ??
+                    json['user_name'] ??
+                    l10n.chatUnknownUser)
+                .toString(),
+        body: (json['text'] ?? l10n.chatImagePlaceholder).toString(),
       );
     }
   }
@@ -377,7 +408,7 @@ class ChatController extends ChangeNotifier {
 
   void _handleSendFailure(String tempId, Object e, {required bool isImage}) {
     if (_disposed || e is UnauthorizedException) return;
-    debugPrint('发送消息失败: $e');
+    AppLogger.error('ChatSend', '发送消息失败', e);
     final messages = [..._state.messages];
     final index = messages.indexWhere((m) => m.id == tempId);
     if (index != -1) {
@@ -404,7 +435,7 @@ class ChatController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _auth.removeListener(_onAuthChanged);
-    _pollTimer?.cancel();
+    _stopPolling();
     _socket?.dispose();
     super.dispose();
   }

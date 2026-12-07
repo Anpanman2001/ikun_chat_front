@@ -539,6 +539,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welfareTaskClaimed => 'Task claimed, points will arrive soon';
 
   @override
+  String get welfareTaskClaimedShort => 'Claimed';
+
+  @override
+  String welfareTaskClaimFailedDetail(String error) {
+    return 'Failed to claim task: $error';
+  }
+
+  @override
+  String get welfareStreakCompleted =>
+      '7-day streak complete! Bonus draw unlocked.';
+
+  @override
   String get welfareCoinCaption => 'Blue Sky Coming';
 
   @override

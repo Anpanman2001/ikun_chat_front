@@ -35,7 +35,9 @@ class WelfareTipBubble extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            l10n.welfareStreakHint(_Constants.streakTarget - data.streak),
+            data.streak >= _Constants.streakTarget
+                ? l10n.welfareStreakCompleted
+                : l10n.welfareStreakHint(_Constants.streakTarget - data.streak),
             style: context
                 .appTypography(AppFontSet.body)
                 .textStyle

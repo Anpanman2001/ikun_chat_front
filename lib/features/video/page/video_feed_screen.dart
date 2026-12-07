@@ -55,6 +55,7 @@ class VideoFeedView extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               child: TextField(
+                onChanged: controller.setSearch,
                 decoration: InputDecoration(
                   hintText: l10n.videoSearchHint,
                   hintStyle: context
@@ -145,10 +146,11 @@ class VideoFeedView extends StatelessWidget {
     VideoFeedState state,
     AppLocalizations l10n,
   ) {
-    if (state.loading && state.videos.isEmpty) {
+    final videos = controller.visibleVideos;
+    if (state.loading && videos.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (state.errorMessage != null && state.videos.isEmpty) {
+    if (state.errorMessage != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -167,7 +169,7 @@ class VideoFeedView extends StatelessWidget {
 
     return GridView.builder(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      itemCount: state.videos.length,
+      itemCount: videos.length,
       physics: const AlwaysScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -176,7 +178,7 @@ class VideoFeedView extends StatelessWidget {
         childAspectRatio: 0.78,
       ),
       itemBuilder: (_, index) {
-        final video = state.videos[index];
+        final video = videos[index];
         return VideoCard(
           video: video,
           onTap: () => Navigator.of(context).pushNamed(

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/utils/app_logger.dart';
 import '../model/welfare_state.dart';
 import '../model/welfare_task.dart';
 import '../service/welfare_repository.dart';
@@ -36,6 +37,7 @@ class WelfareController extends ChangeNotifier {
   final WelfareRepository _repository;
   final WelfareTaskRepository _taskRepository;
   List<WelfareTask> _remoteTasks = const [];
+  String? _loadedDate;
   bool _disposed = false;
 
   WelfareState _state = const WelfareState();
@@ -64,6 +66,8 @@ class WelfareController extends ChangeNotifier {
     streak: _state.streak,
   );
 
+  List<WelfareTask> get tasks => List.unmodifiable(_remoteTasks);
+
   List<String> get taskTitles =>
       _remoteTasks.map((task) => task.title).toList();
 
@@ -86,6 +90,12 @@ class WelfareController extends ChangeNotifier {
     await Future.wait([loadState(), _loadTasks()]);
   }
 
+  Future<void> refreshIfDateChanged() async {
+    if (_loadedDate == _today) return;
+    await loadState();
+    await _loadTasks();
+  }
+
   Future<void> _loadTasks() async {
     try {
       final tasks = await _taskRepository.fetchTasks();
@@ -93,7 +103,27 @@ class WelfareController extends ChangeNotifier {
       _remoteTasks = tasks;
       notifyListeners();
     } catch (e) {
-      debugPrint('加载福利任务失败: $e');
+      AppLogger.error('WelfareTasks', '加载福利任务失败', e);
+    }
+  }
+
+  Future<void> claimTask(WelfareTask task) async {
+    if (task.claimed) return;
+    try {
+      final claimed = await _taskRepository.claimTask(task.id);
+      if (_disposed) return;
+      _remoteTasks = [
+        for (final current in _remoteTasks)
+          current.id == claimed.id ? claimed : current,
+      ];
+      _state = _state.copyWith(notice: AppL10n.require.welfareTaskClaimed);
+      notifyListeners();
+    } catch (e) {
+      if (_disposed) return;
+      _state = _state.copyWith(
+        actionError: AppL10n.require.welfareTaskClaimFailedDetail('$e'),
+      );
+      notifyListeners();
     }
   }
 
@@ -103,7 +133,7 @@ class WelfareController extends ChangeNotifier {
       if (_disposed) return;
       _applyLoadedState(snapshot);
     } catch (e) {
-      debugPrint('加载签到数据失败: $e');
+      AppLogger.error('WelfareLoad', '加载签到数据失败', e);
       if (_disposed) return;
       _state = _state.copyWith(
         loading: false,
@@ -114,6 +144,7 @@ class WelfareController extends ChangeNotifier {
   }
 
   void _applyLoadedState(WelfareSnapshot snapshot) {
+    _loadedDate = _today;
     final hasScratched = snapshot.lastScratchDate == _today;
     String todayPrize = '';
     String todayCoin = '5';
@@ -150,6 +181,7 @@ class WelfareController extends ChangeNotifier {
       if (_disposed) return;
       final next = _repository.pickPrize();
       _state = WelfareState(
+        loading: false,
         pendingPrize: next['name']!,
         pendingIcon: next['icon']!,
         pendingCoin: next['coin']!,
@@ -158,7 +190,7 @@ class WelfareController extends ChangeNotifier {
       );
       notifyListeners();
     } catch (e) {
-      debugPrint('重置签到数据失败: $e');
+      AppLogger.error('WelfareReset', '重置签到数据失败', e);
       if (_disposed) return;
       _state = _state.copyWith(
         actionError: AppL10n.require.welfareResetFailedDetail('$e'),
@@ -216,7 +248,7 @@ class WelfareController extends ChangeNotifier {
       );
       notifyListeners();
     } catch (e) {
-      debugPrint('保存签到记录失败: $e');
+      AppLogger.error('WelfarePersist', '保存签到记录失败', e);
       if (_disposed) return;
       // 持久化失败则回滚，允许重新刮卡，避免出现"看到中奖但重启后丢失"。
       _state = _state.copyWith(

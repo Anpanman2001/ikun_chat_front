@@ -8,4 +8,7 @@ class AppSpacing {
   static const double lg = 16;
   static const double xl = 24;
   static const double xxl = 32;
+
+  /// 表单内容最大宽度，避免宽屏下输入区域被拉得过长。
+  static const double formMaxWidth = 480;
 }

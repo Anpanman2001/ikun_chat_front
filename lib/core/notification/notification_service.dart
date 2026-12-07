@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../localization/app_l10n.dart';
+import '../utils/app_logger.dart';
 
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -24,11 +25,15 @@ class NotificationService {
       importance: Importance.high,
     );
 
-    await _plugin
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.createNotificationChannel(channel);
+        >();
+    await android?.createNotificationChannel(channel);
+    final granted = await android?.requestNotificationsPermission();
+    if (granted == false) {
+      AppLogger.debug('Notification', '用户拒绝通知权限，本地通知将不可用');
+    }
 
     _initialized = true;
   }

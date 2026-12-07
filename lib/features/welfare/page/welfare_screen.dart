@@ -14,6 +14,7 @@ import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../controller/welfare_controller.dart';
 import '../model/welfare_state.dart';
+import '../model/welfare_task.dart';
 import '../widget/welfare_coin.dart';
 import '../widget/welfare_prize_dialog.dart';
 import '../widget/welfare_prize_preview.dart';
@@ -65,7 +66,7 @@ class WelfareView extends StatefulWidget {
 }
 
 class _WelfareViewState extends State<WelfareView>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   List<Color> get _particleColors => [
     context.appColor(AppColorSet.fillPrimary),
     context.appColor(AppColorSet.fillPrimaryStrong),
@@ -90,6 +91,7 @@ class _WelfareViewState extends State<WelfareView>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _handController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: _Constants.handAnimMs),
@@ -104,7 +106,14 @@ class _WelfareViewState extends State<WelfareView>
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    context.read<WelfareController>().refreshIfDateChanged();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _handController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -126,7 +135,7 @@ class _WelfareViewState extends State<WelfareView>
       if (current.prizeWon) {
         controller.clearPrizeWon();
         _scratchKey.currentState?.reveal();
-        showDialog(
+        showDialog<void>(
           context: context,
           barrierDismissible: true,
           builder: (ctx) =>
@@ -168,7 +177,7 @@ class _WelfareViewState extends State<WelfareView>
   }
 
   void _showRecords(WelfareController controller) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => WelfareRecordsDialog(records: controller.recordRows),
     );
@@ -642,19 +651,30 @@ class _WelfareViewState extends State<WelfareView>
     );
   }
 
-  void _claimTask(AppLocalizations l10n) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.welfareTaskClaimed)));
+  void _claimTask(WelfareController controller, WelfareTask task) {
+    controller.claimTask(task);
   }
 
   Widget _buildTasksSection(
     AppLocalizations l10n,
     WelfareController controller,
   ) {
-    final titles = controller.taskTitles;
-    final fallback = [l10n.welfareTaskShareL60, l10n.welfareTaskShareNov];
-    final tasks = titles.isEmpty ? fallback : titles;
+    final remoteTasks = controller.tasks;
+    final fallback = [
+      WelfareTask(
+        id: '',
+        title: l10n.welfareTaskShareL60,
+        points: 0,
+        claimed: true,
+      ),
+      WelfareTask(
+        id: '',
+        title: l10n.welfareTaskShareNov,
+        points: 0,
+        claimed: true,
+      ),
+    ];
+    final tasks = remoteTasks.isEmpty ? fallback : remoteTasks;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -679,7 +699,11 @@ class _WelfareViewState extends State<WelfareView>
         ),
         const SizedBox(height: _Constants.fieldGap),
         for (final task in tasks) ...[
-          WelfareTaskCard(title: task, onClaim: () => _claimTask(l10n)),
+          WelfareTaskCard(
+            title: task.title,
+            claimed: task.claimed,
+            onClaim: task.claimed ? null : () => _claimTask(controller, task),
+          ),
           const SizedBox(height: _Constants.smallGap),
         ],
       ],

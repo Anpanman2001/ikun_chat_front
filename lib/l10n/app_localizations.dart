@@ -1046,6 +1046,24 @@ abstract class AppLocalizations {
   /// **'任务已领取，积分稍后到账'**
   String get welfareTaskClaimed;
 
+  /// No description provided for @welfareTaskClaimedShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'已领取'**
+  String get welfareTaskClaimedShort;
+
+  /// No description provided for @welfareTaskClaimFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务领取失败：{error}'**
+  String welfareTaskClaimFailedDetail(String error);
+
+  /// No description provided for @welfareStreakCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连续抽奖7天，额外抽奖机会已解锁！'**
+  String get welfareStreakCompleted;
+
   /// No description provided for @welfareCoinCaption.
   ///
   /// In zh, this message translates to:

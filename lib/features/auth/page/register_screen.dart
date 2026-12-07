@@ -116,125 +116,130 @@ class _RegisterViewState extends State<RegisterView>
       ),
       child: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            child: AppCard(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: AppSpacing.xxl * 3,
-                    child: LottieHelper.network(
-                      LottieHelper.chatBubble,
-                      placeholder: Icon(
-                        FIcons.userPlus,
-                        size: AppSpacing.xxl * 2,
-                        color: context.appColor(AppColorSet.fillPrimary),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.registerCreateTitle,
-                    textAlign: TextAlign.center,
-                    style: context
-                        .appTypography(AppFontSet.headline)
-                        .textStyle
-                        .copyWith(
-                          color: context.appColor(AppColorSet.textPrimary),
-                          fontWeight: FontWeight.w700,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.formMaxWidth,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              child: AppCard(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: AppSpacing.xxl * 3,
+                      child: LottieHelper.network(
+                        LottieHelper.chatBubble,
+                        placeholder: Icon(
+                          FIcons.userPlus,
+                          size: AppSpacing.xxl * 2,
+                          color: context.appColor(AppColorSet.fillPrimary),
                         ),
-                  ),
-                  SizedBox(height: AppSpacing.xl),
-
-                  FTextField(
-                    control: FTextFieldControl.managed(
-                      controller: _usernameController,
+                      ),
                     ),
-                    label: Text(l10n.commonUsernameLabel),
-                    hint: l10n.registerUsernameHint,
-                    error: state.usernameError != null
-                        ? Text(state.usernameError!)
-                        : null,
-                    textInputAction: TextInputAction.next,
-                    prefixBuilder: (context, style, variants) =>
-                        const Icon(FIcons.user),
-                  ),
-                  SizedBox(height: AppSpacing.lg),
-
-                  FTextField.password(
-                    control: FTextFieldControl.managed(
-                      controller: _passwordController,
+                    SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.registerCreateTitle,
+                      textAlign: TextAlign.center,
+                      style: context
+                          .appTypography(AppFontSet.headline)
+                          .textStyle
+                          .copyWith(
+                            color: context.appColor(AppColorSet.textPrimary),
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
-                    label: Text(l10n.commonPasswordLabel),
-                    hint: l10n.registerPasswordHint,
-                    error: state.passwordError != null
-                        ? Text(state.passwordError!)
-                        : null,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: AppSpacing.xl),
 
-                  FTextField.password(
-                    control: FTextFieldControl.managed(
-                      controller: _confirmPasswordController,
+                    FTextField(
+                      control: FTextFieldControl.managed(
+                        controller: _usernameController,
+                      ),
+                      label: Text(l10n.commonUsernameLabel),
+                      hint: l10n.registerUsernameHint,
+                      error: state.usernameError != null
+                          ? Text(state.usernameError!)
+                          : null,
+                      textInputAction: TextInputAction.next,
+                      prefixBuilder: (context, style, variants) =>
+                          const Icon(FIcons.user),
                     ),
-                    label: Text(l10n.registerConfirmLabel),
-                    hint: l10n.commonConfirmPasswordHint,
-                    error: state.confirmError != null
-                        ? Text(state.confirmError!)
-                        : null,
-                    textInputAction: TextInputAction.done,
-                    onSubmit: (_) => _register(),
-                  ),
-                  SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.lg),
 
-                  AnimatedBuilder(
-                    animation: _shakeController,
-                    builder: (context, child) {
-                      final offset =
-                          (_shakeController.value * 2 - 1) *
-                          _Constants.shakeAmplitude *
-                          (1 - _shakeController.value).abs();
-                      return Transform.translate(
-                        offset: Offset(offset, 0),
-                        child: child,
-                      );
-                    },
-                    child: AppButton(
-                      label: l10n.registerSubmit,
-                      onPressed: state.loading ? null : _register,
-                      loading: state.loading,
-                      expanded: true,
+                    FTextField.password(
+                      control: FTextFieldControl.managed(
+                        controller: _passwordController,
+                      ),
+                      label: Text(l10n.commonPasswordLabel),
+                      hint: l10n.registerPasswordHint,
+                      error: state.passwordError != null
+                          ? Text(state.passwordError!)
+                          : null,
+                      textInputAction: TextInputAction.next,
                     ),
-                  ),
-                  SizedBox(height: AppSpacing.md),
+                    SizedBox(height: AppSpacing.lg),
 
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        l10n.registerHasAccount,
-                        style: context
-                            .appTypography(AppFontSet.bodySmall)
-                            .textStyle
-                            .copyWith(
-                              color: context.appColor(
-                                AppColorSet.textSecondary,
+                    FTextField.password(
+                      control: FTextFieldControl.managed(
+                        controller: _confirmPasswordController,
+                      ),
+                      label: Text(l10n.registerConfirmLabel),
+                      hint: l10n.commonConfirmPasswordHint,
+                      error: state.confirmError != null
+                          ? Text(state.confirmError!)
+                          : null,
+                      textInputAction: TextInputAction.done,
+                      onSubmit: (_) => _register(),
+                    ),
+                    SizedBox(height: AppSpacing.xl),
+
+                    AnimatedBuilder(
+                      animation: _shakeController,
+                      builder: (context, child) {
+                        final offset =
+                            (_shakeController.value * 2 - 1) *
+                            _Constants.shakeAmplitude *
+                            (1 - _shakeController.value).abs();
+                        return Transform.translate(
+                          offset: Offset(offset, 0),
+                          child: child,
+                        );
+                      },
+                      child: AppButton(
+                        label: l10n.registerSubmit,
+                        onPressed: state.loading ? null : _register,
+                        loading: state.loading,
+                        expanded: true,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.md),
+
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          l10n.registerHasAccount,
+                          style: context
+                              .appTypography(AppFontSet.bodySmall)
+                              .textStyle
+                              .copyWith(
+                                color: context.appColor(
+                                  AppColorSet.textSecondary,
+                                ),
                               ),
-                            ),
-                      ),
-                      AppButton(
-                        variant: AppButtonVariant.ghost,
-                        label: l10n.registerBackToLogin,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ],
+                        ),
+                        AppButton(
+                          variant: AppButtonVariant.ghost,
+                          label: l10n.registerBackToLogin,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

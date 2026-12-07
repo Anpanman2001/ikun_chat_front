@@ -39,13 +39,14 @@ class ChatState {
     String? actionError,
     bool clearError = false,
     bool clearActionError = false,
+    bool clearAiSummary = false,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
       initialized: initialized ?? this.initialized,
       connected: connected ?? this.connected,
       isUploading: isUploading ?? this.isUploading,
-      aiSummary: aiSummary ?? this.aiSummary,
+      aiSummary: clearAiSummary ? null : (aiSummary ?? this.aiSummary),
       sessions: sessions ?? this.sessions,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       actionError: clearActionError ? null : (actionError ?? this.actionError),

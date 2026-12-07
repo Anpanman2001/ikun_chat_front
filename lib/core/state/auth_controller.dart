@@ -3,18 +3,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/user_model.dart';
 import '../network/api_client.dart';
+import '../storage/secure_token_store.dart';
 import 'auth_result.dart';
 
 /// 全局登录态：网络层鉴权、本地持久化与跨页面通知集中在此。
 class AuthController extends ChangeNotifier {
-  AuthController({ApiClient? apiClient})
-    : _api = apiClient ?? ApiClient.instance {
+  AuthController({ApiClient? apiClient, SecureTokenStore? tokenStore})
+    : _api = apiClient ?? ApiClient.instance,
+      _tokenStore = tokenStore ?? SecureTokenStore.flutter() {
     _api.authState.onUnauthorized = _handleUnauthorized;
   }
 
   static final AuthController instance = AuthController._();
 
-  AuthController._() : _api = ApiClient.instance {
+  AuthController._()
+    : _api = ApiClient.instance,
+      _tokenStore = SecureTokenStore.flutter() {
     _api.authState.onUnauthorized = _handleUnauthorized;
   }
 
@@ -25,6 +29,7 @@ class AuthController extends ChangeNotifier {
   static const _keyAvatar = 'user_avatar';
 
   final ApiClient _api;
+  final SecureTokenStore _tokenStore;
 
   String? _token;
   String? _userId;
@@ -44,7 +49,13 @@ class AuthController extends ChangeNotifier {
 
   Future<void> initialize() async {
     final prefs = await SharedPreferences.getInstance();
-    _token = prefs.getString(_keyToken);
+    _token = await _tokenStore.read();
+    final legacyToken = prefs.getString(_keyToken);
+    if (_token == null && legacyToken != null) {
+      await _tokenStore.write(legacyToken);
+      await prefs.remove(_keyToken);
+      _token = legacyToken;
+    }
     _userId = prefs.getString(_keyUserId);
     _userName = prefs.getString(_keyUserName);
     _nickname = prefs.getString(_keyNickname);
@@ -61,7 +72,8 @@ class AuthController extends ChangeNotifier {
     String? avatarUrl,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyToken, token);
+    await _tokenStore.write(token);
+    await prefs.remove(_keyToken);
     await prefs.setString(_keyUserId, userId);
     await prefs.setString(_keyUserName, userName);
     await prefs.setString(_keyNickname, nickname);
@@ -115,14 +127,10 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> _clear() async {
+    await _tokenStore.delete();
     final prefs = await SharedPreferences.getInstance();
-    for (final key in [
-      _keyToken,
-      _keyUserId,
-      _keyUserName,
-      _keyNickname,
-      _keyAvatar,
-    ]) {
+    await prefs.remove(_keyToken);
+    for (final key in [_keyUserId, _keyUserName, _keyNickname, _keyAvatar]) {
       await prefs.remove(key);
     }
     _token = null;

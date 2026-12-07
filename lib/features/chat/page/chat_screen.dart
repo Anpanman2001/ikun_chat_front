@@ -90,7 +90,7 @@ class _ChatViewState extends State<ChatView> {
                     .state
                     .aiSummary;
                 if (summary == null) return;
-                showFDialog(
+                showFDialog<void>(
                   context: dialogContext,
                   builder: (ctx, style, animation) => FDialog(
                     title: Text(l10n.chatAiSummaryTitle),
@@ -119,7 +119,7 @@ class _ChatViewState extends State<ChatView> {
                     .read<ChatController>()
                     .state
                     .sessions;
-                showFDialog(
+                showFDialog<void>(
                   context: dialogContext,
                   builder: (ctx, style, animation) => FDialog(
                     title: Text(l10n.chatSessionsTitle),

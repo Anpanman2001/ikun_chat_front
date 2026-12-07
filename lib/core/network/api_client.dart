@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../config/app_config.dart';
 import '../localization/app_l10n.dart';
+import '../utils/app_logger.dart';
 import 'api_result.dart';
 import 'auth_state.dart';
 
@@ -34,6 +35,7 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     bool auth = true,
     bool notifyUnauthorized = true,
+    bool retry = true,
   }) => _request(
     'GET',
     path,
@@ -41,6 +43,7 @@ class ApiClient {
     queryParameters: queryParameters,
     auth: auth,
     notifyUnauthorized: notifyUnauthorized,
+    allowRetry: retry,
   );
 
   Future<ApiResult<T>> post<T>(
@@ -48,14 +51,30 @@ class ApiClient {
     required T Function(dynamic) fromJson,
     Object? data,
     bool auth = true,
-  }) => _request('POST', path, fromJson: fromJson, data: data, auth: auth);
+    bool retry = false,
+  }) => _request(
+    'POST',
+    path,
+    fromJson: fromJson,
+    data: data,
+    auth: auth,
+    allowRetry: retry,
+  );
 
   Future<ApiResult<T>> put<T>(
     String path, {
     required T Function(dynamic) fromJson,
     Object? data,
     bool auth = true,
-  }) => _request('PUT', path, fromJson: fromJson, data: data, auth: auth);
+    bool retry = false,
+  }) => _request(
+    'PUT',
+    path,
+    fromJson: fromJson,
+    data: data,
+    auth: auth,
+    allowRetry: retry,
+  );
 
   Future<ApiResult<T>> upload<T>(
     String path, {
@@ -77,6 +96,7 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     bool auth = true,
     bool notifyUnauthorized = true,
+    bool allowRetry = false,
   }) async {
     for (var attempt = 0; attempt <= _maxRetries; attempt++) {
       try {
@@ -106,18 +126,14 @@ class ApiClient {
           );
         }
         final message = _messageOf(e.response?.data, _networkMessage(e));
-        if (attempt < _maxRetries && _shouldRetry(e)) {
-          await Future.delayed(Duration(seconds: attempt + 1));
+        if (allowRetry && attempt < _maxRetries && _shouldRetry(e)) {
+          await Future<void>.delayed(Duration(seconds: attempt + 1));
           continue;
         }
         return ApiFailure(message, statusCode: status);
       } catch (e) {
-        final l10n = AppL10n.current;
-        return ApiFailure(
-          l10n == null
-              ? '请求失败：$e'
-              : l10n.errorRequestFailedDetail('$e'),
-        );
+        AppLogger.error('ApiClient', '请求 $method $path 失败', e);
+        return ApiFailure(AppL10n.current?.errorRequestFailed ?? '请求失败');
       }
     }
     return ApiFailure(AppL10n.current?.errorRequestFailed ?? '请求失败');
@@ -132,11 +148,9 @@ class ApiClient {
   String _networkMessage(DioException e) {
     final l10n = AppL10n.current;
     return switch (e.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout =>
+      DioExceptionType.connectionTimeout || DioExceptionType.sendTimeout =>
         l10n?.errorConnectionTimeout ?? '连接超时，请检查网络',
-      DioExceptionType.receiveTimeout =>
-        l10n?.errorServerTimeout ?? '服务器响应超时',
+      DioExceptionType.receiveTimeout => l10n?.errorServerTimeout ?? '服务器响应超时',
       DioExceptionType.connectionError =>
         l10n?.errorNetworkUnavailable ?? '网络连接失败，请检查网络',
       _ => l10n?.errorRetryLater ?? '请求失败，请稍后重试',

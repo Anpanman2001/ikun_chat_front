@@ -4,6 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/localization/app_l10n.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
@@ -44,27 +46,31 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   }
 
   Future<void> _initialize() async {
+    VideoPlayerController? pending;
     try {
       final video = await _repository.fetchPlayInfo(widget.video.id);
       final url = video.videoUrl.startsWith('http')
           ? video.videoUrl
           : '${AppConfig.baseUrl}${video.videoUrl}';
-      final controller = VideoPlayerController.networkUrl(Uri.parse(url));
-      await controller.initialize();
+      pending = VideoPlayerController.networkUrl(Uri.parse(url));
+      await pending.initialize();
       if (!mounted) {
-        await controller.dispose();
+        await pending.dispose();
         return;
       }
+      _controller = pending;
+      pending = null;
       setState(() {
-        _controller = controller;
         _loading = false;
       });
-      await controller.play();
+      await _controller!.play();
     } catch (e) {
+      await pending?.dispose();
+      AppLogger.error('VideoPlayer', '播放初始化失败', e);
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '$e';
+        _error = AppL10n.require.videoLoadFailed;
       });
     }
   }
@@ -148,9 +154,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   Future<void> _restoreScreenSettings() async {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   }
 
   Widget _player(BuildContext context) {
@@ -247,7 +251,9 @@ class _FullScreenVideoRoute extends StatelessWidget {
                             .appTypography(AppFontSet.body)
                             .textStyle
                             .copyWith(
-                              color: context.appColor(AppColorSet.textOnPrimary),
+                              color: context.appColor(
+                                AppColorSet.textOnPrimary,
+                              ),
                             ),
                       ),
                     ),
@@ -334,7 +340,9 @@ class _VideoControls extends StatelessWidget {
                             .appTypography(AppFontSet.bodySmall)
                             .textStyle
                             .copyWith(
-                              color: context.appColor(AppColorSet.textOnPrimary),
+                              color: context.appColor(
+                                AppColorSet.textOnPrimary,
+                              ),
                             ),
                       ),
                       const Spacer(),
@@ -362,7 +370,9 @@ class _VideoControls extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   colors: VideoProgressColors(
                     playedColor: context.appColor(AppColorSet.fillPrimary),
-                    bufferedColor: context.appColor(AppColorSet.fillPrimarySubtle),
+                    bufferedColor: context.appColor(
+                      AppColorSet.fillPrimarySubtle,
+                    ),
                     backgroundColor: context.appColor(AppColorSet.glassBorder),
                   ),
                 ),

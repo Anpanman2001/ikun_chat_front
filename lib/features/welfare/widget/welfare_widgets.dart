@@ -94,9 +94,15 @@ class WelfareLogo extends StatelessWidget {
 
 /// 任务卡片。
 class WelfareTaskCard extends StatelessWidget {
-  const WelfareTaskCard({super.key, required this.title, this.onClaim});
+  const WelfareTaskCard({
+    super.key,
+    required this.title,
+    this.claimed = false,
+    this.onClaim,
+  });
 
   final String title;
+  final bool claimed;
   final VoidCallback? onClaim;
 
   @override
@@ -167,9 +173,11 @@ class WelfareTaskCard extends StatelessWidget {
           ),
           SizedBox(width: AppSpacing.sm),
           AppButton(
-            label: l10n.welfareClaimTask,
+            label: claimed
+                ? l10n.welfareTaskClaimedShort
+                : l10n.welfareClaimTask,
             variant: AppButtonVariant.secondary,
-            onPressed: onClaim,
+            onPressed: claimed ? null : onClaim,
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/utils/app_logger.dart';
 import '../model/register_state.dart';
 import '../service/auth_repository.dart';
 
@@ -25,6 +26,7 @@ class RegisterController extends ChangeNotifier {
     required String password,
     required String confirmPassword,
   }) async {
+    if (_state.loading) return;
     if (!_validate(
       username: username,
       password: password,
@@ -54,7 +56,7 @@ class RegisterController extends ChangeNotifier {
         );
       }
     } catch (e) {
-      debugPrint('注册失败: $e');
+      AppLogger.error('Register', '注册失败', e);
       if (_disposed) return;
       _state = _state.copyWith(
         loading: false,

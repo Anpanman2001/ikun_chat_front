@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/state/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
@@ -24,14 +25,27 @@ import '../widget/profile_row.dart';
 
 /// 资料页入口：注入 Controller 并触发首次加载。
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.userName});
+  const ProfileScreen({
+    super.key,
+    required this.userName,
+    required this.sessionUserId,
+  });
 
   final String userName;
+  final String sessionUserId;
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.read<AuthController>();
     return ChangeNotifierProvider(
-      create: (_) => ProfileController(userName: userName)..initialize(),
+      create: (_) => ProfileController(
+        userName: userName,
+        sessionUserId: sessionUserId,
+        auth: auth,
+        syncNickname: auth.updateNickname,
+        syncAvatar: auth.updateAvatar,
+        logoutAction: auth.logout,
+      )..initialize(),
       child: ProfileView(userName: userName),
     );
   }
@@ -267,7 +281,7 @@ class _ProfileViewState extends State<ProfileView>
               onRetry: controller.loadProfile,
             )
           : RefreshIndicator(
-              onRefresh: controller.loadProfile,
+              onRefresh: controller.refreshAll,
               child: ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: _Constants.horizontalPadding,

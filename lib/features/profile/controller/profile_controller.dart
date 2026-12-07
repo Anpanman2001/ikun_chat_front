@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/state/auth_controller.dart';
 import '../../../core/storage/preferences_store.dart';
-import '../../auth/service/auth_service.dart';
+import '../../../core/utils/app_logger.dart';
 import '../model/profile_state.dart';
 import '../service/notification_repository.dart';
 import '../service/profile_repository.dart';
@@ -15,23 +16,29 @@ import '../widget/profile_row.dart';
 class ProfileController extends ChangeNotifier {
   ProfileController({
     required this.userName,
+    required String sessionUserId,
+    AuthController? auth,
     ProfileRepository? repository,
     ProfileStatsRepository? statsRepository,
     NotificationRepository? notificationRepository,
-    Future<void> Function(String nickname)? syncNickname,
-    Future<void> Function(String? avatarUrl)? syncAvatar,
-    Future<void> Function()? logoutAction,
-  }) : _repository = repository ?? ProfileRepository(),
+    required Future<void> Function(String nickname) syncNickname,
+    required Future<void> Function(String? avatarUrl) syncAvatar,
+    required Future<void> Function() logoutAction,
+  }) : _sessionUserId = sessionUserId,
+       _auth = auth ?? AuthController.instance,
+       _repository = repository ?? ProfileRepository(),
        _statsRepository = statsRepository ?? ProfileStatsRepository(),
        _notificationRepository =
            notificationRepository ?? NotificationRepository(),
-       _syncNickname = syncNickname ?? AuthService.updateNickname,
-       _syncAvatar = syncAvatar ?? AuthService.updateAvatar,
-       _logout = logoutAction ?? AuthService.logout;
+       _syncNickname = syncNickname,
+       _syncAvatar = syncAvatar,
+       _logout = logoutAction;
 
   static const String _bestScoreKey = 'game_best_score';
 
   final String userName;
+  final String _sessionUserId;
+  final AuthController _auth;
   final ProfileRepository _repository;
   final ProfileStatsRepository _statsRepository;
   final NotificationRepository _notificationRepository;
@@ -43,6 +50,8 @@ class ProfileController extends ChangeNotifier {
   ProfileState get state => _state;
 
   bool _disposed = false;
+
+  bool get _sessionMatches => _auth.userId == _sessionUserId;
 
   @override
   void notifyListeners() {
@@ -91,13 +100,13 @@ class ProfileController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> initialize() async {
-    await Future.wait([
-      loadProfile(),
-      _loadBestScore(),
-      _loadStats(),
-      _loadNotifications(),
-    ]);
+    await loadProfile();
+    await _loadStats();
+    await _loadBestScore();
+    await _loadNotifications();
   }
+
+  Future<void> refreshAll() => initialize();
 
   Future<void> _loadStats() async {
     try {
@@ -106,7 +115,7 @@ class ProfileController extends ChangeNotifier {
       _state = _state.copyWith(bestScore: stats.bestScore, rank: stats.rank);
       notifyListeners();
     } catch (e) {
-      debugPrint('加载用户统计失败: $e');
+      AppLogger.error('Profile', '加载用户统计失败: $e');
     }
   }
 
@@ -119,13 +128,13 @@ class ProfileController extends ChangeNotifier {
       );
       notifyListeners();
     } catch (e) {
-      debugPrint('加载通知失败: $e');
+      AppLogger.error('Profile', '加载通知失败: $e');
     }
   }
 
   Future<void> _loadBestScore() async {
     final best = await PreferencesStore.readInt(_bestScoreKey);
-    if (_disposed) return;
+    if (_disposed || _state.bestScore > 0) return;
     _state = _state.copyWith(bestScore: best);
     notifyListeners();
   }
@@ -138,7 +147,7 @@ class ProfileController extends ChangeNotifier {
       if (_disposed) return;
       _state = _state.copyWith(profile: profile, loading: false);
     } catch (e) {
-      debugPrint('加载资料失败: $e');
+      AppLogger.error('Profile', '加载资料失败: $e');
       if (_disposed) return;
       _state = _state.copyWith(
         loading: false,
@@ -151,8 +160,9 @@ class ProfileController extends ChangeNotifier {
   Future<void> updateNickname(String nickname) async {
     try {
       final updated = await _repository.updateNickname(nickname);
+      if (_disposed || !_sessionMatches) return;
       await _syncNickname(updated);
-      if (_disposed) return;
+      if (_disposed || !_sessionMatches) return;
       final current = _state.profile;
       _state = _state.copyWith(
         profile: current?.copyWith(nickname: updated),
@@ -160,7 +170,7 @@ class ProfileController extends ChangeNotifier {
       );
       notifyListeners();
     } catch (e) {
-      debugPrint('修改昵称失败: $e');
+      AppLogger.error('Profile', '修改昵称失败: $e');
       if (_disposed) return;
       _state = _state.copyWith(
         actionError: AppL10n.require.profileUpdateFailedDetail('$e'),
@@ -172,8 +182,9 @@ class ProfileController extends ChangeNotifier {
   Future<void> updateAvatar(String? avatarUrl) async {
     try {
       final updated = await _repository.updateAvatar(avatarUrl);
+      if (_disposed || !_sessionMatches) return;
       await _syncAvatar(updated);
-      if (_disposed) return;
+      if (_disposed || !_sessionMatches) return;
       final current = _state.profile;
       _state = _state.copyWith(
         profile: current?.copyWith(avatarUrl: updated),
@@ -181,7 +192,7 @@ class ProfileController extends ChangeNotifier {
       );
       notifyListeners();
     } catch (e) {
-      debugPrint('修改头像失败: $e');
+      AppLogger.error('Profile', '修改头像失败: $e');
       if (_disposed) return;
       _state = _state.copyWith(
         actionError: AppL10n.require.profileUpdateFailedDetail('$e'),
@@ -195,8 +206,8 @@ class ProfileController extends ChangeNotifier {
       final url = await _repository.uploadAvatar(filePath);
       await updateAvatar(url);
     } catch (e, stack) {
-      debugPrint('上传头像失败: $e');
-      debugPrint('堆栈: $stack');
+      AppLogger.error('Profile', '上传头像失败: $e');
+      AppLogger.error('Profile', '堆栈: $stack');
       if (_disposed) return;
       _state = _state.copyWith(
         actionError: AppL10n.require.profileUploadFailedDetail('$e'),
@@ -206,13 +217,14 @@ class ProfileController extends ChangeNotifier {
   }
 
   Future<bool> logout() async {
+    if (_disposed || !_sessionMatches) return false;
     _state = _state.copyWith(loggingOut: true);
     notifyListeners();
     try {
       await _logout();
       return true;
     } catch (e) {
-      debugPrint('退出登录失败: $e');
+      AppLogger.error('Profile', '退出登录失败: $e');
       if (!_disposed) {
         _state = _state.copyWith(
           actionError: AppL10n.require.profileUpdateFailedDetail('$e'),

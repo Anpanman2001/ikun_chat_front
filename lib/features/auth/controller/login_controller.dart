@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/utils/app_logger.dart';
 import '../model/login_state.dart';
 import '../service/auth_repository.dart';
 
@@ -27,6 +28,7 @@ class LoginController extends ChangeNotifier {
     required String username,
     required String password,
   }) async {
+    if (_state.loading) return;
     if (!_validate(username: username, password: password)) {
       _state = _state.copyWith(validationFailed: true);
       notifyListeners();
@@ -52,7 +54,7 @@ class LoginController extends ChangeNotifier {
         );
       }
     } catch (e) {
-      debugPrint('登录失败: $e');
+      AppLogger.error('Login', '登录失败', e);
       if (_disposed) return;
       _state = _state.copyWith(
         loading: false,
@@ -71,8 +73,7 @@ class LoginController extends ChangeNotifier {
         : trimmed.length < _Constants.usernameMinLength
         ? l10n.loginUsernameTooShort
         : null;
-    final passwordError =
-        password.isEmpty ? l10n.commonPasswordRequired : null;
+    final passwordError = password.isEmpty ? l10n.commonPasswordRequired : null;
 
     _state = _state.copyWith(
       usernameError: usernameError,
