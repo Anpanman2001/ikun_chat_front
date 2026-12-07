@@ -18,20 +18,28 @@ E:\SDK\PostgreSQL\bin\pg_ctl.exe -D E:\SDK\PostgreSQL\data stop
 后端已拆为微服务架构：Spring Cloud Gateway（3000 统一入口）+ 5 个业务服务。前端仍只连 `http://localhost:3000`，无需改动。
 
 ```powershell
-cd D:\WorkSpace\Flutter\chat\chat-backend-java
+Set-Location 'D:\WorkSpace\Flutter\chat\chat-backend-java'
 mvn clean package -DskipTests
 ```
 
-启动 6 个服务（6 个终端，按顺序）：
+启动 6 个服务：打开 6 个 PowerShell 窗口，每个窗口都先执行：
 
 ```powershell
-java -jar chat-auth-service\target\chat-auth-service-1.0.0.jar      # 3001 认证 + 内部用户 API
-java -jar chat-user-service\target\chat-user-service-1.0.0.jar     # 3002 用户资料
-java -jar chat-message-service\target\chat-message-service-1.0.0.jar # 3003 消息 + Socket.IO
-java -jar chat-game-service\target\chat-game-service-1.0.0.jar     # 3004 游戏分数
-java -jar chat-video-service\target\chat-video-service-1.0.0.jar   # 3005 视频 Feed/播放/上传
-java -jar chat-gateway\target\chat-gateway-1.0.0.jar               # 3000 统一入口
+Set-Location 'D:\WorkSpace\Flutter\chat\chat-backend-java'
 ```
+
+再分别启动一个服务（每个命令会占住窗口，不要在同一窗口顺序执行）：
+
+```powershell
+E:\env\java\bin\java.exe -jar chat-auth-service\target\chat-auth-service-1.0.0.jar      # 3001 认证 + 内部用户 API
+E:\env\java\bin\java.exe -jar chat-user-service\target\chat-user-service-1.0.0.jar     # 3002 用户资料
+E:\env\java\bin\java.exe -jar chat-message-service\target\chat-message-service-1.0.0.jar # 3003 消息 + Socket.IO
+E:\env\java\bin\java.exe -jar chat-game-service\target\chat-game-service-1.0.0.jar     # 3004 游戏分数
+E:\env\java\bin\java.exe -jar chat-video-service\target\chat-video-service-1.0.0.jar   # 3005 视频 Feed/播放/上传
+E:\env\java\bin\java.exe -jar chat-gateway\target\chat-gateway-1.0.0.jar               # 3000 统一入口
+```
+
+> 注意：不要直接用 PATH 里的 `java`。当前环境的 `PATH` 可能指向另一个 JDK，会出现命令瞬间返回提示符、服务实际没启动的情况。请统一使用 `E:\env\java\bin\java.exe`。正常启动约 12 秒后会输出 Spring Boot 日志和 `Started ...Application`，窗口保持不关闭即表示服务在运行。
 
 开发模式可用 `mvn spring-boot:run -pl chat-auth-service` 等分别启动。
 
@@ -70,7 +78,7 @@ ngrok http --domain=sharpener-hydrated-mammogram.ngrok-free.dev 3000
 默认 `APP_BASE_URL` 为 ngrok 域名 `https://sharpener-hydrated-mammogram.ngrok-free.dev`，真机/桌面/Web 可直接运行：
 
 ```powershell
-cd D:\WorkSpace\Flutter\chat\chat-front
+Set-Location 'D:\WorkSpace\Flutter\chat\chat-front'
 flutter run
 ```
 
