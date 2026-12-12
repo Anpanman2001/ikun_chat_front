@@ -62,7 +62,8 @@ Invoke-WebRequest http://localhost:3000/videos/covers/cover-1.png
 在 Android 模拟器内验证网关可达：
 
 ```powershell
-adb shell nc -z -w 3 10.0.2.2 3000 && echo OK
+adb shell nc -z -w 3 10.0.2.2 3000
+if ($LASTEXITCODE -eq 0) { Write-Output 'OK' } else { Write-Output 'FAIL' }
 ```
 
 如果 `3000` 不通，先检查网关进程；如果 `3001–3005` 缺失，说明对应微服务未启动。
@@ -118,7 +119,7 @@ UI 已改为深紫品牌色（主色 `#6D28D9`，ForUI 使用 `FThemes.violet`�
 
 应用正式包名：`com.sjh.chatfront`（发布后不可更改）。
 
-CI 自动打包：推送 `v*` tag（如 `git tag v1.0.2 && git push origin v1.0.2`）触发 `build-android-release` workflow，从 GitHub Secrets 读取 Android 签名密钥，构建正式 APK 并挂载到对应 tag 的 Release 页面，同时上传为 Actions artifact。国内应用市场从 Release 页面下载 APK 后手动上传。
+CI 自动打包：推送 `v*` tag（PowerShell 可执行 `git tag v1.0.2; if ($LASTEXITCODE -eq 0) { git push origin v1.0.2 }`）触发 `build-android-release` workflow，从 GitHub Secrets 读取 Android 签名密钥，构建正式 APK 并挂载到对应 tag 的 Release 页面，同时上传为 Actions artifact。国内应用市场从 Release 页面下载 APK 后手动上传。
 
 需要的 GitHub Secrets（仓库 Settings → Secrets and variables → Actions）：
 
@@ -135,8 +136,17 @@ CI 自动打包：推送 `v*` tag（如 `git tag v1.0.2 && git push origin v1.0.
 
 | workflow | 触发 | 用途 |
 | --- | --- | --- |
-| `lint.yml` | push 到 main/dev + 手动 | `flutter analyze`，每次 push 跑一次 |
+| `lint.yml` | push / PR 到 main、dev + 手动 | 静态分析与 Debug APK 构建门禁 |
 | `build_android_release.yml` | `v*` tag + 手动 | 正式签名 APK 打包并发布到 Release |
+
+`lint.yml` 的门禁步骤：
+
+1. `flutter pub get`（失败重试 3 次，应对镜像源偶发 502）。
+2. `flutter analyze --no-fatal-infos`：Flutter SDK 弃用类 info 不阻断构建，warning/error 仍会失败。
+3. `flutter build apk --debug --android-skip-build-dependency-validation`：CI 上的 Flutter stable 版本较新，跳过 AGP 版本校验以兼容项目现有 Gradle 配置（失败同样重试 3 次）。
+4. 构建前临时把 `android/gradle.properties` 的 JVM 堆调到 `-Xmx4G`、Metaspace `1G`，避免 runner 上 Gradle 内存溢出；该调整只在 CI runner 生效，不写入仓库文件。
+
+本地提交前请执行同样的门禁：`flutter analyze` 与 `flutter build apk --debug`，两者都通过后再提 PR。
 
 # 8. TODO
 
