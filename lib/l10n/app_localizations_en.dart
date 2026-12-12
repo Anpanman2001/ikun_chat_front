@@ -1,0 +1,616 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'ikun';
+
+  @override
+  String get commonLoading => 'Loading...';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'OK';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonNoData => 'No data';
+
+  @override
+  String get commonPasswordLabel => 'Password';
+
+  @override
+  String get commonPasswordHint => 'Enter your password';
+
+  @override
+  String get commonUsernameLabel => 'Username';
+
+  @override
+  String get commonConfirmPasswordHint => 'Re-enter your password';
+
+  @override
+  String get commonPasswordRequired => 'Password is required';
+
+  @override
+  String get commonUsernameRequired => 'Username is required';
+
+  @override
+  String get commonConfirmPasswordRequired => 'Please confirm your password';
+
+  @override
+  String get errorSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String errorRequestFailedDetail(String error) {
+    return 'Request failed: $error';
+  }
+
+  @override
+  String get errorRequestFailed => 'Request failed';
+
+  @override
+  String get errorConnectionTimeout =>
+      'Connection timed out. Check your network.';
+
+  @override
+  String get errorServerTimeout => 'The server took too long to respond';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Network unavailable. Check your connection.';
+
+  @override
+  String get errorRetryLater => 'Request failed. Please try again later.';
+
+  @override
+  String get notificationChannelName => 'Chat messages';
+
+  @override
+  String get notificationChannelDesc => 'Notifications for new chat messages';
+
+  @override
+  String get loginBrand => 'IKUN';
+
+  @override
+  String get loginSubtitle => 'For true IKUN fans only';
+
+  @override
+  String get loginUsernameLabel => 'Username';
+
+  @override
+  String get loginUsernameHint => 'Enter your username (English only)';
+
+  @override
+  String get loginSubmit => 'SIGN IN';
+
+  @override
+  String get loginNoAccount => 'No account yet?';
+
+  @override
+  String get loginGoRegister => 'Sign up';
+
+  @override
+  String get loginFailed => 'Sign-in failed';
+
+  @override
+  String loginFailedDetail(String error) {
+    return 'Sign-in failed: $error';
+  }
+
+  @override
+  String get loginUsernameRequired => 'Enter your username';
+
+  @override
+  String get loginUsernameTooShort => 'Username must be at least 2 characters';
+
+  @override
+  String get registerSuccessToast => 'Registered successfully. Please sign in.';
+
+  @override
+  String get registerTitle => 'Create account';
+
+  @override
+  String get registerCreateTitle => 'Create a new account';
+
+  @override
+  String get registerUsernameHint => '2-32 characters';
+
+  @override
+  String get registerPasswordHint => 'At least 6 characters';
+
+  @override
+  String get registerConfirmLabel => 'Confirm password';
+
+  @override
+  String get registerSubmit => 'SIGN UP';
+
+  @override
+  String get registerHasAccount => 'Already have an account?';
+
+  @override
+  String get registerBackToLogin => 'Back to sign in';
+
+  @override
+  String get registerFailed => 'Registration failed';
+
+  @override
+  String registerFailedDetail(String error) {
+    return 'Registration failed: $error';
+  }
+
+  @override
+  String get registerUsernameTooShort =>
+      'Username must be at least 2 characters';
+
+  @override
+  String get registerUsernameTooLong =>
+      'Username must be at most 32 characters';
+
+  @override
+  String get registerPasswordTooShort =>
+      'Password must be at least 6 characters';
+
+  @override
+  String get registerPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get chatTitle => 'Chat room';
+
+  @override
+  String get chatInputHint => 'Type a message...';
+
+  @override
+  String get chatLoadError =>
+      'Cannot connect to the server. Check your network.';
+
+  @override
+  String get chatImagePlaceholder => '[Image]';
+
+  @override
+  String get chatUnknownUser => 'Unknown user';
+
+  @override
+  String get chatImageSendFailed => 'Failed to send image. Please try again.';
+
+  @override
+  String get chatSendFailed => 'Failed to send. Please try again.';
+
+  @override
+  String get chatConnectionConnected => 'Connected';
+
+  @override
+  String get chatConnectionDisconnected => 'Disconnected';
+
+  @override
+  String get chatQuickHello => 'Hi';
+
+  @override
+  String get chatQuickEmoji => 'Haha';
+
+  @override
+  String get chatQuickThanks => 'Thanks';
+
+  @override
+  String get chatAiSummaryTitle => 'Quick Summary';
+
+  @override
+  String get chatSessionsTitle => 'Sessions';
+
+  @override
+  String get chatInsightUnavailable =>
+      'Temporarily unavailable. Please try again later.';
+
+  @override
+  String chatAiSummaryFailed(String error) {
+    return 'Failed to load summary: $error';
+  }
+
+  @override
+  String chatSessionsFailed(String error) {
+    return 'Failed to load sessions: $error';
+  }
+
+  @override
+  String get gameTitle => 'Whack-a-Mole';
+
+  @override
+  String get gameOverTitle => 'Game over!';
+
+  @override
+  String gameScoreCurrent(int score) {
+    return 'Score: $score';
+  }
+
+  @override
+  String gameScoreBest(int score) {
+    return 'Best: $score';
+  }
+
+  @override
+  String gameBestScore(int score) {
+    return 'Best score: $score';
+  }
+
+  @override
+  String get gameSubmitScore => 'Submit score';
+
+  @override
+  String get gameViewLeaderboard => 'Leaderboard';
+
+  @override
+  String get gamePlayAgain => 'Play again';
+
+  @override
+  String get gameStart => 'Start game';
+
+  @override
+  String gameScorePopup(int score) {
+    return '+$score';
+  }
+
+  @override
+  String gameCombo(int count) {
+    return 'Combo x$count';
+  }
+
+  @override
+  String get gameSubmitSuccess => 'Score submitted!';
+
+  @override
+  String get gameSubmitFailed => 'Failed to submit score';
+
+  @override
+  String gameSubmitFailedDetail(String error) {
+    return 'Submit failed: $error';
+  }
+
+  @override
+  String gameHeaderScore(int score) {
+    return 'Score: $score';
+  }
+
+  @override
+  String gameHeaderTime(int seconds) {
+    return 'Time: ${seconds}s';
+  }
+
+  @override
+  String get leaderboardTitle => 'Leaderboard';
+
+  @override
+  String leaderboardMyRank(String rank, String score) {
+    return 'My rank: #$rank   Score $score';
+  }
+
+  @override
+  String get leaderboardLoadFailed => 'Failed to load leaderboard';
+
+  @override
+  String get myRankLoadFailed => 'Failed to load my rank';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileEditNicknameTitle => 'Edit nickname';
+
+  @override
+  String get profileNicknameHint => '2-20 characters';
+
+  @override
+  String get profileNicknameLengthError => 'Nickname must be 2-20 characters';
+
+  @override
+  String get profilePickFromGallery => 'Choose from gallery';
+
+  @override
+  String get profileTakePhoto => 'Take photo';
+
+  @override
+  String get profileRemoveAvatar => 'Remove avatar';
+
+  @override
+  String get profileLogoutTitle => 'Sign out';
+
+  @override
+  String get profileLogoutConfirm => 'Are you sure you want to sign out?';
+
+  @override
+  String get profileLogoutConfirmButton => 'Sign out';
+
+  @override
+  String get profileLogout => 'Sign out';
+
+  @override
+  String get profileLoggingOut => 'Signing out...';
+
+  @override
+  String get profileAvatarHint => 'Tap to change avatar, long press to rotate';
+
+  @override
+  String get profileNicknameLabel => 'Nickname';
+
+  @override
+  String get profileUsernameLabel => 'Account';
+
+  @override
+  String get profileLoadError => 'Load failed. Pull down to retry.';
+
+  @override
+  String get profileNicknameUpdated => 'Nickname updated';
+
+  @override
+  String get profileAvatarUpdated => 'Avatar updated';
+
+  @override
+  String profileUpdateFailedDetail(String error) {
+    return 'Update failed: $error';
+  }
+
+  @override
+  String profileUploadFailedDetail(String error) {
+    return 'Upload failed: $error';
+  }
+
+  @override
+  String get profileLoadFailed => 'Failed to load profile';
+
+  @override
+  String get profileNicknameUpdateFailed => 'Failed to update nickname';
+
+  @override
+  String get profileAvatarUpdateFailed => 'Failed to update avatar';
+
+  @override
+  String get profileAvatarUploadFailed => 'Failed to upload avatar';
+
+  @override
+  String get profileAchievementTitle => 'Achievements';
+
+  @override
+  String profileLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String profileBestScore(int score) {
+    return 'Best score $score';
+  }
+
+  @override
+  String profileRank(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String profileNotifications(int count) {
+    return 'Notifications $count';
+  }
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get tabChat => 'Chat';
+
+  @override
+  String get tabGame => 'Game';
+
+  @override
+  String get tabWelfare => 'Rewards';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get tabVideo => 'Video';
+
+  @override
+  String get videoSearchHint => 'Search videos';
+
+  @override
+  String get videoCategoryRecommend => 'For You';
+
+  @override
+  String get videoCategoryHot => 'Trending';
+
+  @override
+  String get videoCategoryGame => 'Gaming';
+
+  @override
+  String get videoCategoryLife => 'Life';
+
+  @override
+  String videoPlayCount(String count) {
+    return '$count plays';
+  }
+
+  @override
+  String videoDanmakuCount(String count) {
+    return '$count danmaku';
+  }
+
+  @override
+  String get videoLoadFailed => 'Failed to load videos';
+
+  @override
+  String get videoRetry => 'Retry';
+
+  @override
+  String get videoPlayerTitle => 'Video';
+
+  @override
+  String get videoPlay => 'Play';
+
+  @override
+  String get videoPause => 'Pause';
+
+  @override
+  String get videoFullscreen => 'Fullscreen';
+
+  @override
+  String get videoExitFullscreen => 'Exit fullscreen';
+
+  @override
+  String get welfarePrizeListHint => 'You might win these prizes';
+
+  @override
+  String get welfareDailyChanceHint =>
+      'One draw per day. See rules for details.';
+
+  @override
+  String get welfareActivityPeriod =>
+      'Event period: Jul 1, 2026 - Dec 31, 2026';
+
+  @override
+  String get welfareShare => 'Share with friends';
+
+  @override
+  String get welfareCompletedTitle => 'Today\'s surprise delivered';
+
+  @override
+  String get welfareMoreChances => 'Get more draws';
+
+  @override
+  String welfareCongrats(String name) {
+    return 'Congratulations, $name!';
+  }
+
+  @override
+  String get welfareWatermark => 'ONVO';
+
+  @override
+  String get welfareScratchArea => 'SCRATCH HERE';
+
+  @override
+  String get welfareTasksTitle => 'Complete tasks for rewards';
+
+  @override
+  String get welfareHistoryTasks => 'Past tasks';
+
+  @override
+  String get welfareTaskShareL60 => 'Share the L60 120k deliveries poster';
+
+  @override
+  String get welfareTaskShareNov => 'Share the November deliveries poster';
+
+  @override
+  String get welfareRecordsTitle => 'Draw history';
+
+  @override
+  String get welfareLogoPrefix => 'Daily';
+
+  @override
+  String get welfareLogoAccent => 'Joy';
+
+  @override
+  String get welfareLogoSuffix => 'Delight';
+
+  @override
+  String get welfareTaskPointsHint => 'Earn points. Rules ›';
+
+  @override
+  String get welfareTaskDeadline => 'Complete before 2026/12/04 00:00';
+
+  @override
+  String get welfareClaimTask => 'Claim task';
+
+  @override
+  String get welfareTaskClaimed => 'Task claimed, points will arrive soon';
+
+  @override
+  String get welfareTaskClaimedShort => 'Claimed';
+
+  @override
+  String welfareTaskClaimFailedDetail(String error) {
+    return 'Failed to claim task: $error';
+  }
+
+  @override
+  String get welfareStreakCompleted =>
+      '7-day streak complete! Bonus draw unlocked.';
+
+  @override
+  String get welfareCoinCaption => 'Blue Sky Coming';
+
+  @override
+  String get welfarePrizeWonTitle => 'You won';
+
+  @override
+  String get welfarePointsHint => 'Points can be redeemed in the rewards store';
+
+  @override
+  String get welfareViewPrizes => 'View prizes';
+
+  @override
+  String welfareStreakHint(int days) {
+    return 'Draw $days more consecutive days for a bonus draw!';
+  }
+
+  @override
+  String get welfareShareJoy => 'Share the joy';
+
+  @override
+  String get welfareSubsidyLabel => 'Charging credit';
+
+  @override
+  String welfarePrizeAmount(String amount) {
+    return '¥$amount';
+  }
+
+  @override
+  String get welfareNoRecords => 'No records yet. Scratch a card!';
+
+  @override
+  String get welfareTodayUsed => 'Today\'s draw used';
+
+  @override
+  String get welfareTodayAvailable => '1 standard card available today';
+
+  @override
+  String get welfareResetSuccess =>
+      'Today\'s scratch card and check-in data reset';
+
+  @override
+  String welfareResetFailedDetail(String error) {
+    return 'Reset failed: $error';
+  }
+
+  @override
+  String welfareSaveRecordFailedDetail(String error) {
+    return 'Failed to save record: $error';
+  }
+
+  @override
+  String welfarePrizeSubsidy(String amount) {
+    return '$amount charging credit';
+  }
+
+  @override
+  String welfarePrizePoints(String points) {
+    return '$points bonus points';
+  }
+
+  @override
+  String get welfarePrizeTryAgain => 'Thanks for playing. Come back tomorrow!';
+}

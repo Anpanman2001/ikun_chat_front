@@ -1,40 +1,40 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'game_score.freezed.dart';
+part 'game_score.g.dart';
+
+String _stringFromJson(dynamic value) => value?.toString() ?? '';
+int _intFromJson(dynamic value) {
+  if (value is num) return value.toInt();
+  return int.tryParse('$value') ?? 0;
+}
+
 /// 游戏排行榜条目
-class GameScore {
-  final int rank;
-  final String userId;
-  final String nickname;
-  final int score;
+@freezed
+abstract class GameScore with _$GameScore {
+  const GameScore._();
 
-  GameScore({
-    required this.rank,
-    required this.userId,
-    required this.nickname,
-    required this.score,
-  });
+  const factory GameScore({
+    @JsonKey(fromJson: _intFromJson) required int rank,
+    @JsonKey(name: 'user_id', fromJson: _stringFromJson) required String userId,
+    required String nickname,
+    @JsonKey(fromJson: _intFromJson) required int score,
+  }) = _GameScore;
 
-  factory GameScore.fromJson(Map<String, dynamic> json) {
-    return GameScore(
-      rank: json['rank'] ?? 0,
-      userId: (json['user_id'] ?? '').toString(),
-      nickname: json['nickname'] ?? '',
-      score: json['score'] ?? 0,
-    );
-  }
+  factory GameScore.fromJson(Map<String, dynamic> json) =>
+      _$GameScoreFromJson(json);
 
-  /// 第一名
   bool get isFirst => rank == 1;
 
-  /// 第二名
   bool get isSecond => rank == 2;
 
-  /// 第三名
   bool get isThird => rank == 3;
 
   /// 奖牌 emoji
   String get medalEmoji {
-    if (isFirst) return '\ud83e\udd47';
-    if (isSecond) return '\ud83e\udd48';
-    if (isThird) return '\ud83e\udd49';
+    if (isFirst) return '🥇';
+    if (isSecond) return '🥈';
+    if (isThird) return '🥉';
     return '$rank';
   }
 }

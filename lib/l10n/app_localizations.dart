@@ -1,0 +1,1202 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'ikun'**
+  String get appTitle;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载中...'**
+  String get commonLoading;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get commonRetry;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get commonCancel;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get commonConfirm;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get commonClose;
+
+  /// No description provided for @commonNoData.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无数据'**
+  String get commonNoData;
+
+  /// No description provided for @commonPasswordLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码'**
+  String get commonPasswordLabel;
+
+  /// No description provided for @commonPasswordHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入密码'**
+  String get commonPasswordHint;
+
+  /// No description provided for @commonUsernameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名'**
+  String get commonUsernameLabel;
+
+  /// No description provided for @commonConfirmPasswordHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请再次输入密码'**
+  String get commonConfirmPasswordHint;
+
+  /// No description provided for @commonPasswordRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入密码'**
+  String get commonPasswordRequired;
+
+  /// No description provided for @commonUsernameRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入用户名'**
+  String get commonUsernameRequired;
+
+  /// No description provided for @commonConfirmPasswordRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请再次输入密码'**
+  String get commonConfirmPasswordRequired;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录已过期，请重新登录'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorRequestFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求失败：{error}'**
+  String errorRequestFailedDetail(String error);
+
+  /// No description provided for @errorRequestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求失败'**
+  String get errorRequestFailed;
+
+  /// No description provided for @errorConnectionTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接超时，请检查网络'**
+  String get errorConnectionTimeout;
+
+  /// No description provided for @errorServerTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器响应超时'**
+  String get errorServerTimeout;
+
+  /// No description provided for @errorNetworkUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络连接失败，请检查网络'**
+  String get errorNetworkUnavailable;
+
+  /// No description provided for @errorRetryLater.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求失败，请稍后重试'**
+  String get errorRetryLater;
+
+  /// No description provided for @notificationChannelName.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天消息'**
+  String get notificationChannelName;
+
+  /// No description provided for @notificationChannelDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'收到新聊天消息时通知'**
+  String get notificationChannelDesc;
+
+  /// No description provided for @loginBrand.
+  ///
+  /// In zh, this message translates to:
+  /// **'IKUN'**
+  String get loginBrand;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'黑子和陈老表不能用'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginUsernameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'坤名'**
+  String get loginUsernameLabel;
+
+  /// No description provided for @loginUsernameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入坤名ID，要English'**
+  String get loginUsernameHint;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'登 录'**
+  String get loginSubmit;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有账号？'**
+  String get loginNoAccount;
+
+  /// No description provided for @loginGoRegister.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即注册'**
+  String get loginGoRegister;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录失败'**
+  String get loginFailed;
+
+  /// No description provided for @loginFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录失败: {error}'**
+  String loginFailedDetail(String error);
+
+  /// No description provided for @loginUsernameRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入坤名'**
+  String get loginUsernameRequired;
+
+  /// No description provided for @loginUsernameTooShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名至少 2 个字符'**
+  String get loginUsernameTooShort;
+
+  /// No description provided for @registerSuccessToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册成功，请登录'**
+  String get registerSuccessToast;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册账号'**
+  String get registerTitle;
+
+  /// No description provided for @registerCreateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建新账号'**
+  String get registerCreateTitle;
+
+  /// No description provided for @registerUsernameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'2-32 个字符'**
+  String get registerUsernameHint;
+
+  /// No description provided for @registerPasswordHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少 6 位'**
+  String get registerPasswordHint;
+
+  /// No description provided for @registerConfirmLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认密码'**
+  String get registerConfirmLabel;
+
+  /// No description provided for @registerSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'注 册'**
+  String get registerSubmit;
+
+  /// No description provided for @registerHasAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有账号？'**
+  String get registerHasAccount;
+
+  /// No description provided for @registerBackToLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回登录'**
+  String get registerBackToLogin;
+
+  /// No description provided for @registerFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册失败'**
+  String get registerFailed;
+
+  /// No description provided for @registerFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册失败: {error}'**
+  String registerFailedDetail(String error);
+
+  /// No description provided for @registerUsernameTooShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名至少 2 个字符'**
+  String get registerUsernameTooShort;
+
+  /// No description provided for @registerUsernameTooLong.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名最多 32 个字符'**
+  String get registerUsernameTooLong;
+
+  /// No description provided for @registerPasswordTooShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码至少 6 位'**
+  String get registerPasswordTooShort;
+
+  /// No description provided for @registerPasswordMismatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'两次密码输入不一致'**
+  String get registerPasswordMismatch;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天室'**
+  String get chatTitle;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入消息...'**
+  String get chatInputHint;
+
+  /// No description provided for @chatLoadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法连接到服务器，请检查网络'**
+  String get chatLoadError;
+
+  /// No description provided for @chatImagePlaceholder.
+  ///
+  /// In zh, this message translates to:
+  /// **'[图片]'**
+  String get chatImagePlaceholder;
+
+  /// No description provided for @chatUnknownUser.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知用户'**
+  String get chatUnknownUser;
+
+  /// No description provided for @chatImageSendFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片发送失败，请重试'**
+  String get chatImageSendFailed;
+
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送失败，请重试'**
+  String get chatSendFailed;
+
+  /// No description provided for @chatConnectionConnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接正常'**
+  String get chatConnectionConnected;
+
+  /// No description provided for @chatConnectionDisconnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接已断开'**
+  String get chatConnectionDisconnected;
+
+  /// No description provided for @chatQuickHello.
+  ///
+  /// In zh, this message translates to:
+  /// **'你好'**
+  String get chatQuickHello;
+
+  /// No description provided for @chatQuickEmoji.
+  ///
+  /// In zh, this message translates to:
+  /// **'哈哈'**
+  String get chatQuickEmoji;
+
+  /// No description provided for @chatQuickThanks.
+  ///
+  /// In zh, this message translates to:
+  /// **'谢谢'**
+  String get chatQuickThanks;
+
+  /// No description provided for @chatAiSummaryTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息速览'**
+  String get chatAiSummaryTitle;
+
+  /// No description provided for @chatSessionsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'会话列表'**
+  String get chatSessionsTitle;
+
+  /// No description provided for @chatInsightUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'该功能暂不可用，请稍后再试'**
+  String get chatInsightUnavailable;
+
+  /// No description provided for @chatAiSummaryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 摘要加载失败: {error}'**
+  String chatAiSummaryFailed(String error);
+
+  /// No description provided for @chatSessionsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'会话列表加载失败: {error}'**
+  String chatSessionsFailed(String error);
+
+  /// No description provided for @gameTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'打地鼠'**
+  String get gameTitle;
+
+  /// No description provided for @gameOverTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏结束！'**
+  String get gameOverTitle;
+
+  /// No description provided for @gameScoreCurrent.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次得分：{score}'**
+  String gameScoreCurrent(int score);
+
+  /// No description provided for @gameScoreBest.
+  ///
+  /// In zh, this message translates to:
+  /// **'历史最高：{score}'**
+  String gameScoreBest(int score);
+
+  /// No description provided for @gameBestScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'最高分: {score}'**
+  String gameBestScore(int score);
+
+  /// No description provided for @gameSubmitScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交分数'**
+  String get gameSubmitScore;
+
+  /// No description provided for @gameViewLeaderboard.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看排行榜'**
+  String get gameViewLeaderboard;
+
+  /// No description provided for @gamePlayAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'再来一局'**
+  String get gamePlayAgain;
+
+  /// No description provided for @gameStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始游戏'**
+  String get gameStart;
+
+  /// No description provided for @gameScorePopup.
+  ///
+  /// In zh, this message translates to:
+  /// **'+{score}'**
+  String gameScorePopup(int score);
+
+  /// No description provided for @gameCombo.
+  ///
+  /// In zh, this message translates to:
+  /// **'Combo x{count}'**
+  String gameCombo(int count);
+
+  /// No description provided for @gameSubmitSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'分数提交成功！'**
+  String get gameSubmitSuccess;
+
+  /// No description provided for @gameSubmitFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交分数失败'**
+  String get gameSubmitFailed;
+
+  /// No description provided for @gameSubmitFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交失败: {error}'**
+  String gameSubmitFailedDetail(String error);
+
+  /// No description provided for @gameHeaderScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'分数: {score}'**
+  String gameHeaderScore(int score);
+
+  /// No description provided for @gameHeaderTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间: {seconds}s'**
+  String gameHeaderTime(int seconds);
+
+  /// No description provided for @leaderboardTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'排行榜'**
+  String get leaderboardTitle;
+
+  /// No description provided for @leaderboardMyRank.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的排名：第{rank}名  分数 {score}'**
+  String leaderboardMyRank(String rank, String score);
+
+  /// No description provided for @leaderboardLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取排行榜失败'**
+  String get leaderboardLoadFailed;
+
+  /// No description provided for @myRankLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取排名失败'**
+  String get myRankLoadFailed;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的'**
+  String get profileTitle;
+
+  /// No description provided for @profileEditNicknameTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改昵称'**
+  String get profileEditNicknameTitle;
+
+  /// No description provided for @profileNicknameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'2-20 个字符'**
+  String get profileNicknameHint;
+
+  /// No description provided for @profileNicknameLengthError.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称长度需在 2-20 个字符之间'**
+  String get profileNicknameLengthError;
+
+  /// No description provided for @profilePickFromGallery.
+  ///
+  /// In zh, this message translates to:
+  /// **'从相册选择'**
+  String get profilePickFromGallery;
+
+  /// No description provided for @profileTakePhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照'**
+  String get profileTakePhoto;
+
+  /// No description provided for @profileRemoveAvatar.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除头像'**
+  String get profileRemoveAvatar;
+
+  /// No description provided for @profileLogoutTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录'**
+  String get profileLogoutTitle;
+
+  /// No description provided for @profileLogoutConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要退出登录吗？'**
+  String get profileLogoutConfirm;
+
+  /// No description provided for @profileLogoutConfirmButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定退出'**
+  String get profileLogoutConfirmButton;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录'**
+  String get profileLogout;
+
+  /// No description provided for @profileLoggingOut.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出中...'**
+  String get profileLoggingOut;
+
+  /// No description provided for @profileAvatarHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击修改头像，长按旋转'**
+  String get profileAvatarHint;
+
+  /// No description provided for @profileNicknameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称'**
+  String get profileNicknameLabel;
+
+  /// No description provided for @profileUsernameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号'**
+  String get profileUsernameLabel;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载失败，下拉刷新重试'**
+  String get profileLoadError;
+
+  /// No description provided for @profileNicknameUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称修改成功'**
+  String get profileNicknameUpdated;
+
+  /// No description provided for @profileAvatarUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'头像修改成功'**
+  String get profileAvatarUpdated;
+
+  /// No description provided for @profileUpdateFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改失败: {error}'**
+  String profileUpdateFailedDetail(String error);
+
+  /// No description provided for @profileUploadFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'上传失败: {error}'**
+  String profileUploadFailedDetail(String error);
+
+  /// No description provided for @profileLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取用户信息失败'**
+  String get profileLoadFailed;
+
+  /// No description provided for @profileNicknameUpdateFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改昵称失败'**
+  String get profileNicknameUpdateFailed;
+
+  /// No description provided for @profileAvatarUpdateFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改头像失败'**
+  String get profileAvatarUpdateFailed;
+
+  /// No description provided for @profileAvatarUploadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'上传头像失败'**
+  String get profileAvatarUploadFailed;
+
+  /// No description provided for @profileAchievementTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的成就'**
+  String get profileAchievementTitle;
+
+  /// No description provided for @profileLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'等级 {level}'**
+  String profileLevel(int level);
+
+  /// No description provided for @profileBestScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'最高分 {score}'**
+  String profileBestScore(int score);
+
+  /// No description provided for @profileRank.
+  ///
+  /// In zh, this message translates to:
+  /// **'排名 {rank}'**
+  String profileRank(int rank);
+
+  /// No description provided for @profileNotifications.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知 {count}'**
+  String profileNotifications(int count);
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题模式'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In zh, this message translates to:
+  /// **'浅色'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In zh, this message translates to:
+  /// **'深色'**
+  String get settingsThemeDark;
+
+  /// No description provided for @tabChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天'**
+  String get tabChat;
+
+  /// No description provided for @tabGame.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏'**
+  String get tabGame;
+
+  /// No description provided for @tabWelfare.
+  ///
+  /// In zh, this message translates to:
+  /// **'福利'**
+  String get tabWelfare;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的'**
+  String get tabProfile;
+
+  /// No description provided for @tabVideo.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频'**
+  String get tabVideo;
+
+  /// No description provided for @videoSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索视频'**
+  String get videoSearchHint;
+
+  /// No description provided for @videoCategoryRecommend.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐'**
+  String get videoCategoryRecommend;
+
+  /// No description provided for @videoCategoryHot.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门'**
+  String get videoCategoryHot;
+
+  /// No description provided for @videoCategoryGame.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏'**
+  String get videoCategoryGame;
+
+  /// No description provided for @videoCategoryLife.
+  ///
+  /// In zh, this message translates to:
+  /// **'生活'**
+  String get videoCategoryLife;
+
+  /// No description provided for @videoPlayCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}播放'**
+  String videoPlayCount(String count);
+
+  /// No description provided for @videoDanmakuCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}弹幕'**
+  String videoDanmakuCount(String count);
+
+  /// No description provided for @videoLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频列表加载失败'**
+  String get videoLoadFailed;
+
+  /// No description provided for @videoRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get videoRetry;
+
+  /// No description provided for @videoPlayerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频播放'**
+  String get videoPlayerTitle;
+
+  /// No description provided for @videoPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放'**
+  String get videoPlay;
+
+  /// No description provided for @videoPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停'**
+  String get videoPause;
+
+  /// No description provided for @videoFullscreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'全屏'**
+  String get videoFullscreen;
+
+  /// No description provided for @videoExitFullscreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出全屏'**
+  String get videoExitFullscreen;
+
+  /// No description provided for @welfarePrizeListHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'有机会刮出以下奖品'**
+  String get welfarePrizeListHint;
+
+  /// No description provided for @welfareDailyChanceHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日1次抽奖机会，详见活动规则'**
+  String get welfareDailyChanceHint;
+
+  /// No description provided for @welfareActivityPeriod.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次活动时间：2026年7月1日-2026年12月31日'**
+  String get welfareActivityPeriod;
+
+  /// No description provided for @welfareShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享给好友'**
+  String get welfareShare;
+
+  /// No description provided for @welfareCompletedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日份快乐已送达'**
+  String get welfareCompletedTitle;
+
+  /// No description provided for @welfareMoreChances.
+  ///
+  /// In zh, this message translates to:
+  /// **'获得更多抽奖机会'**
+  String get welfareMoreChances;
+
+  /// No description provided for @welfareCongrats.
+  ///
+  /// In zh, this message translates to:
+  /// **'恭喜！{name}'**
+  String welfareCongrats(String name);
+
+  /// No description provided for @welfareWatermark.
+  ///
+  /// In zh, this message translates to:
+  /// **'ONVO'**
+  String get welfareWatermark;
+
+  /// No description provided for @welfareScratchArea.
+  ///
+  /// In zh, this message translates to:
+  /// **'刮奖区'**
+  String get welfareScratchArea;
+
+  /// No description provided for @welfareTasksTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'做任务领福利'**
+  String get welfareTasksTitle;
+
+  /// No description provided for @welfareHistoryTasks.
+  ///
+  /// In zh, this message translates to:
+  /// **'历史任务'**
+  String get welfareHistoryTasks;
+
+  /// No description provided for @welfareTaskShareL60.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享L60交付12万台海报'**
+  String get welfareTaskShareL60;
+
+  /// No description provided for @welfareTaskShareNov.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享11月交付量海报'**
+  String get welfareTaskShareNov;
+
+  /// No description provided for @welfareRecordsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'抽奖记录'**
+  String get welfareRecordsTitle;
+
+  /// No description provided for @welfareLogoPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日'**
+  String get welfareLogoPrefix;
+
+  /// No description provided for @welfareLogoAccent.
+  ///
+  /// In zh, this message translates to:
+  /// **'乐'**
+  String get welfareLogoAccent;
+
+  /// No description provided for @welfareLogoSuffix.
+  ///
+  /// In zh, this message translates to:
+  /// **'到'**
+  String get welfareLogoSuffix;
+
+  /// No description provided for @welfareTaskPointsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'得积分，规则详情 ›'**
+  String get welfareTaskPointsHint;
+
+  /// No description provided for @welfareTaskDeadline.
+  ///
+  /// In zh, this message translates to:
+  /// **'需2026/12/04 00:00前完成'**
+  String get welfareTaskDeadline;
+
+  /// No description provided for @welfareClaimTask.
+  ///
+  /// In zh, this message translates to:
+  /// **'领取任务'**
+  String get welfareClaimTask;
+
+  /// No description provided for @welfareTaskClaimed.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务已领取，积分稍后到账'**
+  String get welfareTaskClaimed;
+
+  /// No description provided for @welfareTaskClaimedShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'已领取'**
+  String get welfareTaskClaimedShort;
+
+  /// No description provided for @welfareTaskClaimFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'任务领取失败：{error}'**
+  String welfareTaskClaimFailedDetail(String error);
+
+  /// No description provided for @welfareStreakCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连续抽奖7天，额外抽奖机会已解锁！'**
+  String get welfareStreakCompleted;
+
+  /// No description provided for @welfareCoinCaption.
+  ///
+  /// In zh, this message translates to:
+  /// **'Blue Sky Coming'**
+  String get welfareCoinCaption;
+
+  /// No description provided for @welfarePrizeWonTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'恭喜你获得'**
+  String get welfarePrizeWonTitle;
+
+  /// No description provided for @welfarePointsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'积分可在惊喜商城兑换各类精品'**
+  String get welfarePointsHint;
+
+  /// No description provided for @welfareViewPrizes.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看奖品'**
+  String get welfareViewPrizes;
+
+  /// No description provided for @welfareStreakHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'再连续抽奖 {days} 天，得1次额外抽奖机会！'**
+  String welfareStreakHint(int days);
+
+  /// No description provided for @welfareShareJoy.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享喜悦'**
+  String get welfareShareJoy;
+
+  /// No description provided for @welfareSubsidyLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'加电补贴'**
+  String get welfareSubsidyLabel;
+
+  /// No description provided for @welfarePrizeAmount.
+  ///
+  /// In zh, this message translates to:
+  /// **'¥{amount}'**
+  String welfarePrizeAmount(String amount);
+
+  /// No description provided for @welfareNoRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无记录，快去刮一张吧'**
+  String get welfareNoRecords;
+
+  /// No description provided for @welfareTodayUsed.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日机会已用完'**
+  String get welfareTodayUsed;
+
+  /// No description provided for @welfareTodayAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日可刮：1张普通通卡'**
+  String get welfareTodayAvailable;
+
+  /// No description provided for @welfareResetSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已重置今日刮卡与签到数据'**
+  String get welfareResetSuccess;
+
+  /// No description provided for @welfareResetFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'重置失败: {error}'**
+  String welfareResetFailedDetail(String error);
+
+  /// No description provided for @welfareSaveRecordFailedDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存记录失败: {error}'**
+  String welfareSaveRecordFailedDetail(String error);
+
+  /// No description provided for @welfarePrizeSubsidy.
+  ///
+  /// In zh, this message translates to:
+  /// **'{amount} 元加电补贴'**
+  String welfarePrizeSubsidy(String amount);
+
+  /// No description provided for @welfarePrizePoints.
+  ///
+  /// In zh, this message translates to:
+  /// **'{points}幸运好礼积分'**
+  String welfarePrizePoints(String points);
+
+  /// No description provided for @welfarePrizeTryAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'谢谢参与，明天再来'**
+  String get welfarePrizeTryAgain;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

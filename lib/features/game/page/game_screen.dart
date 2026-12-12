@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:forui/forui.dart';
+import 'package:provider/provider.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_spacing.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
+import '../../../utils/lottie_helper.dart';
+import '../../shell/controller/shell_controller.dart';
+import '../controller/game_controller.dart';
+import '../model/game_state.dart';
+import '../widget/game_cell.dart';
+import '../widget/game_header.dart';
+import '../widget/leaderboard_dialog.dart';
+
+/// 游戏页入口：注入 Controller。
+class GameScreen extends StatelessWidget {
+  const GameScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final active = context.select<ShellController, bool>(
+      (controller) => controller.state.currentIndex == 1,
+    );
+    return ChangeNotifierProvider(
+      create: (_) => GameController(),
+      child: GameView(active: active),
+    );
+  }
+}
+
+/// 游戏页视图：只读 State / ViewModel，负责渲染与弹窗。
+class GameView extends StatefulWidget {
+  const GameView({super.key, required this.active});
+
+  final bool active;
+
+  @override
+  State<GameView> createState() => _GameViewState();
+}
+
+class _GameViewState extends State<GameView> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    context.read<GameController>().setActive(widget.active);
+  }
+
+  void _syncState(GameState state) {
+    if (!state.gameOver && state.notice == null && state.actionError == null) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = context.read<GameController>();
+      final current = controller.state;
+
+      if (current.gameOver) {
+        controller.clearGameOver();
+        _showGameOverDialog(controller);
+      }
+      if (current.notice != null) {
+        showFToast(context: context, title: Text(current.notice!));
+        controller.clearNotice();
+      }
+      if (current.actionError != null) {
+        showFToast(
+          context: context,
+          variant: FToastVariant.destructive,
+          title: Text(current.actionError!),
+        );
+        controller.clearActionError();
+      }
+    });
+  }
+
+  void _showGameOverDialog(GameController controller) {
+    final l10n = AppLocalizations.of(context);
+    final score = controller.state.score;
+    final bestScore = controller.state.bestScore;
+
+    showFDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx, style, animation) => FDialog(
+        title: Text(l10n.gameOverTitle),
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: AppSpacing.xxl * 3,
+              child: LottieHelper.network(
+                LottieHelper.trophy,
+                placeholder: Icon(
+                  FIcons.trophy,
+                  size: AppSpacing.xxl * 2,
+                  color: context.appColor(AppColorSet.gold),
+                ),
+              ),
+            ),
+            SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.gameScoreCurrent(score),
+              style: context
+                  .appTypography(AppFontSet.title)
+                  .textStyle
+                  .copyWith(fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.gameScoreBest(bestScore),
+              style: context
+                  .appTypography(AppFontSet.bodySmall)
+                  .textStyle
+                  .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+            ),
+          ],
+        ),
+        actions: [
+          AppButton(
+            variant: AppButtonVariant.ghost,
+            label: l10n.gameSubmitScore,
+            onPressed: controller.submitScore,
+          ),
+          AppButton(
+            variant: AppButtonVariant.ghost,
+            label: l10n.gameViewLeaderboard,
+            onPressed: _showLeaderboard,
+          ),
+          AppButton(
+            label: l10n.gamePlayAgain,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              controller.startGame();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLeaderboard() {
+    if (!mounted) return;
+    showFDialog<void>(
+      context: context,
+      builder: (ctx, style, animation) => const LeaderboardDialog(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final controller = context.watch<GameController>();
+    final state = controller.state;
+    _syncState(state);
+
+    final comboColor = state.comboDisplay >= _Constants.comboPurpleThreshold
+        ? context.appColor(AppColorSet.fillPrimaryStrong)
+        : state.comboDisplay >= _Constants.comboRedThreshold
+        ? context.appColor(AppColorSet.warning)
+        : context.appColor(AppColorSet.fillPrimary);
+
+    return FScaffold(
+      header: FHeader.nested(
+        title: Text(l10n.gameTitle),
+        titleAlignment: Alignment.center,
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: GameHeader(data: controller.headerData),
+                  ),
+                  SizedBox(height: AppSpacing.lg),
+                  Expanded(
+                    child: GridView.count(
+                      crossAxisCount: _Constants.gridColumns,
+                      mainAxisSpacing: AppSpacing.lg,
+                      crossAxisSpacing: AppSpacing.lg,
+                      children: controller.cells
+                          .map(
+                            (cell) => GameCell(
+                              data: cell,
+                              onTap: () => controller.whack(cell.index),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                  if (!state.playing) ...[
+                    Text(
+                      l10n.gameBestScore(state.bestScore),
+                      style: context
+                          .appTypography(AppFontSet.bodySmall)
+                          .textStyle
+                          .copyWith(
+                            color: context.appColor(AppColorSet.textSecondary),
+                          ),
+                    ),
+                    SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: l10n.gameStart,
+                      icon: FIcons.play,
+                      onPressed: controller.startGame,
+                      expanded: true,
+                    ),
+                    SizedBox(height: AppSpacing.lg),
+                  ],
+                ],
+              ),
+              if (state.popupScore > 0)
+                Positioned(
+                  top:
+                      MediaQuery.of(context).size.height *
+                      _Constants.popupTopRatio,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: _Constants.popupScaleBegin, end: 1),
+                      duration: const Duration(
+                        milliseconds: _Constants.popupAnimMs,
+                      ),
+                      curve: Curves.elasticOut,
+                      builder: (context, scale, child) =>
+                          Transform.scale(scale: scale, child: child),
+                      child: Text(
+                        l10n.gameScorePopup(state.popupScore),
+                        style: context
+                            .appTypography(AppFontSet.display)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.fillPrimary),
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (state.comboDisplay >= _Constants.comboVisibleThreshold)
+                Positioned(
+                  top:
+                      MediaQuery.of(context).size.height *
+                      _Constants.comboTopRatio,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Text(
+                      l10n.gameCombo(state.comboDisplay),
+                      style: context
+                          .appTypography(AppFontSet.titleLarge)
+                          .textStyle
+                          .copyWith(
+                            color: comboColor,
+                            fontWeight: FontWeight.w700,
+                            shadows: [
+                              Shadow(
+                                color: context.appColor(AppColorSet.shadow),
+                                blurRadius: AppSpacing.sm,
+                              ),
+                            ],
+                          ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+abstract class _Constants {
+  static const int gridColumns = 3;
+  static const double popupTopRatio = 0.25;
+  static const double comboTopRatio = 0.65;
+  static const double popupScaleBegin = 1.4;
+  static const int popupAnimMs = 500;
+  static const int comboVisibleThreshold = 3;
+  static const int comboPurpleThreshold = 10;
+  static const int comboRedThreshold = 5;
+}

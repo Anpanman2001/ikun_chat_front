@@ -1,0 +1,604 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => 'ikun';
+
+  @override
+  String get commonLoading => '加载中...';
+
+  @override
+  String get commonRetry => '重试';
+
+  @override
+  String get commonCancel => '取消';
+
+  @override
+  String get commonConfirm => '确定';
+
+  @override
+  String get commonClose => '关闭';
+
+  @override
+  String get commonNoData => '暂无数据';
+
+  @override
+  String get commonPasswordLabel => '密码';
+
+  @override
+  String get commonPasswordHint => '请输入密码';
+
+  @override
+  String get commonUsernameLabel => '用户名';
+
+  @override
+  String get commonConfirmPasswordHint => '请再次输入密码';
+
+  @override
+  String get commonPasswordRequired => '请输入密码';
+
+  @override
+  String get commonUsernameRequired => '请输入用户名';
+
+  @override
+  String get commonConfirmPasswordRequired => '请再次输入密码';
+
+  @override
+  String get errorSessionExpired => '登录已过期，请重新登录';
+
+  @override
+  String errorRequestFailedDetail(String error) {
+    return '请求失败：$error';
+  }
+
+  @override
+  String get errorRequestFailed => '请求失败';
+
+  @override
+  String get errorConnectionTimeout => '连接超时，请检查网络';
+
+  @override
+  String get errorServerTimeout => '服务器响应超时';
+
+  @override
+  String get errorNetworkUnavailable => '网络连接失败，请检查网络';
+
+  @override
+  String get errorRetryLater => '请求失败，请稍后重试';
+
+  @override
+  String get notificationChannelName => '聊天消息';
+
+  @override
+  String get notificationChannelDesc => '收到新聊天消息时通知';
+
+  @override
+  String get loginBrand => 'IKUN';
+
+  @override
+  String get loginSubtitle => '黑子和陈老表不能用';
+
+  @override
+  String get loginUsernameLabel => '坤名';
+
+  @override
+  String get loginUsernameHint => '请输入坤名ID，要English';
+
+  @override
+  String get loginSubmit => '登 录';
+
+  @override
+  String get loginNoAccount => '还没有账号？';
+
+  @override
+  String get loginGoRegister => '立即注册';
+
+  @override
+  String get loginFailed => '登录失败';
+
+  @override
+  String loginFailedDetail(String error) {
+    return '登录失败: $error';
+  }
+
+  @override
+  String get loginUsernameRequired => '请输入坤名';
+
+  @override
+  String get loginUsernameTooShort => '用户名至少 2 个字符';
+
+  @override
+  String get registerSuccessToast => '注册成功，请登录';
+
+  @override
+  String get registerTitle => '注册账号';
+
+  @override
+  String get registerCreateTitle => '创建新账号';
+
+  @override
+  String get registerUsernameHint => '2-32 个字符';
+
+  @override
+  String get registerPasswordHint => '至少 6 位';
+
+  @override
+  String get registerConfirmLabel => '确认密码';
+
+  @override
+  String get registerSubmit => '注 册';
+
+  @override
+  String get registerHasAccount => '已有账号？';
+
+  @override
+  String get registerBackToLogin => '返回登录';
+
+  @override
+  String get registerFailed => '注册失败';
+
+  @override
+  String registerFailedDetail(String error) {
+    return '注册失败: $error';
+  }
+
+  @override
+  String get registerUsernameTooShort => '用户名至少 2 个字符';
+
+  @override
+  String get registerUsernameTooLong => '用户名最多 32 个字符';
+
+  @override
+  String get registerPasswordTooShort => '密码至少 6 位';
+
+  @override
+  String get registerPasswordMismatch => '两次密码输入不一致';
+
+  @override
+  String get chatTitle => '聊天室';
+
+  @override
+  String get chatInputHint => '输入消息...';
+
+  @override
+  String get chatLoadError => '无法连接到服务器，请检查网络';
+
+  @override
+  String get chatImagePlaceholder => '[图片]';
+
+  @override
+  String get chatUnknownUser => '未知用户';
+
+  @override
+  String get chatImageSendFailed => '图片发送失败，请重试';
+
+  @override
+  String get chatSendFailed => '发送失败，请重试';
+
+  @override
+  String get chatConnectionConnected => '连接正常';
+
+  @override
+  String get chatConnectionDisconnected => '连接已断开';
+
+  @override
+  String get chatQuickHello => '你好';
+
+  @override
+  String get chatQuickEmoji => '哈哈';
+
+  @override
+  String get chatQuickThanks => '谢谢';
+
+  @override
+  String get chatAiSummaryTitle => '消息速览';
+
+  @override
+  String get chatSessionsTitle => '会话列表';
+
+  @override
+  String get chatInsightUnavailable => '该功能暂不可用，请稍后再试';
+
+  @override
+  String chatAiSummaryFailed(String error) {
+    return 'AI 摘要加载失败: $error';
+  }
+
+  @override
+  String chatSessionsFailed(String error) {
+    return '会话列表加载失败: $error';
+  }
+
+  @override
+  String get gameTitle => '打地鼠';
+
+  @override
+  String get gameOverTitle => '游戏结束！';
+
+  @override
+  String gameScoreCurrent(int score) {
+    return '本次得分：$score';
+  }
+
+  @override
+  String gameScoreBest(int score) {
+    return '历史最高：$score';
+  }
+
+  @override
+  String gameBestScore(int score) {
+    return '最高分: $score';
+  }
+
+  @override
+  String get gameSubmitScore => '提交分数';
+
+  @override
+  String get gameViewLeaderboard => '查看排行榜';
+
+  @override
+  String get gamePlayAgain => '再来一局';
+
+  @override
+  String get gameStart => '开始游戏';
+
+  @override
+  String gameScorePopup(int score) {
+    return '+$score';
+  }
+
+  @override
+  String gameCombo(int count) {
+    return 'Combo x$count';
+  }
+
+  @override
+  String get gameSubmitSuccess => '分数提交成功！';
+
+  @override
+  String get gameSubmitFailed => '提交分数失败';
+
+  @override
+  String gameSubmitFailedDetail(String error) {
+    return '提交失败: $error';
+  }
+
+  @override
+  String gameHeaderScore(int score) {
+    return '分数: $score';
+  }
+
+  @override
+  String gameHeaderTime(int seconds) {
+    return '时间: ${seconds}s';
+  }
+
+  @override
+  String get leaderboardTitle => '排行榜';
+
+  @override
+  String leaderboardMyRank(String rank, String score) {
+    return '我的排名：第$rank名  分数 $score';
+  }
+
+  @override
+  String get leaderboardLoadFailed => '获取排行榜失败';
+
+  @override
+  String get myRankLoadFailed => '获取排名失败';
+
+  @override
+  String get profileTitle => '我的';
+
+  @override
+  String get profileEditNicknameTitle => '修改昵称';
+
+  @override
+  String get profileNicknameHint => '2-20 个字符';
+
+  @override
+  String get profileNicknameLengthError => '昵称长度需在 2-20 个字符之间';
+
+  @override
+  String get profilePickFromGallery => '从相册选择';
+
+  @override
+  String get profileTakePhoto => '拍照';
+
+  @override
+  String get profileRemoveAvatar => '移除头像';
+
+  @override
+  String get profileLogoutTitle => '退出登录';
+
+  @override
+  String get profileLogoutConfirm => '确定要退出登录吗？';
+
+  @override
+  String get profileLogoutConfirmButton => '确定退出';
+
+  @override
+  String get profileLogout => '退出登录';
+
+  @override
+  String get profileLoggingOut => '退出中...';
+
+  @override
+  String get profileAvatarHint => '点击修改头像，长按旋转';
+
+  @override
+  String get profileNicknameLabel => '昵称';
+
+  @override
+  String get profileUsernameLabel => '账号';
+
+  @override
+  String get profileLoadError => '加载失败，下拉刷新重试';
+
+  @override
+  String get profileNicknameUpdated => '昵称修改成功';
+
+  @override
+  String get profileAvatarUpdated => '头像修改成功';
+
+  @override
+  String profileUpdateFailedDetail(String error) {
+    return '修改失败: $error';
+  }
+
+  @override
+  String profileUploadFailedDetail(String error) {
+    return '上传失败: $error';
+  }
+
+  @override
+  String get profileLoadFailed => '获取用户信息失败';
+
+  @override
+  String get profileNicknameUpdateFailed => '修改昵称失败';
+
+  @override
+  String get profileAvatarUpdateFailed => '修改头像失败';
+
+  @override
+  String get profileAvatarUploadFailed => '上传头像失败';
+
+  @override
+  String get profileAchievementTitle => '我的成就';
+
+  @override
+  String profileLevel(int level) {
+    return '等级 $level';
+  }
+
+  @override
+  String profileBestScore(int score) {
+    return '最高分 $score';
+  }
+
+  @override
+  String profileRank(int rank) {
+    return '排名 $rank';
+  }
+
+  @override
+  String profileNotifications(int count) {
+    return '通知 $count';
+  }
+
+  @override
+  String get settingsTheme => '主题模式';
+
+  @override
+  String get settingsThemeLight => '浅色';
+
+  @override
+  String get settingsThemeDark => '深色';
+
+  @override
+  String get tabChat => '聊天';
+
+  @override
+  String get tabGame => '游戏';
+
+  @override
+  String get tabWelfare => '福利';
+
+  @override
+  String get tabProfile => '我的';
+
+  @override
+  String get tabVideo => '视频';
+
+  @override
+  String get videoSearchHint => '搜索视频';
+
+  @override
+  String get videoCategoryRecommend => '推荐';
+
+  @override
+  String get videoCategoryHot => '热门';
+
+  @override
+  String get videoCategoryGame => '游戏';
+
+  @override
+  String get videoCategoryLife => '生活';
+
+  @override
+  String videoPlayCount(String count) {
+    return '$count播放';
+  }
+
+  @override
+  String videoDanmakuCount(String count) {
+    return '$count弹幕';
+  }
+
+  @override
+  String get videoLoadFailed => '视频列表加载失败';
+
+  @override
+  String get videoRetry => '重试';
+
+  @override
+  String get videoPlayerTitle => '视频播放';
+
+  @override
+  String get videoPlay => '播放';
+
+  @override
+  String get videoPause => '暂停';
+
+  @override
+  String get videoFullscreen => '全屏';
+
+  @override
+  String get videoExitFullscreen => '退出全屏';
+
+  @override
+  String get welfarePrizeListHint => '有机会刮出以下奖品';
+
+  @override
+  String get welfareDailyChanceHint => '每日1次抽奖机会，详见活动规则';
+
+  @override
+  String get welfareActivityPeriod => '本次活动时间：2026年7月1日-2026年12月31日';
+
+  @override
+  String get welfareShare => '分享给好友';
+
+  @override
+  String get welfareCompletedTitle => '今日份快乐已送达';
+
+  @override
+  String get welfareMoreChances => '获得更多抽奖机会';
+
+  @override
+  String welfareCongrats(String name) {
+    return '恭喜！$name';
+  }
+
+  @override
+  String get welfareWatermark => 'ONVO';
+
+  @override
+  String get welfareScratchArea => '刮奖区';
+
+  @override
+  String get welfareTasksTitle => '做任务领福利';
+
+  @override
+  String get welfareHistoryTasks => '历史任务';
+
+  @override
+  String get welfareTaskShareL60 => '分享L60交付12万台海报';
+
+  @override
+  String get welfareTaskShareNov => '分享11月交付量海报';
+
+  @override
+  String get welfareRecordsTitle => '抽奖记录';
+
+  @override
+  String get welfareLogoPrefix => '每日';
+
+  @override
+  String get welfareLogoAccent => '乐';
+
+  @override
+  String get welfareLogoSuffix => '到';
+
+  @override
+  String get welfareTaskPointsHint => '得积分，规则详情 ›';
+
+  @override
+  String get welfareTaskDeadline => '需2026/12/04 00:00前完成';
+
+  @override
+  String get welfareClaimTask => '领取任务';
+
+  @override
+  String get welfareTaskClaimed => '任务已领取，积分稍后到账';
+
+  @override
+  String get welfareTaskClaimedShort => '已领取';
+
+  @override
+  String welfareTaskClaimFailedDetail(String error) {
+    return '任务领取失败：$error';
+  }
+
+  @override
+  String get welfareStreakCompleted => '已连续抽奖7天，额外抽奖机会已解锁！';
+
+  @override
+  String get welfareCoinCaption => 'Blue Sky Coming';
+
+  @override
+  String get welfarePrizeWonTitle => '恭喜你获得';
+
+  @override
+  String get welfarePointsHint => '积分可在惊喜商城兑换各类精品';
+
+  @override
+  String get welfareViewPrizes => '查看奖品';
+
+  @override
+  String welfareStreakHint(int days) {
+    return '再连续抽奖 $days 天，得1次额外抽奖机会！';
+  }
+
+  @override
+  String get welfareShareJoy => '分享喜悦';
+
+  @override
+  String get welfareSubsidyLabel => '加电补贴';
+
+  @override
+  String welfarePrizeAmount(String amount) {
+    return '¥$amount';
+  }
+
+  @override
+  String get welfareNoRecords => '暂无记录，快去刮一张吧';
+
+  @override
+  String get welfareTodayUsed => '今日机会已用完';
+
+  @override
+  String get welfareTodayAvailable => '今日可刮：1张普通通卡';
+
+  @override
+  String get welfareResetSuccess => '已重置今日刮卡与签到数据';
+
+  @override
+  String welfareResetFailedDetail(String error) {
+    return '重置失败: $error';
+  }
+
+  @override
+  String welfareSaveRecordFailedDetail(String error) {
+    return '保存记录失败: $error';
+  }
+
+  @override
+  String welfarePrizeSubsidy(String amount) {
+    return '$amount 元加电补贴';
+  }
+
+  @override
+  String welfarePrizePoints(String points) {
+    return '$points幸运好礼积分';
+  }
+
+  @override
+  String get welfarePrizeTryAgain => '谢谢参与，明天再来';
+}
