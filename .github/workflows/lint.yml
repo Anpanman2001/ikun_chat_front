@@ -21,11 +21,28 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Raise Gradle memory for CI
+        run: |
+          sed -i 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m -Dfile.encoding=UTF-8/' android/gradle.properties
+          grep '^org.gradle.jvmargs' android/gradle.properties
+
       - name: Get dependencies
-        run: flutter pub get
+        run: |
+          for i in 1 2 3; do
+            if flutter pub get; then exit 0; fi
+            echo "flutter pub get failed (attempt $i/3), retrying in 15s..."
+            sleep 15
+          done
+          exit 1
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
       - name: Build debug APK
-        run: flutter build apk --debug --android-skip-build-dependency-validation
+        run: |
+          for i in 1 2 3; do
+            if flutter build apk --debug --android-skip-build-dependency-validation; then exit 0; fi
+            echo "flutter build apk failed (attempt $i/3), retrying in 15s..."
+            sleep 15
+          done
+          exit 1
