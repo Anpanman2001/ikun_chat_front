@@ -6,7 +6,7 @@ class AppConfig {
 
   static const String baseUrl = String.fromEnvironment(
     'APP_BASE_URL',
-    defaultValue: 'https://sharpener-hydrated-mammogram.ngrok-free.dev',
+    defaultValue: 'http://localhost:3000',
   );
 
   /// 兼容旧代码的命名。

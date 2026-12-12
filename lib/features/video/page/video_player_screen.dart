@@ -295,62 +295,58 @@ class _VideoControls extends StatefulWidget {
 }
 
 class _VideoControlsState extends State<_VideoControls> {
-  /// 拖动/点击待提交的目标位置。
-  Duration _scrubTarget = Duration.zero;
-
-  /// 是否处于拖动/点击待提交状态；期间 UI 只读 [_scrubTarget]。
-  bool _isScrubbing = false;
-
-  /// 开始拖动前是否正在播放，用于提交后恢复播放态。
-  bool _wasPlaying = false;
+  final _session = VideoScrubSession();
 
   /// 拖动期间返回跟手目标，否则返回控制器缓存位置。
   Duration get _displayPosition =>
-      _isScrubbing ? _scrubTarget : widget.controller.value.position;
+      _session.displayPosition(widget.controller.value.position);
 
   void _beginScrub() {
-    final controller = widget.controller;
-    _wasPlaying = controller.value.isPlaying;
-    _scrubTarget = controller.value.position;
-    setState(() {
-      _isScrubbing = true;
-    });
-    if (_wasPlaying) {
-      controller.pause();
-    }
+    _session.begin(widget.controller.value.position);
+    setState(() {});
   }
 
   void _updateScrubTarget(double dx, double maxWidth) {
-    final target = resolveVideoScrubTarget(
+    final changed = _session.updateTarget(
       dx: dx,
       maxWidth: maxWidth,
       duration: widget.controller.value.duration,
     );
-    if (target == null) {
+    if (!changed) {
       return;
     }
-    setState(() {
-      _scrubTarget = target;
-    });
+    setState(() {});
   }
 
-  /// 串行提交：先等 seek 落地，再决定是否续播，最后清除拖动态。
+  /// 松手后提交 seek；generation 保证过期的异步提交不会覆盖新一轮手势。
   Future<void> _commitSeek() async {
     final controller = widget.controller;
-    final target = _scrubTarget;
-    await controller.seekTo(target);
-    if (!mounted) {
+    final generation = _session.generation;
+    final target = _session.target;
+    final shouldResume = controller.value.isPlaying;
+
+    // seek 期间平台会发出 isPlaying=false，video_player 收到后会停掉内部位置轮询；
+    // 先暂停再 seek、最后恢复播放，确保位置和播放状态都落在目标上。
+    if (shouldResume) {
+      await controller.pause();
+    }
+    if (!mounted || !_session.isCurrent(generation)) {
       return;
     }
-    if (_wasPlaying && target < controller.value.duration) {
+
+    await controller.seekTo(target);
+    if (!mounted || !_session.isCurrent(generation)) {
+      return;
+    }
+
+    if (shouldResume) {
       await controller.play();
     }
-    if (!mounted) {
+    if (!mounted || !_session.isCurrent(generation)) {
       return;
     }
-    setState(() {
-      _isScrubbing = false;
-    });
+    _session.finish(generation);
+    setState(() {});
   }
 
   @override
@@ -435,7 +431,10 @@ class _VideoControlsState extends State<_VideoControls> {
                   builder: (context, constraints) {
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTapDown: (details) {
+                      // 点击用 onTapUp：它只在手势竞技场判定为 tap 时触发。
+                      // 若用 onTapDown，按下时会先提交一次 seek，随后拖动开始
+                      // 又 _beginScrub 覆盖目标，导致松手后跳回旧位置/00:00。
+                      onTapUp: (details) {
                         final dx = details.localPosition.dx;
                         if (dx < 0 || dx > constraints.maxWidth) {
                           return;
@@ -475,6 +474,61 @@ class _VideoControlsState extends State<_VideoControls> {
         );
       },
     );
+  }
+}
+
+/// 一次 scrub 会话的状态。generation 用于区分不同手势，
+/// 让已发出的异步 seek 回调无法覆盖新一轮手势。
+class VideoScrubSession {
+  Duration _target = Duration.zero;
+  bool _active = false;
+  int _generation = 0;
+
+  int get generation => _generation;
+  bool get isActive => _active;
+  Duration get target => _target;
+
+  Duration displayPosition(Duration controllerPosition) =>
+      _active ? _target : controllerPosition;
+
+  /// 开始一次新 scrub，返回本次会话的 generation。
+  int begin(Duration controllerPosition) {
+    _target = controllerPosition;
+    _active = true;
+    _generation++;
+    return _generation;
+  }
+
+  /// 更新目标；越界或非活跃会话返回 false（忽略该帧）。
+  bool updateTarget({
+    required double dx,
+    required double maxWidth,
+    required Duration duration,
+  }) {
+    if (!_active) {
+      return false;
+    }
+    final next = resolveVideoScrubTarget(
+      dx: dx,
+      maxWidth: maxWidth,
+      duration: duration,
+    );
+    if (next == null) {
+      return false;
+    }
+    _target = next;
+    return true;
+  }
+
+  /// 该 generation 是否仍是当前会话（用于过滤过期的异步提交）。
+  bool isCurrent(int generation) => generation == _generation;
+
+  /// 仅当前会话可以结束；过期提交不得清除新一轮的拖动态。
+  void finish(int generation) {
+    if (!isCurrent(generation)) {
+      return;
+    }
+    _active = false;
   }
 }
 
