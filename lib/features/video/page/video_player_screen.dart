@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
@@ -277,7 +279,7 @@ class _FullScreenVideoRoute extends StatelessWidget {
   }
 }
 
-class _VideoControls extends StatelessWidget {
+class _VideoControls extends StatefulWidget {
   const _VideoControls({
     required this.controller,
     required this.isFullscreen,
@@ -289,13 +291,78 @@ class _VideoControls extends StatelessWidget {
   final Future<void> Function()? onToggleFullscreen;
 
   @override
+  State<_VideoControls> createState() => _VideoControlsState();
+}
+
+class _VideoControlsState extends State<_VideoControls> {
+  /// 拖动/点击待提交的目标位置。
+  Duration _scrubTarget = Duration.zero;
+
+  /// 是否处于拖动/点击待提交状态；期间 UI 只读 [_scrubTarget]。
+  bool _isScrubbing = false;
+
+  /// 开始拖动前是否正在播放，用于提交后恢复播放态。
+  bool _wasPlaying = false;
+
+  /// 拖动期间返回跟手目标，否则返回控制器缓存位置。
+  Duration get _displayPosition =>
+      _isScrubbing ? _scrubTarget : widget.controller.value.position;
+
+  void _beginScrub() {
+    final controller = widget.controller;
+    _wasPlaying = controller.value.isPlaying;
+    _scrubTarget = controller.value.position;
+    setState(() {
+      _isScrubbing = true;
+    });
+    if (_wasPlaying) {
+      controller.pause();
+    }
+  }
+
+  void _updateScrubTarget(double dx, double maxWidth) {
+    final target = resolveVideoScrubTarget(
+      dx: dx,
+      maxWidth: maxWidth,
+      duration: widget.controller.value.duration,
+    );
+    if (target == null) {
+      return;
+    }
+    setState(() {
+      _scrubTarget = target;
+    });
+  }
+
+  /// 串行提交：先等 seek 落地，再决定是否续播，最后清除拖动态。
+  Future<void> _commitSeek() async {
+    final controller = widget.controller;
+    final target = _scrubTarget;
+    await controller.seekTo(target);
+    if (!mounted) {
+      return;
+    }
+    if (_wasPlaying && target < controller.value.duration) {
+      await controller.play();
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isScrubbing = false;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final toggleFullscreen = onToggleFullscreen;
+    final controller = widget.controller;
+    final toggleFullscreen = widget.onToggleFullscreen;
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: controller,
       builder: (context, value, _) {
         final iconColor = context.appColor(AppColorSet.iconOnPrimary);
+        final duration = value.duration;
         return Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -309,7 +376,7 @@ class _VideoControls extends StatelessWidget {
           ),
           child: SafeArea(
             top: false,
-            bottom: isFullscreen,
+            bottom: widget.isFullscreen,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -335,7 +402,7 @@ class _VideoControls extends StatelessWidget {
                       ),
                       SizedBox(width: AppSpacing.xs),
                       Text(
-                        '${_formatDuration(value.position)} / ${_formatDuration(value.duration)}',
+                        '${_formatDuration(_displayPosition)} / ${_formatDuration(duration)}',
                         style: context
                             .appTypography(AppFontSet.bodySmall)
                             .textStyle
@@ -348,12 +415,12 @@ class _VideoControls extends StatelessWidget {
                       const Spacer(),
                       if (toggleFullscreen != null)
                         Tooltip(
-                          message: isFullscreen
+                          message: widget.isFullscreen
                               ? l10n.videoExitFullscreen
                               : l10n.videoFullscreen,
                           child: IconButton(
                             icon: Icon(
-                              isFullscreen
+                              widget.isFullscreen
                                   ? Icons.fullscreen_exit_rounded
                                   : Icons.fullscreen_rounded,
                             ),
@@ -364,17 +431,43 @@ class _VideoControls extends StatelessWidget {
                     ],
                   ),
                 ),
-                VideoProgressIndicator(
-                  controller,
-                  allowScrubbing: true,
-                  padding: EdgeInsets.zero,
-                  colors: VideoProgressColors(
-                    playedColor: context.appColor(AppColorSet.fillPrimary),
-                    bufferedColor: context.appColor(
-                      AppColorSet.fillPrimarySubtle,
-                    ),
-                    backgroundColor: context.appColor(AppColorSet.glassBorder),
-                  ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (details) {
+                        final dx = details.localPosition.dx;
+                        if (dx < 0 || dx > constraints.maxWidth) {
+                          return;
+                        }
+                        _beginScrub();
+                        _updateScrubTarget(dx, constraints.maxWidth);
+                        unawaited(_commitSeek());
+                      },
+                      onHorizontalDragStart: (_) {
+                        _beginScrub();
+                      },
+                      onHorizontalDragUpdate: (details) {
+                        _updateScrubTarget(
+                          details.localPosition.dx,
+                          constraints.maxWidth,
+                        );
+                      },
+                      onHorizontalDragEnd: (_) {
+                        unawaited(_commitSeek());
+                      },
+                      child: LinearProgressIndicator(
+                        value: duration == Duration.zero
+                            ? 0.0
+                            : _displayPosition.inMicroseconds /
+                                  duration.inMicroseconds,
+                        color: context.appColor(AppColorSet.fillPrimary),
+                        backgroundColor: context.appColor(
+                          AppColorSet.glassBorder,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -383,6 +476,18 @@ class _VideoControls extends StatelessWidget {
       },
     );
   }
+}
+
+/// 将进度条本地横坐标换算为拖动目标；越界返回 null 表示忽略该帧。
+Duration? resolveVideoScrubTarget({
+  required double dx,
+  required double maxWidth,
+  required Duration duration,
+}) {
+  if (dx < 0 || dx > maxWidth) {
+    return null;
+  }
+  return duration * (dx / maxWidth);
 }
 
 String _formatDuration(Duration duration) {
