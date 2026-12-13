@@ -14,6 +14,7 @@ import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_header.dart';
 import '../model/video_item.dart';
 import '../service/video_repository.dart';
 
@@ -91,9 +92,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FScaffold(
-      header: FHeader.nested(
+      header: AppHeader(
         title: Text(l10n.videoPlayerTitle),
-        prefixes: [
+        leading: [
           FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
         ],
       ),
