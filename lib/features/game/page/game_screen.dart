@@ -9,6 +9,7 @@ import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_header.dart';
 import '../../../utils/lottie_helper.dart';
 import '../../shell/controller/shell_controller.dart';
 import '../controller/game_controller.dart';
@@ -166,7 +167,7 @@ class _GameViewState extends State<GameView> {
         : context.appColor(AppColorSet.fillPrimary);
 
     return FScaffold(
-      header: FHeader.nested(
+      header: AppHeader(
         title: Text(l10n.gameTitle),
         titleAlignment: Alignment.center,
       ),

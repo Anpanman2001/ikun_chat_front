@@ -15,6 +15,7 @@ import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_badge.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_header.dart';
 import '../../../uikit/widgets/app_stat_tile.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../../../utils/lottie_helper.dart';
@@ -265,7 +266,7 @@ class _ProfileViewState extends State<ProfileView>
     _syncMessages(state);
 
     return FScaffold(
-      header: FHeader.nested(
+      header: AppHeader(
         title: Text(l10n.profileTitle),
         titleAlignment: Alignment.center,
       ),
