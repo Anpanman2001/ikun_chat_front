@@ -9,6 +9,7 @@ import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_badge.dart';
 import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_header.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../controller/chat_controller.dart';
 import '../model/chat_state.dart';
@@ -71,10 +72,10 @@ class _ChatViewState extends State<ChatView> {
 
     return Column(
       children: [
-        FHeader.nested(
+        AppHeader(
           title: Text(l10n.chatTitle),
           titleAlignment: Alignment.center,
-          suffixes: [
+          trailing: [
             FHeaderAction(
               icon: Icon(
                 Icons.auto_awesome,
