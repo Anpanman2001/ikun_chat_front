@@ -1,3 +1,24 @@
+# 0. 一键启动（推荐）
+
+`script/start-all.ps1` 会依次启动 PostgreSQL、6 个后端服务，建立 `adb reverse`，再启动 Flutter 前端：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\WorkSpace\Flutter\chat\chat-front\script\start-all.ps1
+```
+
+可选参数：
+
+| 参数 | 作用 |
+| --- | --- |
+| `-SkipFrontend` | 只启动数据库和后端，前端自行用 IDE / 命令行启动 |
+| `-RebuildBackend` | 强制重新编译后端 jar（默认 jar 已存在时跳过） |
+| `-Device emulator-5554` | 指定 Flutter 目标设备 |
+| `-BaseUrl http://localhost:3000` | 前端 API 地址，默认 `http://localhost:3000` |
+
+脚本会自动探测 ffmpeg（先 PATH，再 Python `imageio_ffmpeg`）并通过 `VIDEO_FFMPEG_PATH` 传给视频服务；上传的分片 MP4 会被重封装成可拖动进度条的标准 MP4。
+
+下面 1–4 节是手动启动方式，仅在需要单独控制某个服务时使用。
+
 # 1. 启动 PostgreSQL
 
 本机安装的是绿色版 PostgreSQL 17.12，目录 `E:\SDK\PostgreSQL`。数据库 `chat_app` 已创建，表由后端 Flyway 自动创建。
@@ -68,7 +89,7 @@ if ($LASTEXITCODE -eq 0) { Write-Output 'OK' } else { Write-Output 'FAIL' }
 
 如果 `3000` 不通，先检查网关进程；如果 `3001–3005` 缺失，说明对应微服务未启动。
 
-# 3. 启动 ngrok（固定域名，不会变）
+# 3. 启动 ngrok（可选；仅真机跨网络或外部访问时需要，本地开发可跳过）
 
 ```powershell
 ngrok http --domain=sharpener-hydrated-mammogram.ngrok-free.dev 3000
@@ -76,26 +97,33 @@ ngrok http --domain=sharpener-hydrated-mammogram.ngrok-free.dev 3000
 
 # 4. 启动前端
 
-默认 `APP_BASE_URL` 为 ngrok 域名 `https://sharpener-hydrated-mammogram.ngrok-free.dev`，真机/桌面/Web 可直接运行：
+默认 `APP_BASE_URL` 为 `http://localhost:3000`（见 `lib/core/config/app_config.dart`），桌面/Web 可直接运行：
 
 ```powershell
 Set-Location 'D:\WorkSpace\Flutter\chat\chat-front'
 flutter run
 ```
 
-Android 模拟器访问宿主机后端时，需用 `10.0.2.2` 覆盖，否则会出现“无法连接到服务器，请检查网络”：
+Android 模拟器/真机要用 `localhost` 访问宿主机后端时，必须先建立端口转发（`start-all.ps1` 已自动处理，手动启动时执行）：
+
+```powershell
+adb reverse tcp:3000 tcp:3000
+flutter run -d emulator-5554 --dart-define=APP_BASE_URL=http://localhost:3000
+```
+
+不想用 `adb reverse` 时，模拟器可改用 `10.0.2.2`：
 
 ```powershell
 flutter run -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
 ```
 
-> 重要：如果用 Android Studio 的 Run/Debug 按钮启动，默认不会带 `--dart-define`，App 会继续使用默认 ngrok 地址，表现为后端已启动但聊天/视频/我的页面一直 loading。请在运行配置的 `Additional arguments` 中加入：
+> 重要：Android Studio 的 Run/Debug 按钮不会带 `--dart-define`，App 会使用默认 `http://localhost:3000`；模拟器上若未建立 `adb reverse`，会出现后端已启动但页面一直 loading。可在运行配置的 `Additional arguments` 中加入：
 >
 > ```text
 > -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
 > ```
 >
-> 或统一改用上面的命令行启动。切换地址后必须热重启（`R`）或重新启动 App，`dart-define` 是编译期注入，热重载不会生效。
+> 或统一改用命令行 / 第 0 节的一键脚本。切换地址后必须热重启（`R`）或重新启动 App，`dart-define` 是编译期注入，热重载不会生效。
 
 Android 真机请改成电脑在同一局域网的 IP，例如：
 
