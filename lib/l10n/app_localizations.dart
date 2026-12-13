@@ -866,6 +866,24 @@ abstract class AppLocalizations {
   /// **'生活'**
   String get videoCategoryLife;
 
+  /// 视频分类标签：按 category code 返回本地化名称
+  ///
+  /// In zh, this message translates to:
+  /// **'{category, select, recommend{推荐} hot{热门} game{游戏} life{生活} other{其他}}'**
+  String videoCategoryLabel(String category);
+
+  /// No description provided for @videoPlayableStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'可播放'**
+  String get videoPlayableStatus;
+
+  /// 视频发布时间
+  ///
+  /// In zh, this message translates to:
+  /// **'发布于 {date}'**
+  String videoPublishedAt(String date);
+
   /// No description provided for @videoPlayCount.
   ///
   /// In zh, this message translates to:
@@ -883,6 +901,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'视频列表加载失败'**
   String get videoLoadFailed;
+
+  /// No description provided for @videoPlayerLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频播放失败，请稍后重试'**
+  String get videoPlayerLoadFailed;
 
   /// No description provided for @videoRetry.
   ///

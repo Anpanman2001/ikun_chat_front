@@ -7,7 +7,9 @@ import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_badge.dart';
 import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_status_dot.dart';
 import '../model/video_item.dart';
 
 /// 双列信息流中的视频卡片。
@@ -22,7 +24,7 @@ class VideoCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,15 +32,12 @@ class VideoCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(
-              context.appShape(AppShapeSet.radiusMd),
+              context.appShape(AppShapeSet.radiusSm),
             ),
-            child: AspectRatio(aspectRatio: 16 / 9, child: _cover(context)),
+            child: AspectRatio(aspectRatio: 16 / 9, child: _cover(context, l10n)),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.sm,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -46,10 +45,7 @@ class VideoCard extends StatelessWidget {
                   video.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: context
-                      .appTypography(AppFontSet.titleSmall)
-                      .textStyle
-                      .copyWith(fontWeight: FontWeight.w600),
+                  style: context.appTypography(AppFontSet.titleSmall).textStyle,
                 ),
                 SizedBox(height: AppSpacing.xs),
                 Row(
@@ -60,38 +56,63 @@ class VideoCard extends StatelessWidget {
                       color: context.appColor(AppColorSet.textTertiary),
                     ),
                     SizedBox(width: AppSpacing.xs / 2),
-                    Text(
-                      l10n.videoPlayCount(video.playLabel),
-                      style: context
-                          .appTypography(AppFontSet.caption)
-                          .textStyle
-                          .copyWith(
-                            color: context.appColor(AppColorSet.textSecondary),
-                          ),
+                    Flexible(
+                      child: Text(
+                        l10n.videoPlayCount(video.playLabel),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .appTypography(AppFontSet.caption)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.textSecondary),
+                            ),
+                      ),
                     ),
                     SizedBox(width: AppSpacing.xs),
-                    Text(
-                      l10n.videoDanmakuCount(video.danmakuLabel),
-                      style: context
-                          .appTypography(AppFontSet.caption)
-                          .textStyle
-                          .copyWith(
-                            color: context.appColor(AppColorSet.textTertiary),
-                          ),
+                    Flexible(
+                      child: Text(
+                        l10n.videoDanmakuCount(video.danmakuLabel),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .appTypography(AppFontSet.caption)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.textTertiary),
+                            ),
+                      ),
                     ),
                   ],
                 ),
                 SizedBox(height: AppSpacing.xs / 2),
-                Text(
-                  video.author,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context
-                      .appTypography(AppFontSet.caption)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textTertiary),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        video.author,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .appTypography(AppFontSet.caption)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.textTertiary),
+                            ),
                       ),
+                    ),
+                    Flexible(
+                      child: AppStatusDot(
+                        tone: video.playCount >= 10000
+                            ? AppStatusTone.success
+                            : AppStatusTone.info,
+                        size: AppSpacing.sm,
+                        label: video.playCount >= 10000
+                            ? l10n.videoCategoryHot
+                            : l10n.videoPlayableStatus,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -101,9 +122,17 @@ class VideoCard extends StatelessWidget {
     );
   }
 
-  Widget _cover(BuildContext context) {
+  Widget _cover(BuildContext context, AppLocalizations l10n) {
     final cover = video.coverUrl;
-    final overlay = Positioned(
+    final topOverlay = Positioned(
+      left: AppSpacing.xs,
+      top: AppSpacing.xs,
+      child: AppBadge(
+        label: l10n.videoCategoryLabel(video.category),
+        tone: AppColorSet.fillPrimary,
+      ),
+    );
+    final bottomOverlay = Positioned(
       left: AppSpacing.xs,
       right: AppSpacing.xs,
       bottom: AppSpacing.xs,
@@ -155,7 +184,8 @@ class VideoCard extends StatelessWidget {
           )
         else
           _placeholder(context),
-        overlay,
+        topOverlay,
+        bottomOverlay,
       ],
     );
   }

@@ -37,12 +37,7 @@ class VideoFeedView extends StatelessWidget {
     final controller = context.watch<VideoFeedController>();
     final state = controller.state;
 
-    final categories = [
-      ('recommend', l10n.videoCategoryRecommend),
-      ('hot', l10n.videoCategoryHot),
-      ('game', l10n.videoCategoryGame),
-      ('life', l10n.videoCategoryLife),
-    ];
+    const categories = ['recommend', 'hot', 'game', 'life'];
 
     return FScaffold(
       childPad: false,
@@ -51,7 +46,7 @@ class VideoFeedView extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
+                horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
               ),
               child: TextField(
@@ -93,15 +88,15 @@ class VideoFeedView extends StatelessWidget {
               height: AppSpacing.xl * 2,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 itemCount: categories.length,
                 separatorBuilder: (_, __) =>
                     const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (_, index) {
-                  final (key, label) = categories[index];
+                  final key = categories[index];
                   final selected = key == state.category;
                   return ChoiceChip(
-                    label: Text(label),
+                    label: Text(l10n.videoCategoryLabel(key)),
                     selected: selected,
                     onSelected: (_) => controller.setCategory(key),
                     backgroundColor: context.appColor(AppColorSet.surface),
@@ -109,15 +104,14 @@ class VideoFeedView extends StatelessWidget {
                       AppColorSet.fillPrimarySubtle,
                     ),
                     labelStyle: context
-                        .appTypography(AppFontSet.bodySmall)
+                        .appTypography(
+                          selected ? AppFontSet.label : AppFontSet.bodySmall,
+                        )
                         .textStyle
                         .copyWith(
                           color: selected
                               ? context.appColor(AppColorSet.fillPrimary)
                               : context.appColor(AppColorSet.textSecondary),
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w400,
                         ),
                     side: BorderSide(
                       color: context.appColor(AppColorSet.border),

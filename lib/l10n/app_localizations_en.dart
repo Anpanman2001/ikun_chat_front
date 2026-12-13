@@ -441,6 +441,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoCategoryLife => 'Life';
 
   @override
+  String videoCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recommend': 'For You',
+      'hot': 'Trending',
+      'game': 'Gaming',
+      'life': 'Life',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get videoPlayableStatus => 'Available to play';
+
+  @override
+  String videoPublishedAt(String date) {
+    return 'Published $date';
+  }
+
+  @override
   String videoPlayCount(String count) {
     return '$count plays';
   }
@@ -452,6 +472,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoLoadFailed => 'Failed to load videos';
+
+  @override
+  String get videoPlayerLoadFailed =>
+      'Failed to play the video. Please try again later.';
 
   @override
   String get videoRetry => 'Retry';

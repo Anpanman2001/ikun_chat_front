@@ -180,6 +180,10 @@ Unit tests and static analysis do **not** prove a runtime bug is fixed. For bugs
 
 Rationale: a video scrub bug was once declared fixed from `VideoScrubSession` unit tests alone; the real cause was fragmented MP4 assets without an `mfra` index, so no Dart change could have fixed it.
 
+### UI/UX design gate (explicit user confirmation)
+
+For UI/UX redesign tasks, do **not** modify Flutter business code until the user explicitly confirms the final design. Design work stays in the design tool and written specs (Penpot boards, tokens, component/IA specs). Only after the user says the final UI/UX is approved may the design be implemented in code. If confirmation is missing, stop at the design deliverable and ask for approval.
+
 ## Conflict Resolution
 
 When rules conflict, resolve by priority (see [instructions/conflict-resolution.instructions.md](instructions/conflict-resolution.instructions.md)):

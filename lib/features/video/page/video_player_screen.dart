@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
@@ -14,6 +15,8 @@ import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
+import '../../../uikit/widgets/app_badge.dart';
+import '../../../uikit/widgets/app_status_dot.dart';
 import '../model/video_item.dart';
 import '../service/video_repository.dart';
 
@@ -72,7 +75,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = AppL10n.require.videoLoadFailed;
+        _error = AppL10n.require.videoPlayerLoadFailed;
       });
     }
   }
@@ -99,18 +102,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AspectRatio(aspectRatio: 16 / 9, child: _player(context)),
-              SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.md),
               Text(
                 widget.video.title,
-                style: context
-                    .appTypography(AppFontSet.title)
-                    .textStyle
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: context.appTypography(AppFontSet.title).textStyle,
               ),
               SizedBox(height: AppSpacing.sm),
               Text(
@@ -121,6 +121,48 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     .copyWith(
                       color: context.appColor(AppColorSet.textSecondary),
                     ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AppBadge(
+                    label: l10n.videoCategoryLabel(widget.video.category),
+                    tone: AppColorSet.fillPrimary,
+                  ),
+                  AppBadge(
+                    label: widget.video.durationLabel,
+                    icon: Icons.schedule,
+                    tone: AppColorSet.fillInfo,
+                  ),
+                  AppBadge(
+                    label: l10n.videoPlayCount(widget.video.playLabel),
+                    icon: Icons.play_arrow_outlined,
+                  ),
+                  AppBadge(
+                    label: l10n.videoDanmakuCount(widget.video.danmakuLabel),
+                    icon: Icons.chat_bubble_outline,
+                  ),
+                  AppStatusDot(
+                    tone: AppStatusTone.info,
+                    size: AppSpacing.sm,
+                    label: l10n.videoPlayableStatus,
+                  ),
+                  if (widget.video.createdAt != null)
+                    Text(
+                      l10n.videoPublishedAt(
+                        appShortDate(widget.video.createdAt!, l10n.localeName),
+                      ),
+                      style: context
+                          .appTypography(AppFontSet.caption)
+                          .textStyle
+                          .copyWith(
+                            color: context.appColor(AppColorSet.textTertiary),
+                          ),
+                    ),
+                ],
               ),
             ],
           ),

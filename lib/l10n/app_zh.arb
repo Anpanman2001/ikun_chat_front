@@ -161,11 +161,23 @@
   "videoCategoryHot": "热门",
   "videoCategoryGame": "游戏",
   "videoCategoryLife": "生活",
+  "videoCategoryLabel": "{category, select, recommend{推荐} hot{热门} game{游戏} life{生活} other{其他}}",
+  "@videoCategoryLabel": {
+    "description": "视频分类标签：按 category code 返回本地化名称",
+    "placeholders": { "category": { "type": "String" } }
+  },
+  "videoPlayableStatus": "可播放",
+  "videoPublishedAt": "发布于 {date}",
+  "@videoPublishedAt": {
+    "description": "视频发布时间",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "videoPlayCount": "{count}播放",
   "@videoPlayCount": { "placeholders": { "count": { "type": "String" } } },
   "videoDanmakuCount": "{count}弹幕",
   "@videoDanmakuCount": { "placeholders": { "count": { "type": "String" } } },
   "videoLoadFailed": "视频列表加载失败",
+  "videoPlayerLoadFailed": "视频播放失败，请稍后重试",
   "videoRetry": "重试",
   "videoPlayerTitle": "视频播放",
   "videoPlay": "播放",

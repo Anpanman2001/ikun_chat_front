@@ -161,11 +161,23 @@
   "videoCategoryHot": "Trending",
   "videoCategoryGame": "Gaming",
   "videoCategoryLife": "Life",
+  "videoCategoryLabel": "{category, select, recommend{For You} hot{Trending} game{Gaming} life{Life} other{Other}}",
+  "@videoCategoryLabel": {
+    "description": "Video category label resolved from category code",
+    "placeholders": { "category": { "type": "String" } }
+  },
+  "videoPlayableStatus": "Available to play",
+  "videoPublishedAt": "Published {date}",
+  "@videoPublishedAt": {
+    "description": "Video publish time",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "videoPlayCount": "{count} plays",
   "@videoPlayCount": { "placeholders": { "count": { "type": "String" } } },
   "videoDanmakuCount": "{count} danmaku",
   "@videoDanmakuCount": { "placeholders": { "count": { "type": "String" } } },
   "videoLoadFailed": "Failed to load videos",
+  "videoPlayerLoadFailed": "Failed to play the video. Please try again later.",
   "videoRetry": "Retry",
   "videoPlayerTitle": "Video",
   "videoPlay": "Play",

@@ -121,3 +121,6 @@ app.*.symbols
 # IDE project files (contain local absolute paths)
 .idea/libraries/
 *.iml
+
+# Local agent team/session data
+.codebuddy/

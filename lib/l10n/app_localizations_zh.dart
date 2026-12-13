@@ -433,6 +433,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoCategoryLife => '生活';
 
   @override
+  String videoCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recommend': '推荐',
+      'hot': '热门',
+      'game': '游戏',
+      'life': '生活',
+      'other': '其他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get videoPlayableStatus => '可播放';
+
+  @override
+  String videoPublishedAt(String date) {
+    return '发布于 $date';
+  }
+
+  @override
   String videoPlayCount(String count) {
     return '$count播放';
   }
@@ -444,6 +464,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoLoadFailed => '视频列表加载失败';
+
+  @override
+  String get videoPlayerLoadFailed => '视频播放失败，请稍后重试';
 
   @override
   String get videoRetry => '重试';
