@@ -11,6 +11,7 @@ import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
@@ -111,6 +112,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               SizedBox(height: AppSpacing.md),
               Text(
                 widget.video.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: context.appTypography(AppFontSet.title).textStyle,
               ),
               SizedBox(height: AppSpacing.sm),
@@ -135,16 +138,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                   ),
                   AppBadge(
                     label: widget.video.durationLabel,
-                    icon: Icons.schedule,
+                    icon: AppIcons.clock,
                     tone: AppColorSet.fillInfo,
                   ),
                   AppBadge(
                     label: l10n.videoPlayCount(widget.video.playLabel),
-                    icon: Icons.play_arrow_outlined,
+                    icon: AppIcons.video,
                   ),
                   AppBadge(
                     label: l10n.videoDanmakuCount(widget.video.danmakuLabel),
-                    icon: Icons.chat_bubble_outline,
+                    icon: AppIcons.message,
                   ),
                   AppStatusDot(
                     tone: AppStatusTone.info,

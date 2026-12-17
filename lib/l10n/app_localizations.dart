@@ -488,6 +488,18 @@ abstract class AppLocalizations {
   /// **'AI 摘要加载失败: {error}'**
   String chatAiSummaryFailed(String error);
 
+  /// No description provided for @chatSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索会话或消息'**
+  String get chatSearchHint;
+
+  /// No description provided for @chatSearchNoResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的会话'**
+  String get chatSearchNoResults;
+
   /// No description provided for @chatSessionsFailed.
   ///
   /// In zh, this message translates to:
@@ -787,6 +799,78 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'通知 {count}'**
   String profileNotifications(int count);
+
+  /// No description provided for @profileEditShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑'**
+  String get profileEditShort;
+
+  /// No description provided for @profileUserId.
+  ///
+  /// In zh, this message translates to:
+  /// **'ID: 10086'**
+  String get profileUserId;
+
+  /// No description provided for @profileSignature.
+  ///
+  /// In zh, this message translates to:
+  /// **'热爱游戏与美食的日常'**
+  String get profileSignature;
+
+  /// No description provided for @profileFollowers.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注'**
+  String get profileFollowers;
+
+  /// No description provided for @profileFans.
+  ///
+  /// In zh, this message translates to:
+  /// **'粉丝'**
+  String get profileFans;
+
+  /// No description provided for @profileLikes.
+  ///
+  /// In zh, this message translates to:
+  /// **'获赞'**
+  String get profileLikes;
+
+  /// No description provided for @profileWorks.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的作品'**
+  String get profileWorks;
+
+  /// No description provided for @profileFavorites.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的收藏'**
+  String get profileFavorites;
+
+  /// No description provided for @profileHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'观看历史'**
+  String get profileHistory;
+
+  /// No description provided for @profileMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息中心'**
+  String get profileMessages;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get profileSettings;
+
+  /// No description provided for @profileMemberBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'开通会员 · 解锁高清画质'**
+  String get profileMemberBanner;
 
   /// No description provided for @settingsTheme.
   ///

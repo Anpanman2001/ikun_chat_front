@@ -220,6 +220,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatSearchHint => 'Search chats or messages';
+
+  @override
+  String get chatSearchNoResults => 'No matching chats';
+
+  @override
   String chatSessionsFailed(String error) {
     return 'Failed to load sessions: $error';
   }
@@ -400,6 +406,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileNotifications(int count) {
     return 'Notifications $count';
   }
+
+  @override
+  String get profileEditShort => 'Edit';
+
+  @override
+  String get profileUserId => 'ID: 10086';
+
+  @override
+  String get profileSignature => 'Loves games and good food';
+
+  @override
+  String get profileFollowers => 'Following';
+
+  @override
+  String get profileFans => 'Fans';
+
+  @override
+  String get profileLikes => 'Likes';
+
+  @override
+  String get profileWorks => 'My works';
+
+  @override
+  String get profileFavorites => 'Favorites';
+
+  @override
+  String get profileHistory => 'Watch history';
+
+  @override
+  String get profileMessages => 'Messages';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileMemberBanner => 'Go Premium · Unlock HD quality';
 
   @override
   String get settingsTheme => 'Theme';

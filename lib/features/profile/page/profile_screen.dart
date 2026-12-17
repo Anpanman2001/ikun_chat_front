@@ -7,22 +7,20 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/state/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_controller.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
-import '../../../uikit/widgets/app_badge.dart';
+import '../../../uikit/widgets/app_avatar.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
 import '../../../uikit/widgets/app_header.dart';
-import '../../../uikit/widgets/app_stat_tile.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/profile_controller.dart';
 import '../model/profile_state.dart';
-import '../widget/profile_header.dart';
-import '../widget/profile_row.dart';
 
 /// 资料页入口：注入 Controller 并触发首次加载。
 class ProfileScreen extends StatelessWidget {
@@ -170,7 +168,7 @@ class _ProfileViewState extends State<ProfileView>
               ).pop(_AvatarAction.pick(ImageSource.gallery)),
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt),
+              leading: const Icon(AppIcons.camera),
               title: Text(l10n.profileTakePhoto),
               onTap: () =>
                   Navigator.of(ctx).pop(_AvatarAction.pick(ImageSource.camera)),
@@ -225,7 +223,7 @@ class _ProfileViewState extends State<ProfileView>
               child: LottieHelper.network(
                 LottieHelper.exitDoor,
                 placeholder: Icon(
-                  FIcons.logOut,
+                  AppIcons.logout,
                   size: _Constants.logoIconSize,
                   color: context.appColor(AppColorSet.textSecondary),
                 ),
@@ -269,6 +267,17 @@ class _ProfileViewState extends State<ProfileView>
       header: AppHeader(
         title: Text(l10n.profileTitle),
         titleAlignment: Alignment.center,
+        trailing: [
+          FHeaderAction(
+            icon: Icon(
+              AppIcons.settings,
+              size: AppSpacing.lg,
+              color: context.appColor(AppColorSet.textSecondary),
+            ),
+            onPress: () =>
+                showFToast(context: context, title: Text(l10n.profileSettings)),
+          ),
+        ],
       ),
       child: state.loading
           ? Center(
@@ -285,190 +294,24 @@ class _ProfileViewState extends State<ProfileView>
               onRefresh: controller.refreshAll,
               child: ListView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: _Constants.horizontalPadding,
-                  vertical: _Constants.verticalPadding,
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.md,
                 ),
                 children: [
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                    child: Column(
-                      children: [
-                        ProfileHeader(
-                          data: controller.headerData,
-                          animation: _avatarController,
-                          onTap: _editAvatar,
-                        ),
-                        SizedBox(height: AppSpacing.sm),
-                        GestureDetector(
-                          onLongPress: () => _avatarController.forward(from: 0),
-                          child: Center(
-                            child: Text(
-                              controller.headerData.hint,
-                              style: context
-                                  .appTypography(AppFontSet.bodySmall)
-                                  .textStyle
-                                  .copyWith(
-                                    color: context.appColor(
-                                      AppColorSet.textSecondary,
-                                    ),
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.lg),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.profileAchievementTitle,
-                              style: context
-                                  .appTypography(AppFontSet.title)
-                                  .textStyle
-                                  .copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            SizedBox(height: AppSpacing.sm),
-                            Wrap(
-                              spacing: AppSpacing.xs,
-                              runSpacing: AppSpacing.xs,
-                              children: [
-                                AppBadge(
-                                  label: l10n.profileRank(state.rank),
-                                  icon: Icons.bar_chart,
-                                ),
-                                AppBadge(
-                                  label: l10n.profileNotifications(
-                                    state.unreadNotifications,
-                                  ),
-                                  icon: Icons.notifications_none,
-                                  tone: AppColorSet.info,
-                                ),
-                                AppBadge(
-                                  label: l10n.profileLevel(
-                                    controller.achievementLevel,
-                                  ),
-                                  icon: FIcons.trophy,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: AppSpacing.md),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AppStatTile(
-                                label: l10n.profileBestScore(state.bestScore),
-                                value: '${state.bestScore}',
-                                icon: FIcons.trophy,
-                              ),
-                            ),
-                            SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: AppStatTile(
-                                label: l10n.settingsTheme,
-                                value: themeController.darkMode
-                                    ? l10n.settingsThemeDark
-                                    : l10n.settingsThemeLight,
-                                icon: Icons.brightness_6,
-                                accent: AppColorSet.info,
-                                onTap: themeController.toggleDarkMode,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: AppSpacing.md),
-                        LinearProgressIndicator(
-                          value: controller.achievementProgress,
-                          minHeight: AppSpacing.xs / 2,
-                          backgroundColor: context.appColor(
-                            AppColorSet.fillNeutral,
-                          ),
-                          color: context.appColor(AppColorSet.fillPrimary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.lg),
-                  AppCard(
-                    onTap: () => Navigator.of(context).pushNamed(
-                      AppRoutes.welfare,
-                      arguments: WelfareRouteArgs(userName: widget.userName),
-                    ),
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: AppSpacing.xxl * 2,
-                          height: AppSpacing.xxl * 2,
-                          decoration: BoxDecoration(
-                            color: context.appColor(
-                              AppColorSet.fillPrimarySubtle,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              context.appShape(AppShapeSet.radiusMd),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.card_giftcard,
-                            color: context.appColor(AppColorSet.fillPrimary),
-                          ),
-                        ),
-                        SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.tabWelfare,
-                                style: context
-                                    .appTypography(AppFontSet.titleSmall)
-                                    .textStyle
-                                    .copyWith(fontWeight: FontWeight.w700),
-                              ),
-                              SizedBox(height: AppSpacing.xs),
-                              Text(
-                                l10n.welfareTasksTitle,
-                                style: context
-                                    .appTypography(AppFontSet.bodySmall)
-                                    .textStyle
-                                    .copyWith(
-                                      color: context.appColor(
-                                        AppColorSet.textSecondary,
-                                      ),
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          FIcons.chevronRight,
-                          color: context.appColor(AppColorSet.textTertiary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.lg),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Column(children: _buildRows(controller)),
-                  ),
+                  _profileCard(context, controller, l10n),
+                  SizedBox(height: AppSpacing.md),
+                  _statsCard(context, state, l10n),
+                  SizedBox(height: AppSpacing.md),
+                  _menuCard(context, l10n, themeController),
+                  SizedBox(height: AppSpacing.md),
+                  _memberBanner(context, l10n),
                   SizedBox(height: AppSpacing.lg),
                   AppButton(
                     variant: AppButtonVariant.destructive,
                     label: state.loggingOut
                         ? l10n.profileLoggingOut
                         : l10n.profileLogout,
-                    icon: FIcons.logOut,
+                    icon: AppIcons.logout,
                     onPressed: state.loggingOut ? null : _handleLogout,
                     loading: state.loggingOut,
                     expanded: true,
@@ -479,18 +322,228 @@ class _ProfileViewState extends State<ProfileView>
     );
   }
 
-  List<Widget> _buildRows(ProfileController controller) {
-    final widgets = <Widget>[];
-    for (final row in controller.rows) {
-      widgets.add(
-        ProfileRow(
-          data: row,
-          onTap: row.kind == ProfileRowKind.nickname ? _editNickname : null,
+  Widget _profileCard(
+    BuildContext context,
+    ProfileController controller,
+    AppLocalizations l10n,
+  ) {
+    final name = controller.headerData.userName.isNotEmpty
+        ? controller.headerData.userName
+        : widget.userName;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      showShadow: false,
+      child: Row(
+        children: [
+          AppAvatar(
+            initial: name.substring(0, 1),
+            imageUrl: controller.headerData.avatarUrl,
+            size: AppAvatarSize.large,
+            onTap: _editAvatar,
+          ),
+          SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appTypography(AppFontSet.titleSmall).textStyle
+                      .copyWith(fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: AppSpacing.xs / 2),
+                Text(
+                  l10n.profileUserId,
+                  style: context.appTypography(AppFontSet.caption).textStyle
+                      .copyWith(color: context.appColor(AppColorSet.textTertiary)),
+                ),
+                SizedBox(height: AppSpacing.xs / 2),
+                Text(
+                  l10n.profileSignature,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appTypography(AppFontSet.bodySmall).textStyle
+                      .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                ),
+              ],
+            ),
+          ),
+          InkWell(
+            onTap: _editNickname,
+            borderRadius: BorderRadius.circular(
+              context.appShape(AppShapeSet.radiusSm),
+            ),
+            child: Container(
+              width: 44,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: context.appColor(AppColorSet.fillPrimarySubtle),
+                borderRadius: BorderRadius.circular(
+                  context.appShape(AppShapeSet.radiusSm),
+                ),
+              ),
+              child: Text(
+                l10n.profileEditShort,
+                style: context.appTypography(AppFontSet.labelSmall).textStyle
+                    .copyWith(
+                      color: context.appColor(AppColorSet.fillPrimary),
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statsCard(
+    BuildContext context,
+    ProfileState state,
+    AppLocalizations l10n,
+  ) {
+    final values = [
+      (l10n.profileFollowers, '${state.bestScore}'),
+      (l10n.profileFans, '${state.rank}'),
+      (l10n.profileLikes, '${state.unreadNotifications}'),
+    ];
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      showShadow: false,
+      child: Row(
+        children: [
+          for (var i = 0; i < values.length; i++) ...[
+            if (i > 0)
+              Container(
+                width: context.appShape(AppShapeSet.borderWidthThin),
+                height: AppSpacing.xl * 2,
+                color: context.appColor(AppColorSet.border),
+              ),
+            Expanded(
+              child: Column(
+                children: [
+                  Text(
+                    values[i].$2,
+                    style: context.appTypography(AppFontSet.title).textStyle
+                        .copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  SizedBox(height: AppSpacing.xs / 2),
+                  Text(
+                    values[i].$1,
+                    style: context.appTypography(AppFontSet.caption).textStyle
+                        .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _menuCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppThemeController themeController,
+  ) {
+    final items = [
+      (l10n.profileWorks, AppIcons.video, false),
+      (l10n.profileFavorites, AppIcons.favorite, false),
+      (l10n.profileHistory, AppIcons.history, false),
+      (l10n.profileMessages, AppIcons.message, false),
+      (l10n.profileSettings, AppIcons.settings, true),
+    ];
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      showShadow: false,
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            InkWell(
+              onTap: items[i].$3
+                  ? themeController.toggleDarkMode
+                  : () => showFToast(context: context, title: Text(items[i].$1)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm + AppSpacing.xs / 2,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      items[i].$2,
+                      size: AppSpacing.xl,
+                      color: context.appColor(AppColorSet.textSecondary),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        items[i].$1,
+                        style: context.appTypography(AppFontSet.body).textStyle,
+                      ),
+                    ),
+                    Icon(
+                      AppIcons.chevronRight,
+                      size: AppSpacing.xl,
+                      color: context.appColor(AppColorSet.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (i < items.length - 1)
+              Divider(
+                height: 1,
+                indent: AppSpacing.xl * 3 + AppSpacing.md,
+                endIndent: AppSpacing.md,
+                color: context.appColor(AppColorSet.border),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _memberBanner(BuildContext context, AppLocalizations l10n) {
+    return InkWell(
+      onTap: () => Navigator.of(context).pushNamed(
+        AppRoutes.welfare,
+        arguments: WelfareRouteArgs(userName: widget.userName),
+      ),
+      borderRadius: BorderRadius.circular(context.appShape(AppShapeSet.radiusSm)),
+      child: Container(
+        height: AppSpacing.xl * 2,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        decoration: BoxDecoration(
+          color: context.appColor(AppColorSet.fillPrimarySubtle),
+          borderRadius: BorderRadius.circular(
+            context.appShape(AppShapeSet.radiusSm),
+          ),
         ),
-      );
-      widgets.add(const Divider(height: 1));
-    }
-    return widgets;
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.profileMemberBanner,
+                style: context.appTypography(AppFontSet.body).textStyle.copyWith(
+                      color: context.appColor(AppColorSet.fillPrimary),
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            Icon(
+              AppIcons.chevronRight,
+              size: AppSpacing.xl,
+              color: context.appColor(AppColorSet.fillPrimary),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -508,8 +561,6 @@ abstract class _Constants {
   static const double avatarMaxSize = 512;
   static const int avatarImageQuality = 85;
   static const double loadingSize = 64;
-  static const double horizontalPadding = 32;
-  static const double verticalPadding = 32;
   static const double fieldGap = 12;
   static const double logoLottieHeight = 80;
   static const double logoIconSize = 48;

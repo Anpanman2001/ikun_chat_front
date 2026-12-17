@@ -10,6 +10,7 @@ import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_search_bar.dart';
 import '../controller/video_feed_controller.dart';
 import '../model/video_feed_state.dart';
 import '../page/video_player_screen.dart';
@@ -49,39 +50,10 @@ class VideoFeedView extends StatelessWidget {
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
               ),
-              child: TextField(
+              child: AppSearchBar(
+                hintText: l10n.videoSearchHint,
                 onChanged: controller.setSearch,
-                decoration: InputDecoration(
-                  hintText: l10n.videoSearchHint,
-                  hintStyle: context
-                      .appTypography(AppFontSet.body)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textTertiary),
-                      ),
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: context.appColor(AppColorSet.textSecondary),
-                  ),
-                  filled: true,
-                  fillColor: context.appColor(AppColorSet.surface),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.appShape(AppShapeSet.radiusPill),
-                    ),
-                    borderSide: BorderSide(
-                      color: context.appColor(AppColorSet.border),
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.appShape(AppShapeSet.radiusPill),
-                    ),
-                    borderSide: BorderSide(
-                      color: context.appColor(AppColorSet.border),
-                    ),
-                  ),
-                ),
+                onTrailingTap: () {},
               ),
             ),
             SizedBox(

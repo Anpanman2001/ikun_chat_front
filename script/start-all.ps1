@@ -139,7 +139,7 @@ foreach ($s in $services) {
   Write-Ok "$($s.name) 启动中 (端口 $($s.port), PID $($p.Id))"
   # auth 服务负责 Flyway 建表，等它就绪后再启动其他服务
   if ($s.name -eq 'chat-auth-service') {
-    if (-not (Wait-Port 3001 60)) { throw 'chat-auth-service 60 秒内未就绪，请检查启动窗口日志' }
+    if (-not (Wait-Port 3001 120)) { throw 'chat-auth-service 120 秒内未就绪，请检查启动窗口日志' }
     Write-Ok 'auth 服务就绪（Flyway 建表完成）'
   } else {
     Start-Sleep -Seconds 2

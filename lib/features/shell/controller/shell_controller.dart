@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
 
 import '../../../core/localization/app_l10n.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../model/shell_state.dart';
 import '../widget/shell_navigation.dart';
 
@@ -24,16 +24,10 @@ class ShellController extends ChangeNotifier {
     return ShellNavigationData(
       index: _state.currentIndex,
       items: [
-        ShellNavigationItemData(
-          icon: FIcons.messagesSquare,
-          label: l10n.tabChat,
-        ),
-        ShellNavigationItemData(icon: FIcons.gamepad2, label: l10n.tabGame),
-        ShellNavigationItemData(
-          icon: Icons.play_circle_outline,
-          label: l10n.tabVideo,
-        ),
-        ShellNavigationItemData(icon: FIcons.user, label: l10n.tabProfile),
+        ShellNavigationItemData(icon: AppIcons.chat, label: l10n.tabChat),
+        ShellNavigationItemData(icon: AppIcons.game, label: l10n.tabGame),
+        ShellNavigationItemData(icon: AppIcons.video, label: l10n.tabVideo),
+        ShellNavigationItemData(icon: AppIcons.user, label: l10n.tabProfile),
       ],
     );
   }

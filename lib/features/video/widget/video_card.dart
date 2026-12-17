@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/config/app_config.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
@@ -43,7 +44,7 @@ class VideoCard extends StatelessWidget {
               children: [
                 Text(
                   video.title,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.appTypography(AppFontSet.titleSmall).textStyle,
                 ),
@@ -51,7 +52,7 @@ class VideoCard extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      Icons.play_arrow_outlined,
+                      AppIcons.video,
                       size: AppSpacing.lg,
                       color: context.appColor(AppColorSet.textTertiary),
                     ),
@@ -139,7 +140,7 @@ class VideoCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.play_arrow,
+            AppIcons.video,
             size: AppSpacing.lg,
             color: context.appColor(AppColorSet.textOnPrimary),
           ),
@@ -204,7 +205,7 @@ class VideoCard extends StatelessWidget {
       ),
       child: Center(
         child: Icon(
-          Icons.play_circle_outline,
+          AppIcons.video,
           size: AppSpacing.xxl * 2,
           color: context.appColor(AppColorSet.textOnPrimary),
         ),

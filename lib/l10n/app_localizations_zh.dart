@@ -212,6 +212,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get chatSearchHint => '搜索会话或消息';
+
+  @override
+  String get chatSearchNoResults => '没有匹配的会话';
+
+  @override
   String chatSessionsFailed(String error) {
     return '会话列表加载失败: $error';
   }
@@ -392,6 +398,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String profileNotifications(int count) {
     return '通知 $count';
   }
+
+  @override
+  String get profileEditShort => '编辑';
+
+  @override
+  String get profileUserId => 'ID: 10086';
+
+  @override
+  String get profileSignature => '热爱游戏与美食的日常';
+
+  @override
+  String get profileFollowers => '关注';
+
+  @override
+  String get profileFans => '粉丝';
+
+  @override
+  String get profileLikes => '获赞';
+
+  @override
+  String get profileWorks => '我的作品';
+
+  @override
+  String get profileFavorites => '我的收藏';
+
+  @override
+  String get profileHistory => '观看历史';
+
+  @override
+  String get profileMessages => '消息中心';
+
+  @override
+  String get profileSettings => '设置';
+
+  @override
+  String get profileMemberBanner => '开通会员 · 解锁高清画质';
 
   @override
   String get settingsTheme => '主题模式';
