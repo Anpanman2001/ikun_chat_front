@@ -488,6 +488,30 @@ abstract class AppLocalizations {
   /// **'AI 摘要加载失败: {error}'**
   String chatAiSummaryFailed(String error);
 
+  /// No description provided for @chatFilterAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get chatFilterAll;
+
+  /// No description provided for @chatFilterUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读'**
+  String get chatFilterUnread;
+
+  /// No description provided for @chatFilterGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'群聊'**
+  String get chatFilterGroup;
+
+  /// No description provided for @chatNoSessions.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无会话'**
+  String get chatNoSessions;
+
   /// No description provided for @chatSearchHint.
   ///
   /// In zh, this message translates to:

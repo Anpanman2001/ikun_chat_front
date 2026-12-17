@@ -71,11 +71,11 @@ class AppTabBar extends StatelessWidget {
         alignment: Alignment.topCenter,
         children: [
           if (selected)
-            Positioned(
-              top: 0,
+            Align(
+              alignment: Alignment.topCenter,
               child: Container(
-                width: AppSpacing.xl,
-                height: AppSpacing.xs,
+                width: 20,
+                height: 3,
                 decoration: BoxDecoration(
                   color: color,
                   borderRadius: BorderRadius.circular(

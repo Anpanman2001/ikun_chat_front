@@ -96,6 +96,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FScaffold(
+      childPad: false,
       header: AppHeader(
         title: Text(l10n.videoPlayerTitle),
         leading: [

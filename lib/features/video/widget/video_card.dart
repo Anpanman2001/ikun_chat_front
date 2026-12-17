@@ -25,7 +25,7 @@ class VideoCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.xs),
       showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,10 +35,16 @@ class VideoCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               context.appShape(AppShapeSet.radiusSm),
             ),
-            child: AspectRatio(aspectRatio: 16 / 9, child: _cover(context, l10n)),
+            child: AspectRatio(
+              aspectRatio: 156 / 72,
+              child: _cover(context, l10n),
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: 0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -48,7 +54,7 @@ class VideoCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.appTypography(AppFontSet.titleSmall).textStyle,
                 ),
-                SizedBox(height: AppSpacing.xs),
+                SizedBox(height: AppSpacing.xs / 2),
                 Row(
                   children: [
                     Icon(
@@ -86,7 +92,6 @@ class VideoCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: AppSpacing.xs / 2),
                 Row(
                   children: [
                     Expanded(
@@ -177,14 +182,15 @@ class VideoCard extends StatelessWidget {
 
     return Stack(
       children: [
-        if (cover != null && cover.isNotEmpty)
-          Image.network(
-            cover.startsWith('http') ? cover : '${AppConfig.baseUrl}$cover',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _placeholder(context),
-          )
-        else
-          _placeholder(context),
+        Positioned.fill(
+          child: cover != null && cover.isNotEmpty
+              ? Image.network(
+                  cover.startsWith('http') ? cover : '${AppConfig.baseUrl}$cover',
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _placeholder(context),
+                )
+              : _placeholder(context),
+        ),
         topOverlay,
         bottomOverlay,
       ],

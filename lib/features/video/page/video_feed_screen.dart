@@ -134,14 +134,17 @@ class VideoFeedView extends StatelessWidget {
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       itemCount: videos.length,
       physics: const AlwaysScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: AppSpacing.sm,
         crossAxisSpacing: AppSpacing.sm,
-        childAspectRatio: 0.78,
+        childAspectRatio: 164 / 144,
       ),
       itemBuilder: (_, index) {
         final video = videos[index];

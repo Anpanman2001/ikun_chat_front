@@ -212,6 +212,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get chatFilterAll => '全部';
+
+  @override
+  String get chatFilterUnread => '未读';
+
+  @override
+  String get chatFilterGroup => '群聊';
+
+  @override
+  String get chatNoSessions => '暂无会话';
+
+  @override
   String get chatSearchHint => '搜索会话或消息';
 
   @override

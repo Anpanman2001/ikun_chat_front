@@ -220,6 +220,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatFilterAll => 'All';
+
+  @override
+  String get chatFilterUnread => 'Unread';
+
+  @override
+  String get chatFilterGroup => 'Groups';
+
+  @override
+  String get chatNoSessions => 'No chats yet';
+
+  @override
   String get chatSearchHint => 'Search chats or messages';
 
   @override

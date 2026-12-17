@@ -264,6 +264,7 @@ class _ProfileViewState extends State<ProfileView>
     _syncMessages(state);
 
     return FScaffold(
+      childPad: false,
       header: AppHeader(
         title: Text(l10n.profileTitle),
         titleAlignment: Alignment.center,

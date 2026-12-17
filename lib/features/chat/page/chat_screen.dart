@@ -13,7 +13,6 @@ import '../../../uikit/widgets/app_badge.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
 import '../../../uikit/widgets/app_header.dart';
-import '../../../uikit/widgets/app_search_bar.dart';
 import '../../../uikit/widgets/app_stat_tile.dart';
 import '../../../uikit/widgets/app_status_dot.dart';
 import '../../../uikit/widgets/error_state.dart';
@@ -47,25 +46,6 @@ class ChatView extends StatefulWidget {
 }
 
 class _ChatViewState extends State<ChatView> {
-  final TextEditingController _searchController = TextEditingController();
-  String _sessionQuery = '';
-  bool _sessionsRequested = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _searchController.addListener(() {
-      final query = _searchController.text;
-      if (query != _sessionQuery) setState(() => _sessionQuery = query);
-    });
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
   void _syncMessages(ChatState state) {
     final actionError = state.actionError;
     if (actionError == null) return;
@@ -277,132 +257,27 @@ class _ChatViewState extends State<ChatView> {
             ),
           ],
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          child: AppSearchBar(
-            compact: true,
-            hintText: l10n.chatSearchHint,
-            controller: _searchController,
-            onChanged: (value) {
-              if (value.trim().isNotEmpty && !_sessionsRequested) {
-                _sessionsRequested = true;
-                controller.loadSessions();
-              }
-            },
-          ),
-        ),
-        if (_sessionQuery.trim().isNotEmpty)
-          Expanded(child: _sessionResults(context, controller, l10n))
-        else
-          Expanded(
-            child: controller.showLoadError
-                ? ErrorState(
-                    message: state.errorMessage!,
-                    onRetry: controller.retry,
-                  )
-                : Chat(
-                    messages: state.messages,
-                    onSendPressed: (message) =>
-                        controller.sendText(message.text),
-                    onAttachmentPressed: controller.sendImage,
-                    user: controller.currentUser,
-                    showUserAvatars: true,
-                    showUserNames: true,
-                    customBottomWidget: ChatComposer(
-                      data: controller.composerData,
-                      onSubmit: controller.sendText,
-                      onAttach: controller.sendImage,
-                    ),
+        Expanded(
+          child: controller.showLoadError
+              ? ErrorState(
+                  message: state.errorMessage!,
+                  onRetry: controller.retry,
+                )
+              : Chat(
+                  messages: state.messages,
+                  onSendPressed: (message) => controller.sendText(message.text),
+                  onAttachmentPressed: controller.sendImage,
+                  user: controller.currentUser,
+                  showUserAvatars: true,
+                  showUserNames: true,
+                  customBottomWidget: ChatComposer(
+                    data: controller.composerData,
+                    onSubmit: controller.sendText,
+                    onAttach: controller.sendImage,
                   ),
-          ),
+                ),
+        ),
       ],
-    );
-  }
-
-  Widget _sessionResults(
-    BuildContext context,
-    ChatController controller,
-    AppLocalizations l10n,
-  ) {
-    final query = _sessionQuery.trim().toLowerCase();
-    final results = controller.state.sessions.where((session) {
-      return session.username.toLowerCase().contains(query) ||
-          session.lastMessage.toLowerCase().contains(query);
-    }).toList();
-
-    if (results.isEmpty) {
-      return Center(
-        child: Text(
-          l10n.chatSearchNoResults,
-          style: context.appTypography(AppFontSet.bodySmall).textStyle.copyWith(
-                color: context.appColor(AppColorSet.textTertiary),
-              ),
-        ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      itemCount: results.length,
-      itemBuilder: (_, i) {
-        final session = results[i];
-        return Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs / 2,
-          ),
-          child: AppCard(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            showShadow: false,
-            onTap: () {
-              controller.markSessionRead(session.userId);
-              _searchController.clear();
-              FocusScope.of(context).unfocus();
-            },
-            child: Row(
-              children: [
-                AppStatusDot(
-                  tone: session.unread > 0
-                      ? AppStatusTone.warning
-                      : AppStatusTone.success,
-                  size: AppSpacing.sm,
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        session.username,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.appTypography(AppFontSet.titleSmall).textStyle,
-                      ),
-                      SizedBox(height: AppSpacing.xs / 2),
-                      Text(
-                        session.lastMessage,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.appTypography(AppFontSet.caption).textStyle.copyWith(
-                              color: context.appColor(AppColorSet.textSecondary),
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (session.unread > 0)
-                  AppBadge(
-                    label: '${session.unread}',
-                    tone: AppColorSet.fillDanger,
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }
