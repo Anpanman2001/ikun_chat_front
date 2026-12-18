@@ -550,6 +550,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoExitFullscreen => 'Exit fullscreen';
 
   @override
+  String videoStatsLine(String play, String danmaku, String like) {
+    return 'Plays $play  Danmaku $danmaku  Likes $like';
+  }
+
+  @override
+  String get videoActionShare => 'Share';
+
+  @override
+  String get videoRelatedTitle => 'Related videos';
+
+  @override
+  String get videoHdTag => 'HD';
+
+  @override
   String get welfarePrizeListHint => 'You might win these prizes';
 
   @override

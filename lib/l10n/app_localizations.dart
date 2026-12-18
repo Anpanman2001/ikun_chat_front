@@ -1052,6 +1052,30 @@ abstract class AppLocalizations {
   /// **'退出全屏'**
   String get videoExitFullscreen;
 
+  /// 视频详情统计信息
+  ///
+  /// In zh, this message translates to:
+  /// **'播放 {play}  弹幕 {danmaku}  点赞 {like}'**
+  String videoStatsLine(String play, String danmaku, String like);
+
+  /// No description provided for @videoActionShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享'**
+  String get videoActionShare;
+
+  /// No description provided for @videoRelatedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'相关推荐'**
+  String get videoRelatedTitle;
+
+  /// No description provided for @videoHdTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'高清'**
+  String get videoHdTag;
+
   /// No description provided for @welfarePrizeListHint.
   ///
   /// In zh, this message translates to:

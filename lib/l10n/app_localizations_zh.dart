@@ -541,6 +541,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoExitFullscreen => '退出全屏';
 
   @override
+  String videoStatsLine(String play, String danmaku, String like) {
+    return '播放 $play  弹幕 $danmaku  点赞 $like';
+  }
+
+  @override
+  String get videoActionShare => '分享';
+
+  @override
+  String get videoRelatedTitle => '相关推荐';
+
+  @override
+  String get videoHdTag => '高清';
+
+  @override
   String get welfarePrizeListHint => '有机会刮出以下奖品';
 
   @override

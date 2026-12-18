@@ -152,7 +152,10 @@ class VideoFeedView extends StatelessWidget {
           video: video,
           onTap: () => Navigator.of(context).pushNamed(
             AppRoutes.videoPlayer,
-            arguments: VideoPlayerRouteArgs(video: video),
+            arguments: VideoPlayerRouteArgs(
+              video: video,
+              related: videos,
+            ),
           ),
         );
       },

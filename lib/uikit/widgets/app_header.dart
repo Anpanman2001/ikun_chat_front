@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
+import '../theme/app_spacing.dart';
+
 /// 通用页头组件：左侧动作（返回 / 关闭 / 其他语义箭头）、中间名称、右侧图标。
 ///
 /// 左侧与右侧动作必须设置 `onPress` 才可点击——ForUI 对回调为空的
@@ -12,7 +14,16 @@ class AppHeader extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.titleAlignment = Alignment.center,
-    this.style = const FHeaderStyleDelta.context(),
+    this.style = const FHeaderStyleDelta.delta(
+      constraints: BoxConstraints(),
+      padding: EdgeInsetsGeometryDelta.value(
+        EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      ),
+      titleTextStyle: TextStyleDelta.delta(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
   });
 
   /// 中间的页面名称。
@@ -28,7 +39,7 @@ class AppHeader extends StatelessWidget {
   /// 标题的对齐方式，默认居中。
   final AlignmentGeometry titleAlignment;
 
-  /// 透传给 ForUI 的样式增量；默认沿用当前 [FTheme] 的页头样式。
+  /// 透传给 ForUI 的样式增量；默认使用与设计稿对齐的紧凑页头样式。
   final FHeaderStyleDelta style;
 
   @override

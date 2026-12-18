@@ -10,6 +10,9 @@ class VideoItem {
     required this.durationSeconds,
     required this.playCount,
     required this.danmakuCount,
+    this.likeCount = 0,
+    this.coinCount = 0,
+    this.favoriteCount = 0,
     required this.createdAt,
   });
 
@@ -23,6 +26,9 @@ class VideoItem {
   final int durationSeconds;
   final int playCount;
   final int danmakuCount;
+  final int likeCount;
+  final int coinCount;
+  final int favoriteCount;
   final DateTime? createdAt;
 
   factory VideoItem.fromJson(Map<String, dynamic> json) => VideoItem(
@@ -46,6 +52,18 @@ class VideoItem {
         (json['danmaku_count'] as num?)?.toInt() ??
         (json['danmakuCount'] as num?)?.toInt() ??
         0,
+    likeCount:
+        (json['like_count'] as num?)?.toInt() ??
+        (json['likeCount'] as num?)?.toInt() ??
+        0,
+    coinCount:
+        (json['coin_count'] as num?)?.toInt() ??
+        (json['coinCount'] as num?)?.toInt() ??
+        0,
+    favoriteCount:
+        (json['favorite_count'] as num?)?.toInt() ??
+        (json['favoriteCount'] as num?)?.toInt() ??
+        0,
     createdAt: json['created_at'] != null
         ? DateTime.tryParse(json['created_at'] as String)
         : null,
@@ -59,6 +77,9 @@ class VideoItem {
 
   String get playLabel => _compact(playCount);
   String get danmakuLabel => _compact(danmakuCount);
+  String get likeLabel => _compact(likeCount);
+  String get coinLabel => _compact(coinCount);
+  String get favoriteLabel => _compact(favoriteCount);
 
   static String _compact(int value) {
     if (value >= 10000) return '${(value / 10000).toStringAsFixed(1)}万';

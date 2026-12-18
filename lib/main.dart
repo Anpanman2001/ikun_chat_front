@@ -81,7 +81,10 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
       }
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => VideoPlayerScreen(video: args.video),
+        builder: (_) => VideoPlayerScreen(
+          video: args.video,
+          related: args.related,
+        ),
       );
     default:
       return null;

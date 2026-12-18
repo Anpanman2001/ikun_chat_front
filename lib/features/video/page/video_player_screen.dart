@@ -7,33 +7,40 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_l10n.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
-import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
-import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_badge.dart';
-import '../../../uikit/widgets/app_header.dart';
-import '../../../uikit/widgets/app_status_dot.dart';
+import '../../../uikit/widgets/app_card.dart';
 import '../model/video_item.dart';
 import '../service/video_repository.dart';
 
 /// 视频播放页参数。
 class VideoPlayerRouteArgs {
-  const VideoPlayerRouteArgs({required this.video});
+  const VideoPlayerRouteArgs({
+    required this.video,
+    this.related = const [],
+  });
 
   final VideoItem video;
+  final List<VideoItem> related;
 }
 
 /// 视频播放页。
 class VideoPlayerScreen extends StatefulWidget {
-  const VideoPlayerScreen({super.key, required this.video});
+  const VideoPlayerScreen({
+    super.key,
+    required this.video,
+    this.related = const [],
+  });
 
   final VideoItem video;
+  final List<VideoItem> related;
 
   @override
   State<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
@@ -95,84 +102,279 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return FScaffold(
-      childPad: false,
-      header: AppHeader(
-        title: Text(l10n.videoPlayerTitle),
-        leading: [
-          FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
-        ],
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+    return Material(
+      type: MaterialType.transparency,
+      child: FScaffold(
+        childPad: false,
+        child: SafeArea(
+        child: SingleChildScrollView(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AspectRatio(aspectRatio: 16 / 9, child: _player(context)),
-              SizedBox(height: AppSpacing.md),
-              Text(
-                widget.video.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.appTypography(AppFontSet.title).textStyle,
+              _hero(context, l10n),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: _infoCard(context, l10n),
               ),
-              SizedBox(height: AppSpacing.sm),
-              Text(
-                widget.video.author,
-                style: context
-                    .appTypography(AppFontSet.bodySmall)
-                    .textStyle
-                    .copyWith(
-                      color: context.appColor(AppColorSet.textSecondary),
-                    ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: _actionCard(context, l10n),
               ),
-              SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  AppBadge(
-                    label: l10n.videoCategoryLabel(widget.video.category),
-                    tone: AppColorSet.fillPrimary,
-                  ),
-                  AppBadge(
-                    label: widget.video.durationLabel,
-                    icon: AppIcons.clock,
-                    tone: AppColorSet.fillInfo,
-                  ),
-                  AppBadge(
-                    label: l10n.videoPlayCount(widget.video.playLabel),
-                    icon: AppIcons.video,
-                  ),
-                  AppBadge(
-                    label: l10n.videoDanmakuCount(widget.video.danmakuLabel),
-                    icon: AppIcons.message,
-                  ),
-                  AppStatusDot(
-                    tone: AppStatusTone.info,
-                    size: AppSpacing.sm,
-                    label: l10n.videoPlayableStatus,
-                  ),
-                  if (widget.video.createdAt != null)
-                    Text(
-                      l10n.videoPublishedAt(
-                        appShortDate(widget.video.createdAt!, l10n.localeName),
-                      ),
-                      style: context
-                          .appTypography(AppFontSet.caption)
-                          .textStyle
-                          .copyWith(
-                            color: context.appColor(AppColorSet.textTertiary),
-                          ),
-                    ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: _related(context, l10n),
               ),
+              SizedBox(height: AppSpacing.lg),
             ],
           ),
         ),
       ),
+      ),
+    );
+  }
+
+  Widget _hero(BuildContext context, AppLocalizations l10n) {
+    return AspectRatio(
+      aspectRatio: 2,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(color: context.appColor(AppColorSet.iconPrimary)),
+          Positioned.fill(child: _player(context)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  context.appColor(AppColorSet.overlayScrim),
+                  context.appColor(AppColorSet.transparent),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            top: AppSpacing.sm,
+            left: AppSpacing.sm,
+            right: AppSpacing.sm,
+            child: Row(
+              children: [
+                IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: context.appColor(AppColorSet.iconOnPrimary),
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    widget.video.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context
+                        .appTypography(AppFontSet.title)
+                        .textStyle
+                        .copyWith(
+                          color: context.appColor(AppColorSet.textOnPrimary),
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!_loading && _error == null && _controller != null)
+            Center(
+              child: ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _controller!,
+                builder: (context, value, _) => IconButton(
+                  iconSize: AppSpacing.xxl * 2,
+                  tooltip: value.isPlaying
+                      ? l10n.videoPause
+                      : l10n.videoPlay,
+                  icon: Icon(
+                    value.isPlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    color: context.appColor(AppColorSet.iconOnPrimary),
+                  ),
+                  onPressed: () => value.isPlaying
+                      ? _controller!.pause()
+                      : _controller!.play(),
+                ),
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _VideoControls(
+              controller: _controller,
+              isFullscreen: false,
+              onToggleFullscreen: _controller == null ? null : _openFullScreen,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoCard(BuildContext context, AppLocalizations l10n) {
+    final video = widget.video;
+    final published = video.createdAt == null
+        ? ''
+        : ' · ${appShortDate(video.createdAt!, l10n.localeName)}';
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            video.title,
+            maxLines: 2,
+            style: context
+                .appTypography(AppFontSet.titleSmall)
+                .textStyle
+                .copyWith(fontWeight: FontWeight.w700),
+          ),
+          SizedBox(height: AppSpacing.xs),
+          Text(
+            '${video.author}$published',
+            style: context
+                .appTypography(AppFontSet.bodySmall)
+                .textStyle
+                .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+          ),
+          SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.videoStatsLine(
+              video.playLabel,
+              video.danmakuLabel,
+              video.likeLabel,
+            ),
+            style: context
+                .appTypography(AppFontSet.caption)
+                .textStyle
+                .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+          ),
+          SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            children: [
+              AppBadge(
+                label: l10n.videoCategoryLabel(video.category),
+                tone: AppColorSet.fillPrimary,
+              ),
+              AppBadge(
+                label: l10n.videoCategoryLabel('hot'),
+                tone: AppColorSet.fillPrimaryStrong,
+              ),
+              AppBadge(
+                label: l10n.videoHdTag,
+                tone: AppColorSet.fillInfo,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionCard(BuildContext context, AppLocalizations l10n) {
+    final video = widget.video;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _actionItem(
+            context,
+            icon: Icons.favorite_rounded,
+            label: video.likeLabel,
+            color: context.appColor(AppColorSet.danger),
+          ),
+          _actionItem(
+            context,
+            icon: Icons.toll_rounded,
+            label: video.coinLabel,
+            color: context.appColor(AppColorSet.gold),
+          ),
+          _actionItem(
+            context,
+            icon: Icons.star_border_rounded,
+            label: video.favoriteLabel,
+            color: context.appColor(AppColorSet.iconSecondary),
+          ),
+          _actionItem(
+            context,
+            icon: Icons.share_outlined,
+            label: l10n.videoActionShare,
+            color: context.appColor(AppColorSet.iconSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: AppSpacing.xl),
+        SizedBox(height: AppSpacing.xs / 2),
+        Text(
+          label,
+          style: context
+              .appTypography(AppFontSet.caption)
+              .textStyle
+              .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+        ),
+      ],
+    );
+  }
+
+  Widget _related(BuildContext context, AppLocalizations l10n) {
+    final items = widget.related
+        .where((item) => item.id != widget.video.id)
+        .take(4)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.videoRelatedTitle,
+          style: context
+              .appTypography(AppFontSet.titleSmall)
+              .textStyle
+              .copyWith(fontWeight: FontWeight.w700),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        for (final item in items)
+          _RelatedVideoTile(
+            video: item,
+            onTap: () => Navigator.of(context).pushReplacementNamed(
+              AppRoutes.videoPlayer,
+              arguments: VideoPlayerRouteArgs(
+                video: item,
+                related: widget.related,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -225,22 +427,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         ),
       );
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(
-        context.appShape(AppShapeSet.radiusMd),
-      ),
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          Positioned.fill(child: VideoPlayer(_controller!)),
-          _VideoControls(
-            controller: _controller!,
-            isFullscreen: false,
-            onToggleFullscreen: _openFullScreen,
-          ),
-        ],
-      ),
-    );
+    return VideoPlayer(_controller!);
   }
 }
 
@@ -333,7 +520,7 @@ class _VideoControls extends StatefulWidget {
     this.onToggleFullscreen,
   });
 
-  final VideoPlayerController controller;
+  final VideoPlayerController? controller;
   final bool isFullscreen;
   final Future<void> Function()? onToggleFullscreen;
 
@@ -345,19 +532,32 @@ class _VideoControlsState extends State<_VideoControls> {
   final _session = VideoScrubSession();
 
   /// 拖动期间返回跟手目标，否则返回控制器缓存位置。
-  Duration get _displayPosition =>
-      _session.displayPosition(widget.controller.value.position);
+  Duration get _displayPosition {
+    final controller = widget.controller;
+    if (controller == null) {
+      return Duration.zero;
+    }
+    return _session.displayPosition(controller.value.position);
+  }
 
   void _beginScrub() {
-    _session.begin(widget.controller.value.position);
+    final controller = widget.controller;
+    if (controller == null) {
+      return;
+    }
+    _session.begin(controller.value.position);
     setState(() {});
   }
 
   void _updateScrubTarget(double dx, double maxWidth) {
+    final controller = widget.controller;
+    if (controller == null) {
+      return;
+    }
     final changed = _session.updateTarget(
       dx: dx,
       maxWidth: maxWidth,
-      duration: widget.controller.value.duration,
+      duration: controller.value.duration,
     );
     if (!changed) {
       return;
@@ -368,6 +568,9 @@ class _VideoControlsState extends State<_VideoControls> {
   /// 松手后提交 seek；generation 保证过期的异步提交不会覆盖新一轮手势。
   Future<void> _commitSeek() async {
     final controller = widget.controller;
+    if (controller == null) {
+      return;
+    }
     final generation = _session.generation;
     final target = _session.target;
     final shouldResume = controller.value.isPlaying;
@@ -400,6 +603,9 @@ class _VideoControlsState extends State<_VideoControls> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = widget.controller;
+    if (controller == null) {
+      return const SizedBox.shrink();
+    }
     final toggleFullscreen = widget.onToggleFullscreen;
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: controller,
@@ -424,55 +630,90 @@ class _VideoControlsState extends State<_VideoControls> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Tooltip(
-                        message: value.isPlaying
-                            ? l10n.videoPause
-                            : l10n.videoPlay,
-                        child: IconButton(
-                          icon: Icon(
-                            value.isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                          ),
-                          color: iconColor,
-                          onPressed: () => value.isPlaying
-                              ? controller.pause()
-                              : controller.play(),
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '${_formatDuration(_displayPosition)} / ${_formatDuration(duration)}',
-                        style: context
-                            .appTypography(AppFontSet.bodySmall)
-                            .textStyle
-                            .copyWith(
-                              color: context.appColor(
-                                AppColorSet.textOnPrimary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  child: widget.isFullscreen
+                      ? Row(
+                          children: [
+                            Tooltip(
+                              message: value.isPlaying
+                                  ? l10n.videoPause
+                                  : l10n.videoPlay,
+                              child: IconButton(
+                                icon: Icon(
+                                  value.isPlaying
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                ),
+                                color: iconColor,
+                                onPressed: () => value.isPlaying
+                                    ? controller.pause()
+                                    : controller.play(),
                               ),
                             ),
-                      ),
-                      const Spacer(),
-                      if (toggleFullscreen != null)
-                        Tooltip(
-                          message: widget.isFullscreen
-                              ? l10n.videoExitFullscreen
-                              : l10n.videoFullscreen,
-                          child: IconButton(
-                            icon: Icon(
-                              widget.isFullscreen
-                                  ? Icons.fullscreen_exit_rounded
-                                  : Icons.fullscreen_rounded,
+                            SizedBox(width: AppSpacing.xs),
+                            Text(
+                              '${_formatDuration(_displayPosition)} / ${_formatDuration(duration)}',
+                              style: context
+                                  .appTypography(AppFontSet.bodySmall)
+                                  .textStyle
+                                  .copyWith(
+                                    color: context.appColor(
+                                      AppColorSet.textOnPrimary,
+                                    ),
+                                  ),
                             ),
-                            color: iconColor,
-                            onPressed: toggleFullscreen,
-                          ),
+                            const Spacer(),
+                            if (toggleFullscreen != null)
+                              Tooltip(
+                                message: l10n.videoExitFullscreen,
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.fullscreen_exit_rounded,
+                                  ),
+                                  color: iconColor,
+                                  onPressed: toggleFullscreen,
+                                ),
+                              ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Text(
+                              '${_formatDuration(_displayPosition)} / ${_formatDuration(duration)}',
+                              style: context
+                                  .appTypography(AppFontSet.bodySmall)
+                                  .textStyle
+                                  .copyWith(
+                                    color: context.appColor(
+                                      AppColorSet.textOnPrimary,
+                                    ),
+                                  ),
+                            ),
+                            const Spacer(),
+                            if (toggleFullscreen != null)
+                              InkWell(
+                                onTap: () => unawaited(toggleFullscreen()),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: AppSpacing.xs,
+                                  ),
+                                  child: Text(
+                                    l10n.videoFullscreen,
+                                    style: context
+                                        .appTypography(AppFontSet.bodySmall)
+                                        .textStyle
+                                        .copyWith(
+                                          color: context.appColor(
+                                            AppColorSet.textOnPrimary,
+                                          ),
+                                        ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
                 ),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -520,6 +761,123 @@ class _VideoControlsState extends State<_VideoControls> {
           ),
         );
       },
+    );
+  }
+}
+
+class _RelatedVideoTile extends StatelessWidget {
+  const _RelatedVideoTile({
+    required this.video,
+    required this.onTap,
+  });
+
+  final VideoItem video;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final published = video.createdAt == null
+        ? ''
+        : ' · ${appShortDate(video.createdAt!, l10n.localeName)}';
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppSpacing.xs),
+                  child: SizedBox(
+                    width: AppSpacing.xxl * 3,
+                    height: AppSpacing.xxl * 2,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _cover(context, video.coverUrl),
+                        Positioned(
+                          right: AppSpacing.xs / 2,
+                          bottom: AppSpacing.xs / 2,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs / 2,
+                            ),
+                            color: context.appColor(AppColorSet.overlayScrim),
+                            child: Text(
+                              video.playLabel,
+                              style: context
+                                  .appTypography(AppFontSet.overline)
+                                  .textStyle
+                                  .copyWith(
+                                    color: context.appColor(
+                                      AppColorSet.textOnPrimary,
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        video.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .appTypography(AppFontSet.body)
+                            .textStyle
+                            .copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${video.author}$published',
+                        style: context
+                            .appTypography(AppFontSet.caption)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(
+                                AppColorSet.textSecondary,
+                              ),
+                            ),
+                      ),
+                      SizedBox(height: AppSpacing.xs),
+                      AppBadge(
+                        label: l10n.videoCategoryLabel(video.category),
+                        tone: AppColorSet.fillPrimaryStrong,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Divider(height: 1, color: context.appColor(AppColorSet.divider)),
+      ],
+    );
+  }
+
+  Widget _cover(BuildContext context, String? coverUrl) {
+    if (coverUrl == null || coverUrl.isEmpty) {
+      return Container(color: context.appColor(AppColorSet.iconPrimary));
+    }
+    final url = coverUrl.startsWith('http')
+        ? coverUrl
+        : '${AppConfig.baseUrl}$coverUrl';
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) =>
+          Container(color: context.appColor(AppColorSet.iconPrimary)),
     );
   }
 }
