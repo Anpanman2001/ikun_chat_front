@@ -129,7 +129,7 @@ class AppLightTheme implements AppThemeProviding {
     AppShapeSet.radiusSm => 8,
     AppShapeSet.radiusMd => 12,
     AppShapeSet.radiusLg => 16,
-    AppShapeSet.radiusCard => 20,
+    AppShapeSet.radiusCard => 12,
     AppShapeSet.radiusXl => 24,
     AppShapeSet.radiusPill => 999,
     AppShapeSet.borderWidthThin => 0.5,

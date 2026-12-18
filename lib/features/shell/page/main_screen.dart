@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
-import '../../chat/page/chat_screen.dart';
+import '../../chat/page/chat_list_screen.dart';
 import '../../game/page/game_screen.dart';
 import '../../profile/page/profile_screen.dart';
 import '../../video/page/video_feed_screen.dart';
@@ -48,7 +48,7 @@ class _MainViewState extends State<MainView> {
   void initState() {
     super.initState();
     _pages = [
-      ChatScreen(userId: widget.userId, userName: widget.userName),
+      ChatListScreen(userId: widget.userId, userName: widget.userName),
       const GameScreen(),
       const VideoFeedScreen(),
       ProfileScreen(userName: widget.userName, sessionUserId: widget.userId),
@@ -62,6 +62,7 @@ class _MainViewState extends State<MainView> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: FScaffold(
+        childPad: false,
         footer: ShellNavigation(
           data: controller.navigationData,
           onChange: controller.changeTab,

@@ -488,6 +488,42 @@ abstract class AppLocalizations {
   /// **'AI 摘要加载失败: {error}'**
   String chatAiSummaryFailed(String error);
 
+  /// No description provided for @chatFilterAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get chatFilterAll;
+
+  /// No description provided for @chatFilterUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读'**
+  String get chatFilterUnread;
+
+  /// No description provided for @chatFilterGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'群聊'**
+  String get chatFilterGroup;
+
+  /// No description provided for @chatNoSessions.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无会话'**
+  String get chatNoSessions;
+
+  /// No description provided for @chatSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索会话或消息'**
+  String get chatSearchHint;
+
+  /// No description provided for @chatSearchNoResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的会话'**
+  String get chatSearchNoResults;
+
   /// No description provided for @chatSessionsFailed.
   ///
   /// In zh, this message translates to:
@@ -788,6 +824,78 @@ abstract class AppLocalizations {
   /// **'通知 {count}'**
   String profileNotifications(int count);
 
+  /// No description provided for @profileEditShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑'**
+  String get profileEditShort;
+
+  /// No description provided for @profileUserId.
+  ///
+  /// In zh, this message translates to:
+  /// **'ID: 10086'**
+  String get profileUserId;
+
+  /// No description provided for @profileSignature.
+  ///
+  /// In zh, this message translates to:
+  /// **'热爱游戏与美食的日常'**
+  String get profileSignature;
+
+  /// No description provided for @profileFollowers.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注'**
+  String get profileFollowers;
+
+  /// No description provided for @profileFans.
+  ///
+  /// In zh, this message translates to:
+  /// **'粉丝'**
+  String get profileFans;
+
+  /// No description provided for @profileLikes.
+  ///
+  /// In zh, this message translates to:
+  /// **'获赞'**
+  String get profileLikes;
+
+  /// No description provided for @profileWorks.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的作品'**
+  String get profileWorks;
+
+  /// No description provided for @profileFavorites.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的收藏'**
+  String get profileFavorites;
+
+  /// No description provided for @profileHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'观看历史'**
+  String get profileHistory;
+
+  /// No description provided for @profileMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息中心'**
+  String get profileMessages;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get profileSettings;
+
+  /// No description provided for @profileMemberBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'开通会员 · 解锁高清画质'**
+  String get profileMemberBanner;
+
   /// No description provided for @settingsTheme.
   ///
   /// In zh, this message translates to:
@@ -866,6 +974,24 @@ abstract class AppLocalizations {
   /// **'生活'**
   String get videoCategoryLife;
 
+  /// 视频分类标签：按 category code 返回本地化名称
+  ///
+  /// In zh, this message translates to:
+  /// **'{category, select, recommend{推荐} hot{热门} game{游戏} life{生活} other{其他}}'**
+  String videoCategoryLabel(String category);
+
+  /// No description provided for @videoPlayableStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'可播放'**
+  String get videoPlayableStatus;
+
+  /// 视频发布时间
+  ///
+  /// In zh, this message translates to:
+  /// **'发布于 {date}'**
+  String videoPublishedAt(String date);
+
   /// No description provided for @videoPlayCount.
   ///
   /// In zh, this message translates to:
@@ -883,6 +1009,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'视频列表加载失败'**
   String get videoLoadFailed;
+
+  /// No description provided for @videoPlayerLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频播放失败，请稍后重试'**
+  String get videoPlayerLoadFailed;
 
   /// No description provided for @videoRetry.
   ///

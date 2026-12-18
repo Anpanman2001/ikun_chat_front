@@ -9,6 +9,7 @@ import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_header.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/register_controller.dart';
 import '../model/register_state.dart';
@@ -107,10 +108,10 @@ class _RegisterViewState extends State<RegisterView>
     _syncState(state);
 
     return FScaffold(
-      header: FHeader.nested(
+      header: AppHeader(
         title: Text(l10n.registerTitle),
         titleAlignment: Alignment.center,
-        prefixes: [
+        leading: [
           FHeaderAction.back(onPress: () => Navigator.of(context).pop()),
         ],
       ),

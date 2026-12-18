@@ -47,6 +47,10 @@ flutter:
     - assets/music/
     - assets/lottie/
     - assets/kunkun.mp4
+  fonts:
+    - family: AppIconfont
+      fonts:
+        - asset: assets/fonts/iconfont.ttf
 
 flutter_launcher_icons:
   android: true

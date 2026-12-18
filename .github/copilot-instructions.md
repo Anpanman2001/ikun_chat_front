@@ -168,6 +168,22 @@ flutter build apk --debug
 - Generated artifacts (models / l10n) must be regenerated from source first, then the gates.
 - Tests are currently advisory, not blocking — but behavior changes should state the untested risk.
 
+### Device verification gate (runtime behavior bugs)
+
+Unit tests and static analysis do **not** prove a runtime bug is fixed. For bugs that manifest on a device — video/audio playback and seeking, gestures, animations, native/platform channels, camera, on-device networking, lifecycle/rotation — all of the following are mandatory before saying "fixed" or committing:
+
+1. **Reproduce first** on a connected Android device (`adb devices` must list `device`) and capture evidence (screenshot, `logcat`, logged values). Never diagnose from code alone.
+2. **Verify after the fix**: rebuild/reinstall, repeat the **same** user action, and capture evidence of the expected result. "Unit tests pass" or "the code looks right" is not acceptable evidence.
+3. **Report the evidence**: state the action performed, the observed failure before, and the observed result after.
+4. **Check non-code causes**: when the symptom could come from media assets, backend data, or platform quirks, run an A/B control (swap asset/server/build) to rule them in or out.
+5. **No device available**: do not claim the bug is fixed. Say explicitly that device verification is pending, and do not commit/push it as a complete fix without user confirmation.
+
+Rationale: a video scrub bug was once declared fixed from `VideoScrubSession` unit tests alone; the real cause was fragmented MP4 assets without an `mfra` index, so no Dart change could have fixed it.
+
+### UI/UX design gate (explicit user confirmation)
+
+For UI/UX redesign tasks, do **not** modify Flutter business code until the user explicitly confirms the final design. Design work stays in the design tool and written specs (Penpot boards, tokens, component/IA specs). Only after the user says the final UI/UX is approved may the design be implemented in code. If confirmation is missing, stop at the design deliverable and ask for approval.
+
 ## Conflict Resolution
 
 When rules conflict, resolve by priority (see [instructions/conflict-resolution.instructions.md](instructions/conflict-resolution.instructions.md)):
@@ -188,6 +204,7 @@ When source code and docs disagree, trust the source and fix the docs. When a co
 | Planning a new page, API, or UIKit component | Use the `plan-mode` skill ([skills/plan-mode/SKILL.md](skills/plan-mode/SKILL.md)) |
 | Any Dart file changed, or pre-commit/merge | Use the `code-review` skill ([skills/code-review/SKILL.md](skills/code-review/SKILL.md)) |
 | Changes touching lists/animations/painting, page builds, or network/cache | Use the `performance-check` skill ([skills/performance-check/SKILL.md](skills/performance-check/SKILL.md)) |
+| Runtime/device bug (playback, gesture, native, lifecycle) | Apply the device verification gate above; get an independent analysis/review pass from an available agent before commit |
 | A single change spanning ≥3 top-level areas (`core` / `uikit` / `features/*`) | Delegate to the `arch-review` agent ([agents/arch-review.agent.md](agents/arch-review.agent.md)) |
 | ARB / assets / fonts / theme tokens / generated model changes | Delegate to the `resource-sync` agent ([agents/resource-sync.agent.md](agents/resource-sync.agent.md)) |
 | User explicitly asks for a self-check / repo scan | Delegate to the `proactive-correction` agent ([agents/proactive-correction.agent.md](agents/proactive-correction.agent.md)) |

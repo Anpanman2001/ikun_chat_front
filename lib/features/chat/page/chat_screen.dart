@@ -5,10 +5,16 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_icons.dart';
+import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_badge.dart';
 import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_header.dart';
+import '../../../uikit/widgets/app_stat_tile.dart';
+import '../../../uikit/widgets/app_status_dot.dart';
 import '../../../uikit/widgets/error_state.dart';
 import '../controller/chat_controller.dart';
 import '../model/chat_state.dart';
@@ -71,10 +77,10 @@ class _ChatViewState extends State<ChatView> {
 
     return Column(
       children: [
-        FHeader.nested(
+        AppHeader(
           title: Text(l10n.chatTitle),
           titleAlignment: Alignment.center,
-          suffixes: [
+          trailing: [
             FHeaderAction(
               icon: Icon(
                 Icons.auto_awesome,
@@ -94,7 +100,24 @@ class _ChatViewState extends State<ChatView> {
                   context: dialogContext,
                   builder: (ctx, style, animation) => FDialog(
                     title: Text(l10n.chatAiSummaryTitle),
-                    body: Text(summary.summary),
+                    body: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppBadge(
+                          label: l10n.chatAiSummaryTitle,
+                          tone: AppColorSet.fillInfo,
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                        Text(summary.summary),
+                        SizedBox(height: AppSpacing.sm),
+                        AppStatTile(
+                          label: l10n.chatAiSummaryTitle,
+                          value: '${summary.messageCount}',
+                          icon: Icons.forum_outlined,
+                        ),
+                      ],
+                    ),
                     actions: [
                       AppButton(
                         label: l10n.commonClose,
@@ -107,7 +130,7 @@ class _ChatViewState extends State<ChatView> {
             ),
             FHeaderAction(
               icon: Icon(
-                Icons.forum_outlined,
+                AppIcons.messageCenter,
                 size: AppSpacing.lg,
                 color: context.appColor(AppColorSet.iconSecondary),
               ),
@@ -130,19 +153,77 @@ class _ChatViewState extends State<ChatView> {
                         child: ListView.builder(
                           shrinkWrap: true,
                           itemCount: sessions.length,
-                          itemBuilder: (_, i) => ListTile(
-                            title: Text(sessions[i].username),
-                            subtitle: Text(sessions[i].lastMessage),
-                            trailing: sessions[i].unread > 0
-                                ? AppBadge(label: '${sessions[i].unread}')
-                                : null,
-                            onTap: () {
-                              dialogContext
-                                  .read<ChatController>()
-                                  .markSessionRead(sessions[i].userId);
-                              Navigator.of(ctx).pop();
-                            },
-                          ),
+                          itemBuilder: (_, i) {
+                            final session = sessions[i];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                              child: AppCard(
+                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                showShadow: false,
+                                onTap: () {
+                                  dialogContext
+                                      .read<ChatController>()
+                                      .markSessionRead(session.userId);
+                                  Navigator.of(ctx).pop();
+                                },
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        AppStatusDot(
+                                          tone: session.unread > 0
+                                              ? AppStatusTone.warning
+                                              : AppStatusTone.success,
+                                          size: AppSpacing.sm,
+                                        ),
+                                        SizedBox(width: AppSpacing.xs),
+                                        Expanded(
+                                          child: Text(
+                                            session.username,
+                                            style: context
+                                                .appTypography(AppFontSet.titleSmall)
+                                                .textStyle,
+                                          ),
+                                        ),
+                                        if (session.unread > 0)
+                                          AppBadge(
+                                            label: '${session.unread}',
+                                            tone: AppColorSet.fillDanger,
+                                          ),
+                                      ],
+                                    ),
+                                    SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      session.lastMessage,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context
+                                          .appTypography(AppFontSet.caption)
+                                          .textStyle
+                                          .copyWith(
+                                            color: context.appColor(
+                                              AppColorSet.textSecondary,
+                                            ),
+                                          ),
+                                    ),
+                                    if (session.lastAt != null)
+                                      Text(
+                                        session.lastAt!,
+                                        style: context
+                                            .appTypography(AppFontSet.overline)
+                                            .textStyle
+                                            .copyWith(
+                                              color: context.appColor(
+                                                AppColorSet.textTertiary,
+                                              ),
+                                            ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -157,12 +238,11 @@ class _ChatViewState extends State<ChatView> {
               },
             ),
             FHeaderAction(
-              icon: Icon(
-                FIcons.circle,
+              icon: AppStatusDot(
+                tone: state.connected
+                    ? AppStatusTone.success
+                    : AppStatusTone.warning,
                 size: AppSpacing.md,
-                color: state.connected
-                    ? context.appColor(AppColorSet.success)
-                    : context.appColor(AppColorSet.warning),
               ),
               onPress: () {
                 showFToast(

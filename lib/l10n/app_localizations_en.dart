@@ -220,6 +220,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatFilterAll => 'All';
+
+  @override
+  String get chatFilterUnread => 'Unread';
+
+  @override
+  String get chatFilterGroup => 'Groups';
+
+  @override
+  String get chatNoSessions => 'No chats yet';
+
+  @override
+  String get chatSearchHint => 'Search chats or messages';
+
+  @override
+  String get chatSearchNoResults => 'No matching chats';
+
+  @override
   String chatSessionsFailed(String error) {
     return 'Failed to load sessions: $error';
   }
@@ -402,6 +420,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get profileEditShort => 'Edit';
+
+  @override
+  String get profileUserId => 'ID: 10086';
+
+  @override
+  String get profileSignature => 'Loves games and good food';
+
+  @override
+  String get profileFollowers => 'Following';
+
+  @override
+  String get profileFans => 'Fans';
+
+  @override
+  String get profileLikes => 'Likes';
+
+  @override
+  String get profileWorks => 'My works';
+
+  @override
+  String get profileFavorites => 'Favorites';
+
+  @override
+  String get profileHistory => 'Watch history';
+
+  @override
+  String get profileMessages => 'Messages';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileMemberBanner => 'Go Premium · Unlock HD quality';
+
+  @override
   String get settingsTheme => 'Theme';
 
   @override
@@ -441,6 +495,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoCategoryLife => 'Life';
 
   @override
+  String videoCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recommend': 'For You',
+      'hot': 'Trending',
+      'game': 'Gaming',
+      'life': 'Life',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get videoPlayableStatus => 'Available to play';
+
+  @override
+  String videoPublishedAt(String date) {
+    return 'Published $date';
+  }
+
+  @override
   String videoPlayCount(String count) {
     return '$count plays';
   }
@@ -452,6 +526,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoLoadFailed => 'Failed to load videos';
+
+  @override
+  String get videoPlayerLoadFailed =>
+      'Failed to play the video. Please try again later.';
 
   @override
   String get videoRetry => 'Retry';

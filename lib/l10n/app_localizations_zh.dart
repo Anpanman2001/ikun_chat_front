@@ -212,6 +212,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get chatFilterAll => '全部';
+
+  @override
+  String get chatFilterUnread => '未读';
+
+  @override
+  String get chatFilterGroup => '群聊';
+
+  @override
+  String get chatNoSessions => '暂无会话';
+
+  @override
+  String get chatSearchHint => '搜索会话或消息';
+
+  @override
+  String get chatSearchNoResults => '没有匹配的会话';
+
+  @override
   String chatSessionsFailed(String error) {
     return '会话列表加载失败: $error';
   }
@@ -394,6 +412,42 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get profileEditShort => '编辑';
+
+  @override
+  String get profileUserId => 'ID: 10086';
+
+  @override
+  String get profileSignature => '热爱游戏与美食的日常';
+
+  @override
+  String get profileFollowers => '关注';
+
+  @override
+  String get profileFans => '粉丝';
+
+  @override
+  String get profileLikes => '获赞';
+
+  @override
+  String get profileWorks => '我的作品';
+
+  @override
+  String get profileFavorites => '我的收藏';
+
+  @override
+  String get profileHistory => '观看历史';
+
+  @override
+  String get profileMessages => '消息中心';
+
+  @override
+  String get profileSettings => '设置';
+
+  @override
+  String get profileMemberBanner => '开通会员 · 解锁高清画质';
+
+  @override
   String get settingsTheme => '主题模式';
 
   @override
@@ -433,6 +487,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoCategoryLife => '生活';
 
   @override
+  String videoCategoryLabel(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'recommend': '推荐',
+      'hot': '热门',
+      'game': '游戏',
+      'life': '生活',
+      'other': '其他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get videoPlayableStatus => '可播放';
+
+  @override
+  String videoPublishedAt(String date) {
+    return '发布于 $date';
+  }
+
+  @override
   String videoPlayCount(String count) {
     return '$count播放';
   }
@@ -444,6 +518,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoLoadFailed => '视频列表加载失败';
+
+  @override
+  String get videoPlayerLoadFailed => '视频播放失败，请稍后重试';
 
   @override
   String get videoRetry => '重试';

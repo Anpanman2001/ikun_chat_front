@@ -10,6 +10,7 @@ import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
+import '../../../uikit/widgets/app_search_bar.dart';
 import '../controller/video_feed_controller.dart';
 import '../model/video_feed_state.dart';
 import '../page/video_player_screen.dart';
@@ -37,12 +38,7 @@ class VideoFeedView extends StatelessWidget {
     final controller = context.watch<VideoFeedController>();
     final state = controller.state;
 
-    final categories = [
-      ('recommend', l10n.videoCategoryRecommend),
-      ('hot', l10n.videoCategoryHot),
-      ('game', l10n.videoCategoryGame),
-      ('life', l10n.videoCategoryLife),
-    ];
+    const categories = ['recommend', 'hot', 'game', 'life'];
 
     return FScaffold(
       childPad: false,
@@ -51,57 +47,28 @@ class VideoFeedView extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
+                horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
               ),
-              child: TextField(
+              child: AppSearchBar(
+                hintText: l10n.videoSearchHint,
                 onChanged: controller.setSearch,
-                decoration: InputDecoration(
-                  hintText: l10n.videoSearchHint,
-                  hintStyle: context
-                      .appTypography(AppFontSet.body)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textTertiary),
-                      ),
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: context.appColor(AppColorSet.textSecondary),
-                  ),
-                  filled: true,
-                  fillColor: context.appColor(AppColorSet.surface),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.appShape(AppShapeSet.radiusPill),
-                    ),
-                    borderSide: BorderSide(
-                      color: context.appColor(AppColorSet.border),
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.appShape(AppShapeSet.radiusPill),
-                    ),
-                    borderSide: BorderSide(
-                      color: context.appColor(AppColorSet.border),
-                    ),
-                  ),
-                ),
+                onTrailingTap: () {},
               ),
             ),
             SizedBox(
               height: AppSpacing.xl * 2,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 itemCount: categories.length,
                 separatorBuilder: (_, __) =>
                     const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (_, index) {
-                  final (key, label) = categories[index];
+                  final key = categories[index];
                   final selected = key == state.category;
                   return ChoiceChip(
-                    label: Text(label),
+                    label: Text(l10n.videoCategoryLabel(key)),
                     selected: selected,
                     onSelected: (_) => controller.setCategory(key),
                     backgroundColor: context.appColor(AppColorSet.surface),
@@ -109,15 +76,14 @@ class VideoFeedView extends StatelessWidget {
                       AppColorSet.fillPrimarySubtle,
                     ),
                     labelStyle: context
-                        .appTypography(AppFontSet.bodySmall)
+                        .appTypography(
+                          selected ? AppFontSet.label : AppFontSet.bodySmall,
+                        )
                         .textStyle
                         .copyWith(
                           color: selected
                               ? context.appColor(AppColorSet.fillPrimary)
                               : context.appColor(AppColorSet.textSecondary),
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w400,
                         ),
                     side: BorderSide(
                       color: context.appColor(AppColorSet.border),
@@ -168,14 +134,17 @@ class VideoFeedView extends StatelessWidget {
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       itemCount: videos.length,
       physics: const AlwaysScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: AppSpacing.sm,
         crossAxisSpacing: AppSpacing.sm,
-        childAspectRatio: 0.78,
+        childAspectRatio: 164 / 144,
       ),
       itemBuilder: (_, index) {
         final video = videos[index];

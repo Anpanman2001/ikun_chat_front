@@ -117,3 +117,47 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# IDE project files (contain local absolute paths)
+.idea/libraries/
+*.iml
+
+# Local agent team/session data
+.codebuddy/
+
+# Local review report
+docs/code-review-ikun_chat_front-dev.md
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+.envrc
+secrets.json
+secrets.yaml
+secrets.yml
+service-account*.json
+firebase-adminsdk*.json
+*-credentials.json
+
+# Private keys and certificates
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.cer
+*.der
+*.csr
+*.keystore
+
+# Tool credentials
+.netrc
+.npmrc
+.yarnrc
+.yarnrc.yml
+
+# Local runtime data
+/logs/
+/uploads/

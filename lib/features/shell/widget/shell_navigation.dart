@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+
+import '../../../uikit/widgets/app_tab_bar.dart';
 
 /// 底部导航展示数据，由 Controller 生成。
 class ShellNavigationData {
@@ -29,17 +30,14 @@ class ShellNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FBottomNavigationBar(
+    return AppTabBar(
       index: data.index,
-      onChange: onChange,
-      children: data.items
+      items: data.items
           .map(
-            (item) => FBottomNavigationBarItem(
-              icon: Icon(item.icon),
-              label: Text(item.label),
-            ),
+            (item) => AppTabItem(icon: item.icon, label: item.label),
           )
           .toList(),
+      onTap: onChange,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
@@ -78,7 +79,7 @@ class _ChatComposerState extends State<ChatComposer> {
               IconButton(
                 tooltip: widget.data.hint,
                 icon: Icon(
-                  Icons.image_outlined,
+                  AppIcons.image,
                   color: widget.data.isUploading ? secondary : primary,
                 ),
                 onPressed: widget.data.isUploading ? null : widget.onAttach,
