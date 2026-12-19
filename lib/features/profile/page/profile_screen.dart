@@ -11,7 +11,6 @@ import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
-import '../../../uikit/theme/app_theme_controller.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_avatar.dart';
 import '../../../uikit/widgets/app_button.dart';
@@ -45,16 +44,21 @@ class ProfileScreen extends StatelessWidget {
         syncAvatar: auth.updateAvatar,
         logoutAction: auth.logout,
       )..initialize(),
-      child: ProfileView(userName: userName),
+      child: ProfileView(userName: userName, sessionUserId: sessionUserId),
     );
   }
 }
 
 /// 资料页视图：读取 Controller 的 State / ViewModel，负责 UI 与交互。
 class ProfileView extends StatefulWidget {
-  const ProfileView({super.key, required this.userName});
+  const ProfileView({
+    super.key,
+    required this.userName,
+    required this.sessionUserId,
+  });
 
   final String userName;
+  final String sessionUserId;
 
   @override
   State<ProfileView> createState() => _ProfileViewState();
@@ -102,6 +106,23 @@ class _ProfileViewState extends State<ProfileView>
         controller.clearActionError();
       }
     });
+  }
+
+  void _openSecondaryPage(int index) {
+    const routes = [
+      AppRoutes.profileWorks,
+      AppRoutes.profileFavorites,
+      AppRoutes.profileHistory,
+      AppRoutes.profileNotifications,
+      AppRoutes.profileSettings,
+    ];
+    Navigator.of(context).pushNamed(
+      routes[index],
+      arguments: ProfileRouteArgs(
+        userId: widget.sessionUserId,
+        userName: widget.userName,
+      ),
+    );
   }
 
   Future<void> _editNickname() async {
@@ -259,7 +280,6 @@ class _ProfileViewState extends State<ProfileView>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = context.watch<ProfileController>();
-    final themeController = context.watch<AppThemeController>();
     final state = controller.state;
     _syncMessages(state);
 
@@ -275,8 +295,7 @@ class _ProfileViewState extends State<ProfileView>
               size: AppSpacing.lg,
               color: context.appColor(AppColorSet.textSecondary),
             ),
-            onPress: () =>
-                showFToast(context: context, title: Text(l10n.profileSettings)),
+            onPress: () => _openSecondaryPage(4),
           ),
         ],
       ),
@@ -303,7 +322,7 @@ class _ProfileViewState extends State<ProfileView>
                   SizedBox(height: AppSpacing.md),
                   _statsCard(context, state, l10n),
                   SizedBox(height: AppSpacing.md),
-                  _menuCard(context, l10n, themeController),
+                  _menuCard(context, l10n),
                   SizedBox(height: AppSpacing.md),
                   _memberBanner(context, l10n),
                   SizedBox(height: AppSpacing.lg),
@@ -449,7 +468,6 @@ class _ProfileViewState extends State<ProfileView>
   Widget _menuCard(
     BuildContext context,
     AppLocalizations l10n,
-    AppThemeController themeController,
   ) {
     final items = [
       (l10n.profileWorks, AppIcons.video, false),
@@ -465,9 +483,7 @@ class _ProfileViewState extends State<ProfileView>
         children: [
           for (var i = 0; i < items.length; i++) ...[
             InkWell(
-              onTap: items[i].$3
-                  ? themeController.toggleDarkMode
-                  : () => showFToast(context: context, title: Text(items[i].$1)),
+              onTap: () => _openSecondaryPage(i),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,

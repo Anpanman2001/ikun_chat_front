@@ -14,19 +14,22 @@
   "commonPasswordRequired": "请输入密码",
   "commonUsernameRequired": "请输入用户名",
   "commonConfirmPasswordRequired": "请再次输入密码",
-
   "errorSessionExpired": "登录已过期，请重新登录",
   "errorRequestFailedDetail": "请求失败：{error}",
-  "@errorRequestFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@errorRequestFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorRequestFailed": "请求失败",
   "errorConnectionTimeout": "连接超时，请检查网络",
   "errorServerTimeout": "服务器响应超时",
   "errorNetworkUnavailable": "网络连接失败，请检查网络",
   "errorRetryLater": "请求失败，请稍后重试",
-
   "notificationChannelName": "聊天消息",
   "notificationChannelDesc": "收到新聊天消息时通知",
-
   "loginBrand": "IKUN",
   "loginSubtitle": "黑子和陈老表不能用",
   "loginUsernameLabel": "坤名",
@@ -36,10 +39,15 @@
   "loginGoRegister": "立即注册",
   "loginFailed": "登录失败",
   "loginFailedDetail": "登录失败: {error}",
-  "@loginFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@loginFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "loginUsernameRequired": "请输入坤名",
   "loginUsernameTooShort": "用户名至少 2 个字符",
-
   "registerSuccessToast": "注册成功，请登录",
   "registerTitle": "注册账号",
   "registerCreateTitle": "创建新账号",
@@ -51,12 +59,17 @@
   "registerBackToLogin": "返回登录",
   "registerFailed": "注册失败",
   "registerFailedDetail": "注册失败: {error}",
-  "@registerFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@registerFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "registerUsernameTooShort": "用户名至少 2 个字符",
   "registerUsernameTooLong": "用户名最多 32 个字符",
   "registerPasswordTooShort": "密码至少 6 位",
   "registerPasswordMismatch": "两次密码输入不一致",
-
   "chatTitle": "聊天室",
   "chatInputHint": "输入消息...",
   "chatLoadError": "无法连接到服务器，请检查网络",
@@ -73,7 +86,13 @@
   "chatSessionsTitle": "会话列表",
   "chatInsightUnavailable": "该功能暂不可用，请稍后再试",
   "chatAiSummaryFailed": "AI 摘要加载失败: {error}",
-  "@chatAiSummaryFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@chatAiSummaryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "chatFilterAll": "全部",
   "chatFilterUnread": "未读",
   "chatFilterGroup": "群聊",
@@ -81,43 +100,99 @@
   "chatSearchHint": "搜索会话或消息",
   "chatSearchNoResults": "没有匹配的会话",
   "chatSessionsFailed": "会话列表加载失败: {error}",
-  "@chatSessionsFailed": { "placeholders": { "error": { "type": "String" } } },
-
+  "@chatSessionsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "gameTitle": "打地鼠",
   "gameOverTitle": "游戏结束！",
   "gameScoreCurrent": "本次得分：{score}",
-  "@gameScoreCurrent": { "placeholders": { "score": { "type": "int" } } },
+  "@gameScoreCurrent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameScoreBest": "历史最高：{score}",
-  "@gameScoreBest": { "placeholders": { "score": { "type": "int" } } },
+  "@gameScoreBest": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameBestScore": "最高分: {score}",
-  "@gameBestScore": { "placeholders": { "score": { "type": "int" } } },
+  "@gameBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameSubmitScore": "提交分数",
   "gameViewLeaderboard": "查看排行榜",
   "gamePlayAgain": "再来一局",
   "gameStart": "开始游戏",
   "gameScorePopup": "+{score}",
-  "@gameScorePopup": { "placeholders": { "score": { "type": "int" } } },
+  "@gameScorePopup": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameCombo": "Combo x{count}",
-  "@gameCombo": { "placeholders": { "count": { "type": "int" } } },
+  "@gameCombo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gameSubmitSuccess": "分数提交成功！",
   "gameSubmitFailed": "提交分数失败",
   "gameSubmitFailedDetail": "提交失败: {error}",
-  "@gameSubmitFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@gameSubmitFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "gameHeaderScore": "分数: {score}",
-  "@gameHeaderScore": { "placeholders": { "score": { "type": "int" } } },
+  "@gameHeaderScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameHeaderTime": "时间: {seconds}s",
-  "@gameHeaderTime": { "placeholders": { "seconds": { "type": "int" } } },
+  "@gameHeaderTime": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "leaderboardTitle": "排行榜",
   "leaderboardMyRank": "我的排名：第{rank}名  分数 {score}",
   "@leaderboardMyRank": {
     "placeholders": {
-      "rank": { "type": "String" },
-      "score": { "type": "String" }
+      "rank": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
     }
   },
   "leaderboardLoadFailed": "获取排行榜失败",
   "myRankLoadFailed": "获取排名失败",
-
   "profileTitle": "我的",
   "profileEditNicknameTitle": "修改昵称",
   "profileNicknameHint": "2-20 个字符",
@@ -137,22 +212,58 @@
   "profileNicknameUpdated": "昵称修改成功",
   "profileAvatarUpdated": "头像修改成功",
   "profileUpdateFailedDetail": "修改失败: {error}",
-  "@profileUpdateFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@profileUpdateFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileUploadFailedDetail": "上传失败: {error}",
-  "@profileUploadFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@profileUploadFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileLoadFailed": "获取用户信息失败",
   "profileNicknameUpdateFailed": "修改昵称失败",
   "profileAvatarUpdateFailed": "修改头像失败",
   "profileAvatarUploadFailed": "上传头像失败",
   "profileAchievementTitle": "我的成就",
   "profileLevel": "等级 {level}",
-  "@profileLevel": { "placeholders": { "level": { "type": "int" } } },
+  "@profileLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "profileBestScore": "最高分 {score}",
   "profileRank": "排名 {rank}",
   "profileNotifications": "通知 {count}",
-  "@profileNotifications": { "placeholders": { "count": { "type": "int" } } },
-  "@profileRank": { "placeholders": { "rank": { "type": "int" } } },
-  "@profileBestScore": { "placeholders": { "score": { "type": "int" } } },
+  "@profileNotifications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "profileEditShort": "编辑",
   "profileUserId": "ID: 10086",
   "profileSignature": "热爱游戏与美食的日常",
@@ -168,7 +279,6 @@
   "settingsTheme": "主题模式",
   "settingsThemeLight": "浅色",
   "settingsThemeDark": "深色",
-
   "tabChat": "聊天",
   "tabGame": "游戏",
   "tabWelfare": "福利",
@@ -182,18 +292,38 @@
   "videoCategoryLabel": "{category, select, recommend{推荐} hot{热门} game{游戏} life{生活} other{其他}}",
   "@videoCategoryLabel": {
     "description": "视频分类标签：按 category code 返回本地化名称",
-    "placeholders": { "category": { "type": "String" } }
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
   },
   "videoPlayableStatus": "可播放",
   "videoPublishedAt": "发布于 {date}",
   "@videoPublishedAt": {
     "description": "视频发布时间",
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "videoPlayCount": "{count}播放",
-  "@videoPlayCount": { "placeholders": { "count": { "type": "String" } } },
+  "@videoPlayCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "videoDanmakuCount": "{count}弹幕",
-  "@videoDanmakuCount": { "placeholders": { "count": { "type": "String" } } },
+  "@videoDanmakuCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "videoLoadFailed": "视频列表加载失败",
   "videoPlayerLoadFailed": "视频播放失败，请稍后重试",
   "videoRetry": "重试",
@@ -206,15 +336,20 @@
   "@videoStatsLine": {
     "description": "视频详情统计信息",
     "placeholders": {
-      "play": { "type": "String" },
-      "danmaku": { "type": "String" },
-      "like": { "type": "String" }
+      "play": {
+        "type": "String"
+      },
+      "danmaku": {
+        "type": "String"
+      },
+      "like": {
+        "type": "String"
+      }
     }
   },
   "videoActionShare": "分享",
   "videoRelatedTitle": "相关推荐",
   "videoHdTag": "高清",
-
   "welfarePrizeListHint": "有机会刮出以下奖品",
   "welfareDailyChanceHint": "每日1次抽奖机会，详见活动规则",
   "welfareActivityPeriod": "本次活动时间：2026年7月1日-2026年12月31日",
@@ -222,7 +357,13 @@
   "welfareCompletedTitle": "今日份快乐已送达",
   "welfareMoreChances": "获得更多抽奖机会",
   "welfareCongrats": "恭喜！{name}",
-  "@welfareCongrats": { "placeholders": { "name": { "type": "String" } } },
+  "@welfareCongrats": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "welfareWatermark": "ONVO",
   "welfareScratchArea": "刮奖区",
   "welfareTasksTitle": "做任务领福利",
@@ -239,29 +380,182 @@
   "welfareTaskClaimed": "任务已领取，积分稍后到账",
   "welfareTaskClaimedShort": "已领取",
   "welfareTaskClaimFailedDetail": "任务领取失败：{error}",
-  "@welfareTaskClaimFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@welfareTaskClaimFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "welfareStreakCompleted": "已连续抽奖7天，额外抽奖机会已解锁！",
   "welfareCoinCaption": "Blue Sky Coming",
   "welfarePrizeWonTitle": "恭喜你获得",
   "welfarePointsHint": "积分可在惊喜商城兑换各类精品",
   "welfareViewPrizes": "查看奖品",
   "welfareStreakHint": "再连续抽奖 {days} 天，得1次额外抽奖机会！",
-  "@welfareStreakHint": { "placeholders": { "days": { "type": "int" } } },
+  "@welfareStreakHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "welfareShareJoy": "分享喜悦",
   "welfareSubsidyLabel": "加电补贴",
   "welfarePrizeAmount": "¥{amount}",
-  "@welfarePrizeAmount": { "placeholders": { "amount": { "type": "String" } } },
+  "@welfarePrizeAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "welfareNoRecords": "暂无记录，快去刮一张吧",
   "welfareTodayUsed": "今日机会已用完",
   "welfareTodayAvailable": "今日可刮：1张普通通卡",
   "welfareResetSuccess": "已重置今日刮卡与签到数据",
   "welfareResetFailedDetail": "重置失败: {error}",
-  "@welfareResetFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@welfareResetFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "welfareSaveRecordFailedDetail": "保存记录失败: {error}",
-  "@welfareSaveRecordFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@welfareSaveRecordFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "welfarePrizeSubsidy": "{amount} 元加电补贴",
-  "@welfarePrizeSubsidy": { "placeholders": { "amount": { "type": "String" } } },
+  "@welfarePrizeSubsidy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "welfarePrizePoints": "{points}幸运好礼积分",
-  "@welfarePrizePoints": { "placeholders": { "points": { "type": "String" } } },
-  "welfarePrizeTryAgain": "谢谢参与，明天再来"
+  "@welfarePrizePoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "welfarePrizeTryAgain": "谢谢参与，明天再来",
+  "profileMediaWork1Title": "周末vlog海边日落",
+  "profileMediaWork2Title": "三步搞定穿搭配色",
+  "profileMediaWork3Title": "深夜电台第三期",
+  "profileMediaWork4Title": "城市漫步4K",
+  "profileMediaFavorite1Title": "一个人也要好好吃饭",
+  "profileMediaFavorite2Title": "2026秋冬穿搭指南",
+  "profileMediaFavorite3Title": "效率提升的5个习惯",
+  "profileMediaFavorite4Title": "城市夜景延时摄影",
+  "profileMediaAuthor": "作者：{author}",
+  "@profileMediaAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMediaStats": "播放 {play} · 点赞 {like}",
+  "@profileMediaStats": {
+    "placeholders": {
+      "play": {
+        "type": "String"
+      },
+      "like": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMediaTagPublic": "公开",
+  "profileMediaTagDraft": "草稿",
+  "profileMediaToday": "今天",
+  "profileMediaYesterday": "昨天",
+  "profileMediaProgress": "进度 {percent}%",
+  "@profileMediaProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileMediaSearchWorks": "搜索我的作品",
+  "profileMediaSearchFavorites": "搜索收藏内容",
+  "profileMediaSearchHistory": "搜索观看记录",
+  "profileMediaFilterAll": "全部",
+  "profileMediaFilterPublished": "已发布",
+  "profileMediaFilterDraft": "草稿",
+  "profileMediaFilterVideo": "视频",
+  "profileMediaFilterImage": "图文",
+  "profileMediaPublish": "发布",
+  "profileMediaEdit": "编辑",
+  "profileMediaClear": "清空",
+  "profileMediaEmpty": "暂无内容",
+  "profileNotificationsAll": "全部",
+  "profileNotificationsUnread": "未读",
+  "profileNotificationsMarkAllRead": "全部已读",
+  "profileNotificationsHint": "你有 {count} 条未读消息",
+  "@profileNotificationsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationSystemTitle": "系统通知",
+  "profileNotificationSystemBody": "你的作品《周末vlog》已通过审核",
+  "profileNotificationInteractionTitle": "互动提醒",
+  "profileNotificationInteractionBody": "用户小明赞了你的作品",
+  "profileNotificationMemberTitle": "会员权益",
+  "profileNotificationMemberBody": "你的会员权益已升级",
+  "profileNotificationActivityTitle": "活动提醒",
+  "profileNotificationActivityBody": "创作挑战赛开始报名啦",
+  "profileNotificationTimeJustNow": "刚刚",
+  "profileNotificationTimeMinutes": "{count}分钟前",
+  "@profileNotificationTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationTimeYesterday": "昨天",
+  "profileNotificationTimeMonday": "周一",
+  "profileNotificationsEmpty": "暂无消息",
+  "settingsAccount": "账号",
+  "settingsAccountName": "ikun 用户",
+  "settingsAccountId": "ID:{id}",
+  "@settingsAccountId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPreferences": "偏好设置",
+  "settingsDarkMode": "深色模式",
+  "settingsDarkModeOff": "关闭",
+  "settingsDarkModeOn": "开启",
+  "settingsNotifications": "消息通知",
+  "settingsNotificationsOn": "已开启",
+  "settingsNotificationsOff": "已关闭",
+  "settingsLanguage": "语言",
+  "settingsLanguageValue": "简体中文",
+  "settingsAccountSecurity": "账号与安全",
+  "settingsAccountBinding": "账号绑定",
+  "settingsAccountBindingValue": "手机号 / 邮箱",
+  "settingsPrivacy": "隐私设置",
+  "settingsAbout": "关于",
+  "settingsHelp": "帮助中心",
+  "settingsAboutUs": "关于我们",
+  "settingsVersion": "版本 1.0",
+  "settingsLogout": "退出登录",
+  "settingsComingSoon": "功能即将开放"
 }

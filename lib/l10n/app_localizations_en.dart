@@ -705,4 +705,217 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welfarePrizeTryAgain => 'Thanks for playing. Come back tomorrow!';
+
+  @override
+  String get profileMediaWork1Title => 'Weekend vlog: sunset by the sea';
+
+  @override
+  String get profileMediaWork2Title => '3 steps to better outfit colors';
+
+  @override
+  String get profileMediaWork3Title => 'Late night radio EP.03';
+
+  @override
+  String get profileMediaWork4Title => 'City walk in 4K';
+
+  @override
+  String get profileMediaFavorite1Title => 'Eat well even when alone';
+
+  @override
+  String get profileMediaFavorite2Title => 'Fall and winter style guide 2026';
+
+  @override
+  String get profileMediaFavorite3Title => '5 habits that boost productivity';
+
+  @override
+  String get profileMediaFavorite4Title => 'City night timelapse';
+
+  @override
+  String profileMediaAuthor(String author) {
+    return 'By $author';
+  }
+
+  @override
+  String profileMediaStats(String play, String like) {
+    return 'Plays $play · Likes $like';
+  }
+
+  @override
+  String get profileMediaTagPublic => 'Public';
+
+  @override
+  String get profileMediaTagDraft => 'Draft';
+
+  @override
+  String get profileMediaToday => 'Today';
+
+  @override
+  String get profileMediaYesterday => 'Yesterday';
+
+  @override
+  String profileMediaProgress(int percent) {
+    return 'Progress $percent%';
+  }
+
+  @override
+  String get profileMediaSearchWorks => 'Search my works';
+
+  @override
+  String get profileMediaSearchFavorites => 'Search favorites';
+
+  @override
+  String get profileMediaSearchHistory => 'Search watch history';
+
+  @override
+  String get profileMediaFilterAll => 'All';
+
+  @override
+  String get profileMediaFilterPublished => 'Published';
+
+  @override
+  String get profileMediaFilterDraft => 'Draft';
+
+  @override
+  String get profileMediaFilterVideo => 'Video';
+
+  @override
+  String get profileMediaFilterImage => 'Image';
+
+  @override
+  String get profileMediaPublish => 'Publish';
+
+  @override
+  String get profileMediaEdit => 'Edit';
+
+  @override
+  String get profileMediaClear => 'Clear';
+
+  @override
+  String get profileMediaEmpty => 'Nothing here yet';
+
+  @override
+  String get profileNotificationsAll => 'All';
+
+  @override
+  String get profileNotificationsUnread => 'Unread';
+
+  @override
+  String get profileNotificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String profileNotificationsHint(int count) {
+    return 'You have $count unread messages';
+  }
+
+  @override
+  String get profileNotificationSystemTitle => 'System';
+
+  @override
+  String get profileNotificationSystemBody =>
+      'Your work Weekend vlog has been approved';
+
+  @override
+  String get profileNotificationInteractionTitle => 'Interaction';
+
+  @override
+  String get profileNotificationInteractionBody => 'Xiaoming liked your work';
+
+  @override
+  String get profileNotificationMemberTitle => 'Membership';
+
+  @override
+  String get profileNotificationMemberBody =>
+      'Your membership benefits have been upgraded';
+
+  @override
+  String get profileNotificationActivityTitle => 'Activity';
+
+  @override
+  String get profileNotificationActivityBody =>
+      'The creator challenge is open for sign-up';
+
+  @override
+  String get profileNotificationTimeJustNow => 'Just now';
+
+  @override
+  String profileNotificationTimeMinutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String get profileNotificationTimeYesterday => 'Yesterday';
+
+  @override
+  String get profileNotificationTimeMonday => 'Monday';
+
+  @override
+  String get profileNotificationsEmpty => 'No messages';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsAccountName => 'ikun user';
+
+  @override
+  String settingsAccountId(String id) {
+    return 'ID:$id';
+  }
+
+  @override
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsDarkMode => 'Dark mode';
+
+  @override
+  String get settingsDarkModeOff => 'Off';
+
+  @override
+  String get settingsDarkModeOn => 'On';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsNotificationsOn => 'Enabled';
+
+  @override
+  String get settingsNotificationsOff => 'Disabled';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageValue => 'Simplified Chinese';
+
+  @override
+  String get settingsAccountSecurity => 'Account & security';
+
+  @override
+  String get settingsAccountBinding => 'Linked accounts';
+
+  @override
+  String get settingsAccountBindingValue => 'Phone / email';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsHelp => 'Help center';
+
+  @override
+  String get settingsAboutUs => 'About us';
+
+  @override
+  String get settingsVersion => 'Version 1.0';
+
+  @override
+  String get settingsLogout => 'Sign out';
+
+  @override
+  String get settingsComingSoon => 'Coming soon';
 }

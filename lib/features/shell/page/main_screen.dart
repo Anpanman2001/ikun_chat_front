@@ -18,13 +18,19 @@ import '../widget/shell_navigation.dart';
 class MainScreen extends StatelessWidget {
   final String userId;
   final String userName;
+  final int initialTab;
 
-  const MainScreen({super.key, required this.userId, required this.userName});
+  const MainScreen({
+    super.key,
+    required this.userId,
+    required this.userName,
+    this.initialTab = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => ShellController(),
+      create: (_) => ShellController(initialIndex: initialTab),
       child: MainView(userId: userId, userName: userName),
     );
   }

@@ -14,19 +14,22 @@
   "commonPasswordRequired": "Password is required",
   "commonUsernameRequired": "Username is required",
   "commonConfirmPasswordRequired": "Please confirm your password",
-
   "errorSessionExpired": "Your session has expired. Please sign in again.",
   "errorRequestFailedDetail": "Request failed: {error}",
-  "@errorRequestFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@errorRequestFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorRequestFailed": "Request failed",
   "errorConnectionTimeout": "Connection timed out. Check your network.",
   "errorServerTimeout": "The server took too long to respond",
   "errorNetworkUnavailable": "Network unavailable. Check your connection.",
   "errorRetryLater": "Request failed. Please try again later.",
-
   "notificationChannelName": "Chat messages",
   "notificationChannelDesc": "Notifications for new chat messages",
-
   "loginBrand": "IKUN",
   "loginSubtitle": "For true IKUN fans only",
   "loginUsernameLabel": "Username",
@@ -36,10 +39,15 @@
   "loginGoRegister": "Sign up",
   "loginFailed": "Sign-in failed",
   "loginFailedDetail": "Sign-in failed: {error}",
-  "@loginFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@loginFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "loginUsernameRequired": "Enter your username",
   "loginUsernameTooShort": "Username must be at least 2 characters",
-
   "registerSuccessToast": "Registered successfully. Please sign in.",
   "registerTitle": "Create account",
   "registerCreateTitle": "Create a new account",
@@ -51,12 +59,17 @@
   "registerBackToLogin": "Back to sign in",
   "registerFailed": "Registration failed",
   "registerFailedDetail": "Registration failed: {error}",
-  "@registerFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@registerFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "registerUsernameTooShort": "Username must be at least 2 characters",
   "registerUsernameTooLong": "Username must be at most 32 characters",
   "registerPasswordTooShort": "Password must be at least 6 characters",
   "registerPasswordMismatch": "Passwords do not match",
-
   "chatTitle": "Chat room",
   "chatInputHint": "Type a message...",
   "chatLoadError": "Cannot connect to the server. Check your network.",
@@ -73,7 +86,13 @@
   "chatSessionsTitle": "Sessions",
   "chatInsightUnavailable": "Temporarily unavailable. Please try again later.",
   "chatAiSummaryFailed": "Failed to load summary: {error}",
-  "@chatAiSummaryFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@chatAiSummaryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "chatFilterAll": "All",
   "chatFilterUnread": "Unread",
   "chatFilterGroup": "Groups",
@@ -81,43 +100,99 @@
   "chatSearchHint": "Search chats or messages",
   "chatSearchNoResults": "No matching chats",
   "chatSessionsFailed": "Failed to load sessions: {error}",
-  "@chatSessionsFailed": { "placeholders": { "error": { "type": "String" } } },
-
+  "@chatSessionsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "gameTitle": "Whack-a-Mole",
   "gameOverTitle": "Game over!",
   "gameScoreCurrent": "Score: {score}",
-  "@gameScoreCurrent": { "placeholders": { "score": { "type": "int" } } },
+  "@gameScoreCurrent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameScoreBest": "Best: {score}",
-  "@gameScoreBest": { "placeholders": { "score": { "type": "int" } } },
+  "@gameScoreBest": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameBestScore": "Best score: {score}",
-  "@gameBestScore": { "placeholders": { "score": { "type": "int" } } },
+  "@gameBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameSubmitScore": "Submit score",
   "gameViewLeaderboard": "Leaderboard",
   "gamePlayAgain": "Play again",
   "gameStart": "Start game",
   "gameScorePopup": "+{score}",
-  "@gameScorePopup": { "placeholders": { "score": { "type": "int" } } },
+  "@gameScorePopup": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameCombo": "Combo x{count}",
-  "@gameCombo": { "placeholders": { "count": { "type": "int" } } },
+  "@gameCombo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gameSubmitSuccess": "Score submitted!",
   "gameSubmitFailed": "Failed to submit score",
   "gameSubmitFailedDetail": "Submit failed: {error}",
-  "@gameSubmitFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@gameSubmitFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "gameHeaderScore": "Score: {score}",
-  "@gameHeaderScore": { "placeholders": { "score": { "type": "int" } } },
+  "@gameHeaderScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "gameHeaderTime": "Time: {seconds}s",
-  "@gameHeaderTime": { "placeholders": { "seconds": { "type": "int" } } },
+  "@gameHeaderTime": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "leaderboardTitle": "Leaderboard",
   "leaderboardMyRank": "My rank: #{rank}   Score {score}",
   "@leaderboardMyRank": {
     "placeholders": {
-      "rank": { "type": "String" },
-      "score": { "type": "String" }
+      "rank": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
     }
   },
   "leaderboardLoadFailed": "Failed to load leaderboard",
   "myRankLoadFailed": "Failed to load my rank",
-
   "profileTitle": "Profile",
   "profileEditNicknameTitle": "Edit nickname",
   "profileNicknameHint": "2-20 characters",
@@ -137,22 +212,58 @@
   "profileNicknameUpdated": "Nickname updated",
   "profileAvatarUpdated": "Avatar updated",
   "profileUpdateFailedDetail": "Update failed: {error}",
-  "@profileUpdateFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@profileUpdateFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileUploadFailedDetail": "Upload failed: {error}",
-  "@profileUploadFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@profileUploadFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "profileLoadFailed": "Failed to load profile",
   "profileNicknameUpdateFailed": "Failed to update nickname",
   "profileAvatarUpdateFailed": "Failed to update avatar",
   "profileAvatarUploadFailed": "Failed to upload avatar",
   "profileAchievementTitle": "Achievements",
   "profileLevel": "Level {level}",
-  "@profileLevel": { "placeholders": { "level": { "type": "int" } } },
+  "@profileLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "profileBestScore": "Best score {score}",
   "profileRank": "Rank {rank}",
   "profileNotifications": "Notifications {count}",
-  "@profileNotifications": { "placeholders": { "count": { "type": "int" } } },
-  "@profileRank": { "placeholders": { "rank": { "type": "int" } } },
-  "@profileBestScore": { "placeholders": { "score": { "type": "int" } } },
+  "@profileNotifications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileBestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "profileEditShort": "Edit",
   "profileUserId": "ID: 10086",
   "profileSignature": "Loves games and good food",
@@ -168,7 +279,6 @@
   "settingsTheme": "Theme",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
-
   "tabChat": "Chat",
   "tabGame": "Game",
   "tabWelfare": "Rewards",
@@ -182,18 +292,38 @@
   "videoCategoryLabel": "{category, select, recommend{For You} hot{Trending} game{Gaming} life{Life} other{Other}}",
   "@videoCategoryLabel": {
     "description": "Video category label resolved from category code",
-    "placeholders": { "category": { "type": "String" } }
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
   },
   "videoPlayableStatus": "Available to play",
   "videoPublishedAt": "Published {date}",
   "@videoPublishedAt": {
     "description": "Video publish time",
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "videoPlayCount": "{count} plays",
-  "@videoPlayCount": { "placeholders": { "count": { "type": "String" } } },
+  "@videoPlayCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "videoDanmakuCount": "{count} danmaku",
-  "@videoDanmakuCount": { "placeholders": { "count": { "type": "String" } } },
+  "@videoDanmakuCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "videoLoadFailed": "Failed to load videos",
   "videoPlayerLoadFailed": "Failed to play the video. Please try again later.",
   "videoRetry": "Retry",
@@ -206,15 +336,20 @@
   "@videoStatsLine": {
     "description": "Video detail statistics",
     "placeholders": {
-      "play": { "type": "String" },
-      "danmaku": { "type": "String" },
-      "like": { "type": "String" }
+      "play": {
+        "type": "String"
+      },
+      "danmaku": {
+        "type": "String"
+      },
+      "like": {
+        "type": "String"
+      }
     }
   },
   "videoActionShare": "Share",
   "videoRelatedTitle": "Related videos",
   "videoHdTag": "HD",
-
   "welfarePrizeListHint": "You might win these prizes",
   "welfareDailyChanceHint": "One draw per day. See rules for details.",
   "welfareActivityPeriod": "Event period: Jul 1, 2026 - Dec 31, 2026",
@@ -222,7 +357,13 @@
   "welfareCompletedTitle": "Today's surprise delivered",
   "welfareMoreChances": "Get more draws",
   "welfareCongrats": "Congratulations, {name}!",
-  "@welfareCongrats": { "placeholders": { "name": { "type": "String" } } },
+  "@welfareCongrats": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "welfareWatermark": "ONVO",
   "welfareScratchArea": "SCRATCH HERE",
   "welfareTasksTitle": "Complete tasks for rewards",
@@ -239,29 +380,182 @@
   "welfareTaskClaimed": "Task claimed, points will arrive soon",
   "welfareTaskClaimedShort": "Claimed",
   "welfareTaskClaimFailedDetail": "Failed to claim task: {error}",
-  "@welfareTaskClaimFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@welfareTaskClaimFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "welfareStreakCompleted": "7-day streak complete! Bonus draw unlocked.",
   "welfareCoinCaption": "Blue Sky Coming",
   "welfarePrizeWonTitle": "You won",
   "welfarePointsHint": "Points can be redeemed in the rewards store",
   "welfareViewPrizes": "View prizes",
   "welfareStreakHint": "Draw {days} more consecutive days for a bonus draw!",
-  "@welfareStreakHint": { "placeholders": { "days": { "type": "int" } } },
+  "@welfareStreakHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "welfareShareJoy": "Share the joy",
   "welfareSubsidyLabel": "Charging credit",
   "welfarePrizeAmount": "¥{amount}",
-  "@welfarePrizeAmount": { "placeholders": { "amount": { "type": "String" } } },
+  "@welfarePrizeAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "welfareNoRecords": "No records yet. Scratch a card!",
   "welfareTodayUsed": "Today's draw used",
   "welfareTodayAvailable": "1 standard card available today",
   "welfareResetSuccess": "Today's scratch card and check-in data reset",
   "welfareResetFailedDetail": "Reset failed: {error}",
-  "@welfareResetFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@welfareResetFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "welfareSaveRecordFailedDetail": "Failed to save record: {error}",
-  "@welfareSaveRecordFailedDetail": { "placeholders": { "error": { "type": "String" } } },
+  "@welfareSaveRecordFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "welfarePrizeSubsidy": "{amount} charging credit",
-  "@welfarePrizeSubsidy": { "placeholders": { "amount": { "type": "String" } } },
+  "@welfarePrizeSubsidy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "welfarePrizePoints": "{points} bonus points",
-  "@welfarePrizePoints": { "placeholders": { "points": { "type": "String" } } },
-  "welfarePrizeTryAgain": "Thanks for playing. Come back tomorrow!"
+  "@welfarePrizePoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "welfarePrizeTryAgain": "Thanks for playing. Come back tomorrow!",
+  "profileMediaWork1Title": "Weekend vlog: sunset by the sea",
+  "profileMediaWork2Title": "3 steps to better outfit colors",
+  "profileMediaWork3Title": "Late night radio EP.03",
+  "profileMediaWork4Title": "City walk in 4K",
+  "profileMediaFavorite1Title": "Eat well even when alone",
+  "profileMediaFavorite2Title": "Fall and winter style guide 2026",
+  "profileMediaFavorite3Title": "5 habits that boost productivity",
+  "profileMediaFavorite4Title": "City night timelapse",
+  "profileMediaAuthor": "By {author}",
+  "@profileMediaAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMediaStats": "Plays {play} · Likes {like}",
+  "@profileMediaStats": {
+    "placeholders": {
+      "play": {
+        "type": "String"
+      },
+      "like": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMediaTagPublic": "Public",
+  "profileMediaTagDraft": "Draft",
+  "profileMediaToday": "Today",
+  "profileMediaYesterday": "Yesterday",
+  "profileMediaProgress": "Progress {percent}%",
+  "@profileMediaProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileMediaSearchWorks": "Search my works",
+  "profileMediaSearchFavorites": "Search favorites",
+  "profileMediaSearchHistory": "Search watch history",
+  "profileMediaFilterAll": "All",
+  "profileMediaFilterPublished": "Published",
+  "profileMediaFilterDraft": "Draft",
+  "profileMediaFilterVideo": "Video",
+  "profileMediaFilterImage": "Image",
+  "profileMediaPublish": "Publish",
+  "profileMediaEdit": "Edit",
+  "profileMediaClear": "Clear",
+  "profileMediaEmpty": "Nothing here yet",
+  "profileNotificationsAll": "All",
+  "profileNotificationsUnread": "Unread",
+  "profileNotificationsMarkAllRead": "Mark all read",
+  "profileNotificationsHint": "You have {count} unread messages",
+  "@profileNotificationsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationSystemTitle": "System",
+  "profileNotificationSystemBody": "Your work Weekend vlog has been approved",
+  "profileNotificationInteractionTitle": "Interaction",
+  "profileNotificationInteractionBody": "Xiaoming liked your work",
+  "profileNotificationMemberTitle": "Membership",
+  "profileNotificationMemberBody": "Your membership benefits have been upgraded",
+  "profileNotificationActivityTitle": "Activity",
+  "profileNotificationActivityBody": "The creator challenge is open for sign-up",
+  "profileNotificationTimeJustNow": "Just now",
+  "profileNotificationTimeMinutes": "{count} min ago",
+  "@profileNotificationTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNotificationTimeYesterday": "Yesterday",
+  "profileNotificationTimeMonday": "Monday",
+  "profileNotificationsEmpty": "No messages",
+  "settingsAccount": "Account",
+  "settingsAccountName": "ikun user",
+  "settingsAccountId": "ID:{id}",
+  "@settingsAccountId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPreferences": "Preferences",
+  "settingsDarkMode": "Dark mode",
+  "settingsDarkModeOff": "Off",
+  "settingsDarkModeOn": "On",
+  "settingsNotifications": "Notifications",
+  "settingsNotificationsOn": "Enabled",
+  "settingsNotificationsOff": "Disabled",
+  "settingsLanguage": "Language",
+  "settingsLanguageValue": "Simplified Chinese",
+  "settingsAccountSecurity": "Account & security",
+  "settingsAccountBinding": "Linked accounts",
+  "settingsAccountBindingValue": "Phone / email",
+  "settingsPrivacy": "Privacy",
+  "settingsAbout": "About",
+  "settingsHelp": "Help center",
+  "settingsAboutUs": "About us",
+  "settingsVersion": "Version 1.0",
+  "settingsLogout": "Sign out",
+  "settingsComingSoon": "Coming soon"
 }

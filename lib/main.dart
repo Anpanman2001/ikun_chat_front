@@ -11,6 +11,11 @@ import 'core/notification/notification_service.dart';
 import 'features/auth/service/auth_service.dart';
 import 'features/auth/page/login_screen.dart';
 import 'features/auth/page/register_screen.dart';
+import 'features/profile/page/profile_favorites_page.dart';
+import 'features/profile/page/profile_history_page.dart';
+import 'features/profile/page/profile_notifications_page.dart';
+import 'features/profile/page/profile_settings_page.dart';
+import 'features/profile/page/profile_works_page.dart';
 import 'features/shell/page/main_screen.dart';
 import 'features/video/page/video_player_screen.dart';
 import 'features/welfare/page/welfare_screen.dart';
@@ -41,6 +46,20 @@ void _navigateToLogin() {
 Route<dynamic> _invalidArgsRoute(RouteSettings settings) =>
     MaterialPageRoute(settings: settings, builder: (_) => const LoginScreen());
 
+Route<dynamic> _profileSecondaryRoute(
+  RouteSettings settings,
+  Widget Function(ProfileRouteArgs args) builder,
+) {
+  final args = settings.arguments;
+  if (args is! ProfileRouteArgs || args.userId.isEmpty || args.userName.isEmpty) {
+    return _invalidArgsRoute(settings);
+  }
+  return MaterialPageRoute(
+    settings: settings,
+    builder: (_) => builder(args),
+  );
+}
+
 Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
   switch (settings.name) {
     case AppRoutes.login:
@@ -57,13 +76,18 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
       final args = settings.arguments;
       if (args is! MainRouteArgs ||
           args.userId.isEmpty ||
-          args.userName.isEmpty) {
+          args.userName.isEmpty ||
+          args.initialTab < 0 ||
+          args.initialTab > 3) {
         return _invalidArgsRoute(settings);
       }
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) =>
-            MainScreen(userId: args.userId, userName: args.userName),
+        builder: (_) => MainScreen(
+          userId: args.userId,
+          userName: args.userName,
+          initialTab: args.initialTab,
+        ),
       );
     case AppRoutes.welfare:
       final args = settings.arguments;
@@ -85,6 +109,31 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
           video: args.video,
           related: args.related,
         ),
+      );
+    case AppRoutes.profileWorks:
+      return _profileSecondaryRoute(
+        settings,
+        (args) => ProfileWorksPage(args: args),
+      );
+    case AppRoutes.profileFavorites:
+      return _profileSecondaryRoute(
+        settings,
+        (args) => ProfileFavoritesPage(args: args),
+      );
+    case AppRoutes.profileHistory:
+      return _profileSecondaryRoute(
+        settings,
+        (args) => ProfileHistoryPage(args: args),
+      );
+    case AppRoutes.profileNotifications:
+      return _profileSecondaryRoute(
+        settings,
+        (args) => ProfileNotificationsPage(args: args),
+      );
+    case AppRoutes.profileSettings:
+      return _profileSecondaryRoute(
+        settings,
+        (args) => ProfileSettingsPage(args: args),
       );
     default:
       return null;

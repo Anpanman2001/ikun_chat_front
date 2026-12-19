@@ -1321,6 +1321,402 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'谢谢参与，明天再来'**
   String get welfarePrizeTryAgain;
+
+  /// No description provided for @profileMediaWork1Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'周末vlog海边日落'**
+  String get profileMediaWork1Title;
+
+  /// No description provided for @profileMediaWork2Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'三步搞定穿搭配色'**
+  String get profileMediaWork2Title;
+
+  /// No description provided for @profileMediaWork3Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'深夜电台第三期'**
+  String get profileMediaWork3Title;
+
+  /// No description provided for @profileMediaWork4Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'城市漫步4K'**
+  String get profileMediaWork4Title;
+
+  /// No description provided for @profileMediaFavorite1Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'一个人也要好好吃饭'**
+  String get profileMediaFavorite1Title;
+
+  /// No description provided for @profileMediaFavorite2Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'2026秋冬穿搭指南'**
+  String get profileMediaFavorite2Title;
+
+  /// No description provided for @profileMediaFavorite3Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'效率提升的5个习惯'**
+  String get profileMediaFavorite3Title;
+
+  /// No description provided for @profileMediaFavorite4Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'城市夜景延时摄影'**
+  String get profileMediaFavorite4Title;
+
+  /// No description provided for @profileMediaAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者：{author}'**
+  String profileMediaAuthor(String author);
+
+  /// No description provided for @profileMediaStats.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放 {play} · 点赞 {like}'**
+  String profileMediaStats(String play, String like);
+
+  /// No description provided for @profileMediaTagPublic.
+  ///
+  /// In zh, this message translates to:
+  /// **'公开'**
+  String get profileMediaTagPublic;
+
+  /// No description provided for @profileMediaTagDraft.
+  ///
+  /// In zh, this message translates to:
+  /// **'草稿'**
+  String get profileMediaTagDraft;
+
+  /// No description provided for @profileMediaToday.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天'**
+  String get profileMediaToday;
+
+  /// No description provided for @profileMediaYesterday.
+  ///
+  /// In zh, this message translates to:
+  /// **'昨天'**
+  String get profileMediaYesterday;
+
+  /// No description provided for @profileMediaProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'进度 {percent}%'**
+  String profileMediaProgress(int percent);
+
+  /// No description provided for @profileMediaSearchWorks.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索我的作品'**
+  String get profileMediaSearchWorks;
+
+  /// No description provided for @profileMediaSearchFavorites.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索收藏内容'**
+  String get profileMediaSearchFavorites;
+
+  /// No description provided for @profileMediaSearchHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索观看记录'**
+  String get profileMediaSearchHistory;
+
+  /// No description provided for @profileMediaFilterAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get profileMediaFilterAll;
+
+  /// No description provided for @profileMediaFilterPublished.
+  ///
+  /// In zh, this message translates to:
+  /// **'已发布'**
+  String get profileMediaFilterPublished;
+
+  /// No description provided for @profileMediaFilterDraft.
+  ///
+  /// In zh, this message translates to:
+  /// **'草稿'**
+  String get profileMediaFilterDraft;
+
+  /// No description provided for @profileMediaFilterVideo.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频'**
+  String get profileMediaFilterVideo;
+
+  /// No description provided for @profileMediaFilterImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'图文'**
+  String get profileMediaFilterImage;
+
+  /// No description provided for @profileMediaPublish.
+  ///
+  /// In zh, this message translates to:
+  /// **'发布'**
+  String get profileMediaPublish;
+
+  /// No description provided for @profileMediaEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑'**
+  String get profileMediaEdit;
+
+  /// No description provided for @profileMediaClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空'**
+  String get profileMediaClear;
+
+  /// No description provided for @profileMediaEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无内容'**
+  String get profileMediaEmpty;
+
+  /// No description provided for @profileNotificationsAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get profileNotificationsAll;
+
+  /// No description provided for @profileNotificationsUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读'**
+  String get profileNotificationsUnread;
+
+  /// No description provided for @profileNotificationsMarkAllRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部已读'**
+  String get profileNotificationsMarkAllRead;
+
+  /// No description provided for @profileNotificationsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'你有 {count} 条未读消息'**
+  String profileNotificationsHint(int count);
+
+  /// No description provided for @profileNotificationSystemTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统通知'**
+  String get profileNotificationSystemTitle;
+
+  /// No description provided for @profileNotificationSystemBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'你的作品《周末vlog》已通过审核'**
+  String get profileNotificationSystemBody;
+
+  /// No description provided for @profileNotificationInteractionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'互动提醒'**
+  String get profileNotificationInteractionTitle;
+
+  /// No description provided for @profileNotificationInteractionBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户小明赞了你的作品'**
+  String get profileNotificationInteractionBody;
+
+  /// No description provided for @profileNotificationMemberTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'会员权益'**
+  String get profileNotificationMemberTitle;
+
+  /// No description provided for @profileNotificationMemberBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'你的会员权益已升级'**
+  String get profileNotificationMemberBody;
+
+  /// No description provided for @profileNotificationActivityTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'活动提醒'**
+  String get profileNotificationActivityTitle;
+
+  /// No description provided for @profileNotificationActivityBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作挑战赛开始报名啦'**
+  String get profileNotificationActivityBody;
+
+  /// No description provided for @profileNotificationTimeJustNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'刚刚'**
+  String get profileNotificationTimeJustNow;
+
+  /// No description provided for @profileNotificationTimeMinutes.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count}分钟前'**
+  String profileNotificationTimeMinutes(int count);
+
+  /// No description provided for @profileNotificationTimeYesterday.
+  ///
+  /// In zh, this message translates to:
+  /// **'昨天'**
+  String get profileNotificationTimeYesterday;
+
+  /// No description provided for @profileNotificationTimeMonday.
+  ///
+  /// In zh, this message translates to:
+  /// **'周一'**
+  String get profileNotificationTimeMonday;
+
+  /// No description provided for @profileNotificationsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无消息'**
+  String get profileNotificationsEmpty;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsAccountName.
+  ///
+  /// In zh, this message translates to:
+  /// **'ikun 用户'**
+  String get settingsAccountName;
+
+  /// No description provided for @settingsAccountId.
+  ///
+  /// In zh, this message translates to:
+  /// **'ID:{id}'**
+  String settingsAccountId(String id);
+
+  /// No description provided for @settingsPreferences.
+  ///
+  /// In zh, this message translates to:
+  /// **'偏好设置'**
+  String get settingsPreferences;
+
+  /// No description provided for @settingsDarkMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'深色模式'**
+  String get settingsDarkMode;
+
+  /// No description provided for @settingsDarkModeOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get settingsDarkModeOff;
+
+  /// No description provided for @settingsDarkModeOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启'**
+  String get settingsDarkModeOn;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息通知'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsNotificationsOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启'**
+  String get settingsNotificationsOn;
+
+  /// No description provided for @settingsNotificationsOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭'**
+  String get settingsNotificationsOff;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In zh, this message translates to:
+  /// **'语言'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'简体中文'**
+  String get settingsLanguageValue;
+
+  /// No description provided for @settingsAccountSecurity.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号与安全'**
+  String get settingsAccountSecurity;
+
+  /// No description provided for @settingsAccountBinding.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号绑定'**
+  String get settingsAccountBinding;
+
+  /// No description provided for @settingsAccountBindingValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机号 / 邮箱'**
+  String get settingsAccountBindingValue;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐私设置'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'帮助中心'**
+  String get settingsHelp;
+
+  /// No description provided for @settingsAboutUs.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于我们'**
+  String get settingsAboutUs;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本 1.0'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsLogout.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录'**
+  String get settingsLogout;
+
+  /// No description provided for @settingsComingSoon.
+  ///
+  /// In zh, this message translates to:
+  /// **'功能即将开放'**
+  String get settingsComingSoon;
 }
 
 class _AppLocalizationsDelegate

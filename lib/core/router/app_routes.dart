@@ -8,19 +8,37 @@ class AppRoutes {
   static const String welfare = '/welfare';
   static const String videoFeed = '/video-feed';
   static const String videoPlayer = '/video-player';
+  static const String profileWorks = '/profile-works';
+  static const String profileFavorites = '/profile-favorites';
+  static const String profileHistory = '/profile-history';
+  static const String profileNotifications = '/profile-notifications';
+  static const String profileSettings = '/profile-settings';
 }
 
 /// 主页参数，供命名路由传递。
 class MainRouteArgs {
-  const MainRouteArgs({required this.userId, required this.userName});
+  const MainRouteArgs({
+    required this.userId,
+    required this.userName,
+    this.initialTab = 0,
+  });
 
   final String userId;
   final String userName;
+  final int initialTab;
 }
 
 /// 福利二级页参数。
 class WelfareRouteArgs {
   const WelfareRouteArgs({required this.userName});
 
+  final String userName;
+}
+
+/// 个人中心二级页参数。
+class ProfileRouteArgs {
+  const ProfileRouteArgs({required this.userId, required this.userName});
+
+  final String userId;
   final String userName;
 }

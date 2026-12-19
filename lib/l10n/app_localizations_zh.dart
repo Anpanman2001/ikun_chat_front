@@ -692,4 +692,214 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get welfarePrizeTryAgain => '谢谢参与，明天再来';
+
+  @override
+  String get profileMediaWork1Title => '周末vlog海边日落';
+
+  @override
+  String get profileMediaWork2Title => '三步搞定穿搭配色';
+
+  @override
+  String get profileMediaWork3Title => '深夜电台第三期';
+
+  @override
+  String get profileMediaWork4Title => '城市漫步4K';
+
+  @override
+  String get profileMediaFavorite1Title => '一个人也要好好吃饭';
+
+  @override
+  String get profileMediaFavorite2Title => '2026秋冬穿搭指南';
+
+  @override
+  String get profileMediaFavorite3Title => '效率提升的5个习惯';
+
+  @override
+  String get profileMediaFavorite4Title => '城市夜景延时摄影';
+
+  @override
+  String profileMediaAuthor(String author) {
+    return '作者：$author';
+  }
+
+  @override
+  String profileMediaStats(String play, String like) {
+    return '播放 $play · 点赞 $like';
+  }
+
+  @override
+  String get profileMediaTagPublic => '公开';
+
+  @override
+  String get profileMediaTagDraft => '草稿';
+
+  @override
+  String get profileMediaToday => '今天';
+
+  @override
+  String get profileMediaYesterday => '昨天';
+
+  @override
+  String profileMediaProgress(int percent) {
+    return '进度 $percent%';
+  }
+
+  @override
+  String get profileMediaSearchWorks => '搜索我的作品';
+
+  @override
+  String get profileMediaSearchFavorites => '搜索收藏内容';
+
+  @override
+  String get profileMediaSearchHistory => '搜索观看记录';
+
+  @override
+  String get profileMediaFilterAll => '全部';
+
+  @override
+  String get profileMediaFilterPublished => '已发布';
+
+  @override
+  String get profileMediaFilterDraft => '草稿';
+
+  @override
+  String get profileMediaFilterVideo => '视频';
+
+  @override
+  String get profileMediaFilterImage => '图文';
+
+  @override
+  String get profileMediaPublish => '发布';
+
+  @override
+  String get profileMediaEdit => '编辑';
+
+  @override
+  String get profileMediaClear => '清空';
+
+  @override
+  String get profileMediaEmpty => '暂无内容';
+
+  @override
+  String get profileNotificationsAll => '全部';
+
+  @override
+  String get profileNotificationsUnread => '未读';
+
+  @override
+  String get profileNotificationsMarkAllRead => '全部已读';
+
+  @override
+  String profileNotificationsHint(int count) {
+    return '你有 $count 条未读消息';
+  }
+
+  @override
+  String get profileNotificationSystemTitle => '系统通知';
+
+  @override
+  String get profileNotificationSystemBody => '你的作品《周末vlog》已通过审核';
+
+  @override
+  String get profileNotificationInteractionTitle => '互动提醒';
+
+  @override
+  String get profileNotificationInteractionBody => '用户小明赞了你的作品';
+
+  @override
+  String get profileNotificationMemberTitle => '会员权益';
+
+  @override
+  String get profileNotificationMemberBody => '你的会员权益已升级';
+
+  @override
+  String get profileNotificationActivityTitle => '活动提醒';
+
+  @override
+  String get profileNotificationActivityBody => '创作挑战赛开始报名啦';
+
+  @override
+  String get profileNotificationTimeJustNow => '刚刚';
+
+  @override
+  String profileNotificationTimeMinutes(int count) {
+    return '$count分钟前';
+  }
+
+  @override
+  String get profileNotificationTimeYesterday => '昨天';
+
+  @override
+  String get profileNotificationTimeMonday => '周一';
+
+  @override
+  String get profileNotificationsEmpty => '暂无消息';
+
+  @override
+  String get settingsAccount => '账号';
+
+  @override
+  String get settingsAccountName => 'ikun 用户';
+
+  @override
+  String settingsAccountId(String id) {
+    return 'ID:$id';
+  }
+
+  @override
+  String get settingsPreferences => '偏好设置';
+
+  @override
+  String get settingsDarkMode => '深色模式';
+
+  @override
+  String get settingsDarkModeOff => '关闭';
+
+  @override
+  String get settingsDarkModeOn => '开启';
+
+  @override
+  String get settingsNotifications => '消息通知';
+
+  @override
+  String get settingsNotificationsOn => '已开启';
+
+  @override
+  String get settingsNotificationsOff => '已关闭';
+
+  @override
+  String get settingsLanguage => '语言';
+
+  @override
+  String get settingsLanguageValue => '简体中文';
+
+  @override
+  String get settingsAccountSecurity => '账号与安全';
+
+  @override
+  String get settingsAccountBinding => '账号绑定';
+
+  @override
+  String get settingsAccountBindingValue => '手机号 / 邮箱';
+
+  @override
+  String get settingsPrivacy => '隐私设置';
+
+  @override
+  String get settingsAbout => '关于';
+
+  @override
+  String get settingsHelp => '帮助中心';
+
+  @override
+  String get settingsAboutUs => '关于我们';
+
+  @override
+  String get settingsVersion => '版本 1.0';
+
+  @override
+  String get settingsLogout => '退出登录';
+
+  @override
+  String get settingsComingSoon => '功能即将开放';
 }
