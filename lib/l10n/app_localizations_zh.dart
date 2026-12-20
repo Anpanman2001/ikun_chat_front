@@ -448,6 +448,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileMemberBanner => '开通会员 · 解锁高清画质';
 
   @override
+  String get profileEditTitle => '编辑资料';
+
+  @override
+  String profileEditUserId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get profileEditSave => '保存';
+
+  @override
+  String get profileEditAvatar => '编辑头像';
+
+  @override
+  String get profileEditGender => '性别';
+
+  @override
+  String get profileEditGenderMale => '男';
+
+  @override
+  String get profileEditGenderFemale => '女';
+
+  @override
+  String get profileEditBirthday => '生日';
+
+  @override
+  String get profileEditBirthdayValue => '2000-01-01';
+
+  @override
+  String get profileEditRegion => '地区';
+
+  @override
+  String get profileEditRegionValue => '北京';
+
+  @override
+  String get profileEditSignatureLabel => '个性签名';
+
+  @override
+  String get profileEditSignatureValue => '热爱游戏与美食的日常';
+
+  @override
+  String get profileEditTags => '我的标签';
+
+  @override
+  String get profileEditTagGame => '游戏';
+
+  @override
+  String get profileEditTagFood => '美食';
+
+  @override
+  String get profileEditTagMusic => '音乐';
+
+  @override
+  String get profileEditCompleteness => '资料完善度';
+
+  @override
+  String get profileEditSaved => '资料已保存';
+
+  @override
+  String get profileEditSaveFailed => '保存失败，请稍后重试';
+
+  @override
   String get settingsTheme => '主题模式';
 
   @override

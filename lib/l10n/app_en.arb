@@ -276,6 +276,33 @@
   "profileMessages": "Messages",
   "profileSettings": "Settings",
   "profileMemberBanner": "Go Premium · Unlock HD quality",
+  "profileEditTitle": "Edit profile",
+  "profileEditUserId": "ID: {id}",
+  "@profileEditUserId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditSave": "Save",
+  "profileEditAvatar": "Edit avatar",
+  "profileEditGender": "Gender",
+  "profileEditGenderMale": "Male",
+  "profileEditGenderFemale": "Female",
+  "profileEditBirthday": "Birthday",
+  "profileEditBirthdayValue": "2000-01-01",
+  "profileEditRegion": "Region",
+  "profileEditRegionValue": "Beijing",
+  "profileEditSignatureLabel": "Bio",
+  "profileEditSignatureValue": "Loves games and good food",
+  "profileEditTags": "My tags",
+  "profileEditTagGame": "Games",
+  "profileEditTagFood": "Food",
+  "profileEditTagMusic": "Music",
+  "profileEditCompleteness": "Profile completeness",
+  "profileEditSaved": "Profile saved",
+  "profileEditSaveFailed": "Failed to save. Please try again.",
   "settingsTheme": "Theme",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",

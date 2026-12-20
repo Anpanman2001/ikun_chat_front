@@ -13,6 +13,7 @@ class AppRoutes {
   static const String profileHistory = '/profile-history';
   static const String profileNotifications = '/profile-notifications';
   static const String profileSettings = '/profile-settings';
+  static const String profileEdit = '/profile-edit';
 }
 
 /// 主页参数，供命名路由传递。

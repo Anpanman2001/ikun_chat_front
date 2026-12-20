@@ -23,7 +23,6 @@ class ProfileController extends ChangeNotifier {
     NotificationRepository? notificationRepository,
     required Future<void> Function(String nickname) syncNickname,
     required Future<void> Function(String? avatarUrl) syncAvatar,
-    required Future<void> Function() logoutAction,
   }) : _sessionUserId = sessionUserId,
        _auth = auth ?? AuthController.instance,
        _repository = repository ?? ProfileRepository(),
@@ -31,8 +30,7 @@ class ProfileController extends ChangeNotifier {
        _notificationRepository =
            notificationRepository ?? NotificationRepository(),
        _syncNickname = syncNickname,
-       _syncAvatar = syncAvatar,
-       _logout = logoutAction;
+       _syncAvatar = syncAvatar;
 
   static const String _bestScoreKey = 'game_best_score';
 
@@ -44,7 +42,6 @@ class ProfileController extends ChangeNotifier {
   final NotificationRepository _notificationRepository;
   final Future<void> Function(String nickname) _syncNickname;
   final Future<void> Function(String? avatarUrl) _syncAvatar;
-  final Future<void> Function() _logout;
 
   ProfileState _state = const ProfileState();
   ProfileState get state => _state;
@@ -213,30 +210,6 @@ class ProfileController extends ChangeNotifier {
         actionError: AppL10n.require.profileUploadFailedDetail('$e'),
       );
       notifyListeners();
-    }
-  }
-
-  Future<bool> logout() async {
-    if (_disposed || !_sessionMatches) return false;
-    _state = _state.copyWith(loggingOut: true);
-    notifyListeners();
-    try {
-      await _logout();
-      return true;
-    } catch (e) {
-      AppLogger.error('Profile', '退出登录失败: $e');
-      if (!_disposed) {
-        _state = _state.copyWith(
-          actionError: AppL10n.require.profileUpdateFailedDetail('$e'),
-        );
-        notifyListeners();
-      }
-      return false;
-    } finally {
-      if (!_disposed) {
-        _state = _state.copyWith(loggingOut: false);
-        notifyListeners();
-      }
     }
   }
 

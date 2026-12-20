@@ -276,6 +276,33 @@
   "profileMessages": "消息中心",
   "profileSettings": "设置",
   "profileMemberBanner": "开通会员 · 解锁高清画质",
+  "profileEditTitle": "编辑资料",
+  "profileEditUserId": "ID: {id}",
+  "@profileEditUserId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditSave": "保存",
+  "profileEditAvatar": "编辑头像",
+  "profileEditGender": "性别",
+  "profileEditGenderMale": "男",
+  "profileEditGenderFemale": "女",
+  "profileEditBirthday": "生日",
+  "profileEditBirthdayValue": "2000-01-01",
+  "profileEditRegion": "地区",
+  "profileEditRegionValue": "北京",
+  "profileEditSignatureLabel": "个性签名",
+  "profileEditSignatureValue": "热爱游戏与美食的日常",
+  "profileEditTags": "我的标签",
+  "profileEditTagGame": "游戏",
+  "profileEditTagFood": "美食",
+  "profileEditTagMusic": "音乐",
+  "profileEditCompleteness": "资料完善度",
+  "profileEditSaved": "资料已保存",
+  "profileEditSaveFailed": "保存失败，请稍后重试",
   "settingsTheme": "主题模式",
   "settingsThemeLight": "浅色",
   "settingsThemeDark": "深色",

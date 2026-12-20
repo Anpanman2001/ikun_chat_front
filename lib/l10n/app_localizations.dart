@@ -896,6 +896,126 @@ abstract class AppLocalizations {
   /// **'开通会员 · 解锁高清画质'**
   String get profileMemberBanner;
 
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑资料'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileEditUserId.
+  ///
+  /// In zh, this message translates to:
+  /// **'ID: {id}'**
+  String profileEditUserId(String id);
+
+  /// No description provided for @profileEditSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get profileEditSave;
+
+  /// No description provided for @profileEditAvatar.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑头像'**
+  String get profileEditAvatar;
+
+  /// No description provided for @profileEditGender.
+  ///
+  /// In zh, this message translates to:
+  /// **'性别'**
+  String get profileEditGender;
+
+  /// No description provided for @profileEditGenderMale.
+  ///
+  /// In zh, this message translates to:
+  /// **'男'**
+  String get profileEditGenderMale;
+
+  /// No description provided for @profileEditGenderFemale.
+  ///
+  /// In zh, this message translates to:
+  /// **'女'**
+  String get profileEditGenderFemale;
+
+  /// No description provided for @profileEditBirthday.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日'**
+  String get profileEditBirthday;
+
+  /// No description provided for @profileEditBirthdayValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'2000-01-01'**
+  String get profileEditBirthdayValue;
+
+  /// No description provided for @profileEditRegion.
+  ///
+  /// In zh, this message translates to:
+  /// **'地区'**
+  String get profileEditRegion;
+
+  /// No description provided for @profileEditRegionValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'北京'**
+  String get profileEditRegionValue;
+
+  /// No description provided for @profileEditSignatureLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'个性签名'**
+  String get profileEditSignatureLabel;
+
+  /// No description provided for @profileEditSignatureValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'热爱游戏与美食的日常'**
+  String get profileEditSignatureValue;
+
+  /// No description provided for @profileEditTags.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的标签'**
+  String get profileEditTags;
+
+  /// No description provided for @profileEditTagGame.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏'**
+  String get profileEditTagGame;
+
+  /// No description provided for @profileEditTagFood.
+  ///
+  /// In zh, this message translates to:
+  /// **'美食'**
+  String get profileEditTagFood;
+
+  /// No description provided for @profileEditTagMusic.
+  ///
+  /// In zh, this message translates to:
+  /// **'音乐'**
+  String get profileEditTagMusic;
+
+  /// No description provided for @profileEditCompleteness.
+  ///
+  /// In zh, this message translates to:
+  /// **'资料完善度'**
+  String get profileEditCompleteness;
+
+  /// No description provided for @profileEditSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'资料已保存'**
+  String get profileEditSaved;
+
+  /// No description provided for @profileEditSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存失败，请稍后重试'**
+  String get profileEditSaveFailed;
+
   /// No description provided for @settingsTheme.
   ///
   /// In zh, this message translates to:

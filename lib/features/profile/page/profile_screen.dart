@@ -13,7 +13,6 @@ import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_avatar.dart';
-import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
 import '../../../uikit/widgets/app_header.dart';
 import '../../../uikit/widgets/error_state.dart';
@@ -42,7 +41,6 @@ class ProfileScreen extends StatelessWidget {
         auth: auth,
         syncNickname: auth.updateNickname,
         syncAvatar: auth.updateAvatar,
-        logoutAction: auth.logout,
       )..initialize(),
       child: ProfileView(userName: userName, sessionUserId: sessionUserId),
     );
@@ -67,7 +65,6 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _avatarController;
-  TextEditingController? _nicknameController;
 
   @override
   void initState() {
@@ -81,7 +78,6 @@ class _ProfileViewState extends State<ProfileView>
   @override
   void dispose() {
     _avatarController.dispose();
-    _nicknameController?.dispose();
     super.dispose();
   }
 
@@ -125,51 +121,14 @@ class _ProfileViewState extends State<ProfileView>
     );
   }
 
-  Future<void> _editNickname() async {
-    final l10n = AppLocalizations.of(context);
-    final controller = context.read<ProfileController>();
-    _nicknameController?.dispose();
-    final input = _nicknameController = TextEditingController(
-      text: controller.state.profile?.nickname ?? '',
-    );
-    final result = await showFDialog<String>(
-      context: context,
-      builder: (ctx, style, animation) => FDialog(
-        title: Text(l10n.profileEditNicknameTitle),
-        body: SizedBox(
-          width: double.maxFinite,
-          child: FTextField(
-            control: FTextFieldControl.managed(controller: input),
-            hint: l10n.profileNicknameHint,
-            maxLength: _Constants.nicknameMaxLength,
-            maxLines: 1,
-          ),
-        ),
-        actions: [
-          FButton(
-            variant: FButtonVariant.ghost,
-            onPress: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.commonCancel),
-          ),
-          FButton(
-            onPress: () => Navigator.of(ctx).pop(input.text.trim()),
-            child: Text(l10n.commonConfirm),
-          ),
-        ],
+  void _openEditProfile() {
+    Navigator.of(context).pushNamed(
+      AppRoutes.profileEdit,
+      arguments: ProfileRouteArgs(
+        userId: widget.sessionUserId,
+        userName: widget.userName,
       ),
     );
-
-    if (result == null || result.isEmpty || !mounted) return;
-    if (result.length < _Constants.nicknameMinLength ||
-        result.length > _Constants.nicknameMaxLength) {
-      showFToast(
-        context: context,
-        variant: FToastVariant.destructive,
-        title: Text(l10n.profileNicknameLengthError),
-      );
-      return;
-    }
-    await controller.updateNickname(result);
   }
 
   Future<void> _editAvatar() async {
@@ -228,54 +187,6 @@ class _ProfileViewState extends State<ProfileView>
     }
   }
 
-  Future<void> _handleLogout() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showFDialog<bool>(
-      context: context,
-      builder: (ctx, style, animation) => FDialog(
-        title: Text(l10n.profileLogoutTitle),
-        body: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.profileLogoutConfirm),
-            const SizedBox(height: _Constants.fieldGap),
-            SizedBox(
-              height: _Constants.logoLottieHeight,
-              child: LottieHelper.network(
-                LottieHelper.exitDoor,
-                placeholder: Icon(
-                  AppIcons.logout,
-                  size: _Constants.logoIconSize,
-                  color: context.appColor(AppColorSet.textSecondary),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          FButton(
-            variant: FButtonVariant.ghost,
-            onPress: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FButton(
-            onPress: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.profileLogoutConfirmButton),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-    final success = await context.read<ProfileController>().logout();
-    if (!success || !mounted) return;
-    if (mounted) {
-      Navigator.of(
-        context,
-      ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -325,17 +236,6 @@ class _ProfileViewState extends State<ProfileView>
                   _menuCard(context, l10n),
                   SizedBox(height: AppSpacing.md),
                   _memberBanner(context, l10n),
-                  SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    variant: AppButtonVariant.destructive,
-                    label: state.loggingOut
-                        ? l10n.profileLoggingOut
-                        : l10n.profileLogout,
-                    icon: AppIcons.logout,
-                    onPressed: state.loggingOut ? null : _handleLogout,
-                    loading: state.loggingOut,
-                    expanded: true,
-                  ),
                 ],
               ),
             ),
@@ -391,7 +291,7 @@ class _ProfileViewState extends State<ProfileView>
             ),
           ),
           InkWell(
-            onTap: _editNickname,
+            onTap: _openEditProfile,
             borderRadius: BorderRadius.circular(
               context.appShape(AppShapeSet.radiusSm),
             ),
@@ -573,12 +473,7 @@ class _AvatarAction {
 
 abstract class _Constants {
   static const int avatarAnimMs = 600;
-  static const int nicknameMinLength = 2;
-  static const int nicknameMaxLength = 20;
   static const double avatarMaxSize = 512;
   static const int avatarImageQuality = 85;
   static const double loadingSize = 64;
-  static const double fieldGap = 12;
-  static const double logoLottieHeight = 80;
-  static const double logoIconSize = 48;
 }

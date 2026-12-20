@@ -456,6 +456,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMemberBanner => 'Go Premium · Unlock HD quality';
 
   @override
+  String get profileEditTitle => 'Edit profile';
+
+  @override
+  String profileEditUserId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get profileEditSave => 'Save';
+
+  @override
+  String get profileEditAvatar => 'Edit avatar';
+
+  @override
+  String get profileEditGender => 'Gender';
+
+  @override
+  String get profileEditGenderMale => 'Male';
+
+  @override
+  String get profileEditGenderFemale => 'Female';
+
+  @override
+  String get profileEditBirthday => 'Birthday';
+
+  @override
+  String get profileEditBirthdayValue => '2000-01-01';
+
+  @override
+  String get profileEditRegion => 'Region';
+
+  @override
+  String get profileEditRegionValue => 'Beijing';
+
+  @override
+  String get profileEditSignatureLabel => 'Bio';
+
+  @override
+  String get profileEditSignatureValue => 'Loves games and good food';
+
+  @override
+  String get profileEditTags => 'My tags';
+
+  @override
+  String get profileEditTagGame => 'Games';
+
+  @override
+  String get profileEditTagFood => 'Food';
+
+  @override
+  String get profileEditTagMusic => 'Music';
+
+  @override
+  String get profileEditCompleteness => 'Profile completeness';
+
+  @override
+  String get profileEditSaved => 'Profile saved';
+
+  @override
+  String get profileEditSaveFailed => 'Failed to save. Please try again.';
+
+  @override
   String get settingsTheme => 'Theme';
 
   @override
