@@ -2,7 +2,11 @@
   [switch]$SkipFrontend,
   [switch]$RebuildBackend,
   [string]$Device,
-  [string]$BaseUrl = 'http://localhost:3000'
+  [string]$BaseUrl = 'http://localhost:3000',
+  [string]$VolcAppId = '',
+  [string]$VolcChannel = 'android',
+  [string]$VolcHost = '',
+  [switch]$VolcDebug
 )
 
 # Chat App 一键启动：PostgreSQL + 6 个 Spring Boot 微服务 + Flutter 前端
@@ -167,6 +171,12 @@ if (-not $SkipFrontend) {
     Write-Skip '未找到 adb.exe，跳过 adb reverse'
   }
   $args = @('run', "--dart-define=APP_BASE_URL=$BaseUrl", '--dart-define=USE_ADB_REVERSE=true')
+  if ($VolcAppId) {
+    $args += @("--dart-define=VOLC_APP_ID=$VolcAppId", "--dart-define=VOLC_CHANNEL=$VolcChannel")
+    if ($VolcHost) { $args += "--dart-define=VOLC_HOST=$VolcHost" }
+    if ($VolcDebug) { $args += "--dart-define=VOLC_DEBUG=true" }
+    Write-Ok "火山引擎埋点已启用（APP_ID=$VolcAppId）"
+  }
   if ($Device) { $args += @('-d', $Device) }
   Start-Process -FilePath $flutterCmd -ArgumentList $args -WorkingDirectory $frontendRoot -WindowStyle Normal
   Write-Ok "Flutter 已在新窗口启动（APP_BASE_URL=$BaseUrl）"

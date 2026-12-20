@@ -76,4 +76,7 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // rangers_applog_flutter_plugin 以 compileOnly 方式依赖原生 SDK，
+    // 需在宿主 App 显式引入，否则运行时报 NoClassDefFoundError: IDataObserver。
+    implementation("com.bytedance.applog:RangersAppLog-Lite-cn:6.14.2")
 }

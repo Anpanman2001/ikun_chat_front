@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../core/utils/app_logger.dart';
 import '../model/welfare_state.dart';
@@ -111,6 +113,9 @@ class WelfareController extends ChangeNotifier {
     if (task.claimed) return;
     try {
       final claimed = await _taskRepository.claimTask(task.id);
+      AnalyticsService.instance.event(AnalyticsEvents.welfareClaim, {
+        'task_id': task.id,
+      });
       if (_disposed) return;
       _remoteTasks = [
         for (final current in _remoteTasks)

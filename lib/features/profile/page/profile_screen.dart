@@ -3,6 +3,8 @@ import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/state/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
@@ -122,6 +124,7 @@ class _ProfileViewState extends State<ProfileView>
   }
 
   void _openEditProfile() {
+    AnalyticsService.instance.event(AnalyticsEvents.profileEditOpen);
     Navigator.of(context).pushNamed(
       AppRoutes.profileEdit,
       arguments: ProfileRouteArgs(

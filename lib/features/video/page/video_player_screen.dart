@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../core/router/app_routes.dart';
@@ -78,6 +80,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         _loading = false;
       });
       await _controller!.play();
+      AnalyticsService.instance.event(AnalyticsEvents.videoPlay, {
+        'video_id': widget.video.id,
+      });
     } catch (e) {
       await pending?.dispose();
       AppLogger.error('VideoPlayer', '播放初始化失败', e);

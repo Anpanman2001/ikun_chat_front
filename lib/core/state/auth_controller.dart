@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/user_model.dart';
+import '../analytics/analytics_service.dart';
 import '../network/api_client.dart';
 import '../storage/secure_token_store.dart';
 import 'auth_result.dart';
@@ -139,6 +140,8 @@ class AuthController extends ChangeNotifier {
     _nickname = null;
     _avatarUrl = null;
     _api.authState.token = null;
+    // 登出/会话过期时解除埋点账号绑定，避免后续事件归因到已登出用户。
+    AnalyticsService.instance.setUser(null);
   }
 
   Future<bool> validateSession() async {
@@ -195,7 +198,10 @@ class AuthController extends ChangeNotifier {
         );
         return AuthResult.success();
       },
-      failure: (_, message) async => AuthResult.failure(message),
+      failure: (statusCode, message) async => AuthResult.failure(
+        message,
+        code: statusCode?.toString() ?? 'network',
+      ),
     );
   }
 }

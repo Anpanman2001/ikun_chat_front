@@ -4,6 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
 import 'l10n/app_localizations.dart';
+import 'core/analytics/analytics_events.dart';
+import 'core/analytics/analytics_service.dart';
 import 'core/localization/app_l10n.dart';
 import 'core/router/app_routes.dart';
 import 'core/state/auth_controller.dart';
@@ -31,6 +33,9 @@ void main() async {
   AppL10n.setCurrent(lookupAppLocalizations(const Locale('zh')));
   await NotificationService.init();
   await AuthController.instance.initialize();
+  AnalyticsService.instance.initialize();
+  AnalyticsService.instance.setUser(AuthController.instance.userId);
+  AnalyticsService.instance.event(AnalyticsEvents.appOpen);
   AuthService.onSessionExpired = _navigateToLogin;
   runApp(const ChatApp());
 }
@@ -174,6 +179,7 @@ class _ThemedApp extends StatelessWidget {
       child: MaterialApp(
         title: 'ikun',
         navigatorKey: navigatorKey,
+        navigatorObservers: AnalyticsService.instance.navigatorObservers,
         debugShowCheckedModeBanner: false,
         locale: const Locale('zh'),
         supportedLocales: AppLocalizations.supportedLocales,

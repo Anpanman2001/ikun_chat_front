@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../core/state/auth_controller.dart';
 import '../../../core/storage/preferences_store.dart';
@@ -136,6 +138,9 @@ class ProfileEditController extends ChangeNotifier {
       await PreferencesStore.writeString(_keyRegion, _region);
       await PreferencesStore.writeString(_keySignature, _signature);
       await PreferencesStore.writeStringList(_keyTags, _tags);
+      AnalyticsService.instance.event(AnalyticsEvents.profileEditSave, {
+        'completeness': completeness,
+      });
       return true;
     } catch (e) {
       AppLogger.error('ProfileEdit', '保存资料失败: $e');

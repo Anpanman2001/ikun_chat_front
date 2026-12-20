@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../core/utils/app_logger.dart';
 import '../model/login_state.dart';
@@ -45,8 +47,13 @@ class LoginController extends ChangeNotifier {
       );
       if (_disposed) return;
       if (result.isSuccess) {
+        AnalyticsService.instance.setUser(userId);
+        AnalyticsService.instance.event(AnalyticsEvents.loginSuccess);
         _state = _state.copyWith(loading: false, succeeded: true);
       } else {
+        AnalyticsService.instance.event(AnalyticsEvents.loginFailure, {
+          'reason': result.code ?? 'unknown',
+        });
         _state = _state.copyWith(
           loading: false,
           validationFailed: true,

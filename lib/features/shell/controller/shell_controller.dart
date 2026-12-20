@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../uikit/theme/app_icons.dart';
 import '../model/shell_state.dart';
@@ -35,6 +37,9 @@ class ShellController extends ChangeNotifier {
   void changeTab(int index) {
     if (index == _state.currentIndex || index < 0 || index > 3) return;
     _state = _state.copyWith(currentIndex: index);
+    AnalyticsService.instance.event(AnalyticsEvents.tabSwitch, {
+      'tab': const ['chat', 'game', 'video', 'profile'][index],
+    });
     notifyListeners();
   }
 

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../core/utils/app_logger.dart';
 import '../model/register_state.dart';
@@ -47,8 +49,13 @@ class RegisterController extends ChangeNotifier {
       );
       if (_disposed) return;
       if (result.isSuccess) {
+        AnalyticsService.instance.setUser(_repository.userId);
+        AnalyticsService.instance.event(AnalyticsEvents.registerSuccess);
         _state = _state.copyWith(loading: false, succeeded: true);
       } else {
+        AnalyticsService.instance.event(AnalyticsEvents.registerFailure, {
+          'reason': result.code ?? 'unknown',
+        });
         _state = _state.copyWith(
           loading: false,
           validationFailed: true,

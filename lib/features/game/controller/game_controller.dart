@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../model/game_state.dart';
 import '../service/game_audio.dart';
@@ -75,6 +77,7 @@ class GameController extends ChangeNotifier {
   }
 
   void startGame() {
+    AnalyticsService.instance.event(AnalyticsEvents.gameStart);
     _combo = 0;
     _moleVisibleMs = 800;
     _moleIntervalMs = 1500;
@@ -184,6 +187,9 @@ class GameController extends ChangeNotifier {
     _submitting = true;
     try {
       await _repository.submitScore(_state.score);
+      AnalyticsService.instance.event(AnalyticsEvents.gameScoreSubmit, {
+        'score': _state.score,
+      });
       if (_disposed) return;
       _state = _state.copyWith(notice: AppL10n.require.gameSubmitSuccess);
       notifyListeners();

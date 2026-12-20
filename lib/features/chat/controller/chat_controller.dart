@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/localization/app_l10n.dart';
 import '../../../core/network/unauthorized_exception.dart';
@@ -109,6 +111,9 @@ class ChatController extends ChangeNotifier {
     if (trimmed.isEmpty) return;
 
     final tempId = _uuid.v4();
+    AnalyticsService.instance.event(AnalyticsEvents.chatSendText, {
+      'length': trimmed.length,
+    });
     _addLocal(
       types.TextMessage(
         author: currentUser,
@@ -139,6 +144,9 @@ class ChatController extends ChangeNotifier {
 
     final tempId = _uuid.v4();
     final size = await File(picked.path).length();
+    AnalyticsService.instance.event(AnalyticsEvents.chatSendImage, {
+      'size': size,
+    });
     _addLocal(
       types.ImageMessage(
         author: currentUser,

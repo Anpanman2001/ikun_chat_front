@@ -1,7 +1,13 @@
 ﻿# Chat App 启动脚本
 # 自动建立 ADB 端口转发并启动 Flutter
 
-param([string]$BaseUrl = 'http://localhost:3000')
+param(
+  [string]$BaseUrl = 'http://localhost:3000',
+  [string]$VolcAppId = '',
+  [string]$VolcChannel = 'android',
+  [string]$VolcHost = '',
+  [switch]$VolcDebug
+)
 
 $adb = 'C:\Users\sjh\AppData\Local\Android\Sdk\platform-tools\adb.exe'
 
@@ -15,4 +21,11 @@ if ($adbOut -match '(?m)^\S+\s+device\s*$') {
 }
 
 Write-Host "[2/2] 启动 Flutter（APP_BASE_URL=$BaseUrl）..." -ForegroundColor Cyan
-flutter run --dart-define=APP_BASE_URL=$BaseUrl --dart-define=USE_ADB_REVERSE=true
+$analyticsArgs = @()
+if ($VolcAppId) {
+  $analyticsArgs += @("--dart-define=VOLC_APP_ID=$VolcAppId", "--dart-define=VOLC_CHANNEL=$VolcChannel")
+  if ($VolcHost) { $analyticsArgs += "--dart-define=VOLC_HOST=$VolcHost" }
+  if ($VolcDebug) { $analyticsArgs += "--dart-define=VOLC_DEBUG=true" }
+  Write-Host "  火山引擎埋点已启用（APP_ID=$VolcAppId）" -ForegroundColor Green
+}
+flutter run --dart-define=APP_BASE_URL=$BaseUrl --dart-define=USE_ADB_REVERSE=true @analyticsArgs
