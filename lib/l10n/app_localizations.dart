@@ -1837,6 +1837,432 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'功能即将开放'**
   String get settingsComingSoon;
+
+  /// No description provided for @gameCenterTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏中心'**
+  String get gameCenterTitle;
+
+  /// No description provided for @gameCenterSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选一个模式，开始挑战'**
+  String get gameCenterSubtitle;
+
+  /// No description provided for @gameModeMathTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'算术对决'**
+  String get gameModeMathTitle;
+
+  /// No description provided for @gameModeMathDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'手画 > < 比大小，10 题抢速度'**
+  String get gameModeMathDesc;
+
+  /// No description provided for @gameModeMathBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'NEW'**
+  String get gameModeMathBadge;
+
+  /// No description provided for @gameModeWhackTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'快乐打地鼠'**
+  String get gameModeWhackTitle;
+
+  /// No description provided for @gameModeWhackDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'60 秒限时，连击加倍冲高分'**
+  String get gameModeWhackDesc;
+
+  /// No description provided for @gameModeAiRace.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能对手竞速'**
+  String get gameModeAiRace;
+
+  /// No description provided for @gameModeAsyncPk.
+  ///
+  /// In zh, this message translates to:
+  /// **'榜单异步 PK'**
+  String get gameModeAsyncPk;
+
+  /// No description provided for @gameStartDuel.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始对决'**
+  String get gameStartDuel;
+
+  /// No description provided for @gameStartWhack.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始游戏'**
+  String get gameStartWhack;
+
+  /// No description provided for @gameLeaderboardEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'算术对决排行榜'**
+  String get gameLeaderboardEntry;
+
+  /// No description provided for @gameLeaderboardEntrySub.
+  ///
+  /// In zh, this message translates to:
+  /// **'最快 {time} · 去看看谁能挑战'**
+  String gameLeaderboardEntrySub(String time);
+
+  /// No description provided for @gameStatToday.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日场次'**
+  String get gameStatToday;
+
+  /// No description provided for @gameStatStreak.
+  ///
+  /// In zh, this message translates to:
+  /// **'最高连胜'**
+  String get gameStatStreak;
+
+  /// No description provided for @gameStatRank.
+  ///
+  /// In zh, this message translates to:
+  /// **'排名'**
+  String get gameStatRank;
+
+  /// No description provided for @mathLeftFormula.
+  ///
+  /// In zh, this message translates to:
+  /// **'左侧算式'**
+  String get mathLeftFormula;
+
+  /// No description provided for @mathRightFormula.
+  ///
+  /// In zh, this message translates to:
+  /// **'右侧算式'**
+  String get mathRightFormula;
+
+  /// No description provided for @mathDrawPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'在下方手画符号判断大小'**
+  String get mathDrawPrompt;
+
+  /// No description provided for @mathDrawHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'手画  >   <  二选一'**
+  String get mathDrawHint;
+
+  /// No description provided for @mathRecognized.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别: {symbol}'**
+  String mathRecognized(String symbol);
+
+  /// No description provided for @mathQuestionProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {current} / {total} 题'**
+  String mathQuestionProgress(int current, int total);
+
+  /// No description provided for @mathCorrectProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'答对 {count} / {total}'**
+  String mathCorrectProgress(int count, int total);
+
+  /// No description provided for @mathTimeLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'本题限时'**
+  String get mathTimeLimit;
+
+  /// No description provided for @mathSecondsUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'秒'**
+  String get mathSecondsUnit;
+
+  /// No description provided for @mathMe.
+  ///
+  /// In zh, this message translates to:
+  /// **'我'**
+  String get mathMe;
+
+  /// No description provided for @mathAiOpponent.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能对手'**
+  String get mathAiOpponent;
+
+  /// No description provided for @mathCorrectBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'答对了！'**
+  String get mathCorrectBanner;
+
+  /// No description provided for @mathTimeoutBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'超时，换一题'**
+  String get mathTimeoutBanner;
+
+  /// No description provided for @mathWrongBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'画错了，换一题'**
+  String get mathWrongBanner;
+
+  /// No description provided for @mathFeedbackDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别为 {symbol} · 用时 {seconds}s'**
+  String mathFeedbackDetail(String symbol, String seconds);
+
+  /// No description provided for @mathFeedbackTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'本题超时 · 自动换一题'**
+  String get mathFeedbackTimeout;
+
+  /// No description provided for @mathFeedbackWrong.
+  ///
+  /// In zh, this message translates to:
+  /// **'{expected} 才是正确答案 · 自动换一题'**
+  String mathFeedbackWrong(String expected);
+
+  /// No description provided for @mathNextQuestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'即将进入下一题…'**
+  String get mathNextQuestion;
+
+  /// No description provided for @mathRuleTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'手画识别规则'**
+  String get mathRuleTitle;
+
+  /// No description provided for @mathRuleWrong.
+  ///
+  /// In zh, this message translates to:
+  /// **'· 画错或超时：本题不计入，自动换一题'**
+  String get mathRuleWrong;
+
+  /// No description provided for @mathRuleNoButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'· 纯手画判定，无按钮辅助'**
+  String get mathRuleNoButton;
+
+  /// No description provided for @mathRuleBank.
+  ///
+  /// In zh, this message translates to:
+  /// **'· 题库 100 题随机抽题，不重复'**
+  String get mathRuleBank;
+
+  /// No description provided for @mathWinTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'你赢了！'**
+  String get mathWinTitle;
+
+  /// No description provided for @mathLoseTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'再接再厉！'**
+  String get mathLoseTitle;
+
+  /// No description provided for @mathWinSubAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'比智能对手快 {seconds}s'**
+  String mathWinSubAi(String seconds);
+
+  /// No description provided for @mathLoseSubAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能对手快了 {seconds}s'**
+  String mathLoseSubAi(String seconds);
+
+  /// No description provided for @mathWinSubAsync.
+  ///
+  /// In zh, this message translates to:
+  /// **'比 {seconds}s 更快完成'**
+  String mathWinSubAsync(String seconds);
+
+  /// No description provided for @mathLoseSubAsync.
+  ///
+  /// In zh, this message translates to:
+  /// **'比目标慢 {seconds}s'**
+  String mathLoseSubAsync(String seconds);
+
+  /// No description provided for @mathCompareTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成用时对比'**
+  String get mathCompareTitle;
+
+  /// No description provided for @mathTimeSeconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds}s'**
+  String mathTimeSeconds(String seconds);
+
+  /// No description provided for @mathAccuracy.
+  ///
+  /// In zh, this message translates to:
+  /// **'答对 {count} 题 · 正确率 {rate}%'**
+  String mathAccuracy(int count, int rate);
+
+  /// No description provided for @mathScoreConvert.
+  ///
+  /// In zh, this message translates to:
+  /// **'折算榜单成绩'**
+  String get mathScoreConvert;
+
+  /// No description provided for @mathScorePoints.
+  ///
+  /// In zh, this message translates to:
+  /// **'{score} 分'**
+  String mathScorePoints(int score);
+
+  /// No description provided for @mathCanChallenge.
+  ///
+  /// In zh, this message translates to:
+  /// **'已可挑战榜单'**
+  String get mathCanChallenge;
+
+  /// No description provided for @mathViewLeaderboard.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看排行榜 / 挑战 TA'**
+  String get mathViewLeaderboard;
+
+  /// No description provided for @mathLeaderboardTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'算术对决榜'**
+  String get mathLeaderboardTitle;
+
+  /// No description provided for @mathLeaderboardSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择一位玩家发起异步 PK，比谁更快'**
+  String get mathLeaderboardSub;
+
+  /// No description provided for @mathFastestRank.
+  ///
+  /// In zh, this message translates to:
+  /// **'最快用时排行'**
+  String get mathFastestRank;
+
+  /// No description provided for @mathChallenge.
+  ///
+  /// In zh, this message translates to:
+  /// **'挑战 TA'**
+  String get mathChallenge;
+
+  /// No description provided for @mathStartMyChallenge.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始我的挑战'**
+  String get mathStartMyChallenge;
+
+  /// No description provided for @mathPkHeader.
+  ///
+  /// In zh, this message translates to:
+  /// **'发起异步 PK'**
+  String get mathPkHeader;
+
+  /// No description provided for @mathPkGoal.
+  ///
+  /// In zh, this message translates to:
+  /// **'击败 {seconds} 即可反超'**
+  String mathPkGoal(String seconds);
+
+  /// No description provided for @mathPkGoalSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'同一套 10 题，用时更短者获胜'**
+  String get mathPkGoalSub;
+
+  /// No description provided for @mathRulesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'玩法规则'**
+  String get mathRulesTitle;
+
+  /// No description provided for @mathRule1.
+  ///
+  /// In zh, this message translates to:
+  /// **'1. 每题随机出左右两个四则混合算式'**
+  String get mathRule1;
+
+  /// No description provided for @mathRule2.
+  ///
+  /// In zh, this message translates to:
+  /// **'2. 手画 > < 判断两边大小'**
+  String get mathRule2;
+
+  /// No description provided for @mathRule3.
+  ///
+  /// In zh, this message translates to:
+  /// **'3. 每题限时 10 秒，答对 10 题完成'**
+  String get mathRule3;
+
+  /// No description provided for @mathRule4.
+  ///
+  /// In zh, this message translates to:
+  /// **'4. 题库 100 题随机抽题，用时越短越强'**
+  String get mathRule4;
+
+  /// No description provided for @mathRule5.
+  ///
+  /// In zh, this message translates to:
+  /// **'5. 成绩折算分数，计入总排行榜'**
+  String get mathRule5;
+
+  /// No description provided for @mathAiModeNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'也可选「智能对手竞速」实时对战'**
+  String get mathAiModeNote;
+
+  /// No description provided for @mathAiModeNoteSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'两个模式成绩均计入同一榜单'**
+  String get mathAiModeNoteSub;
+
+  /// No description provided for @mathStartChallenge.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始挑战'**
+  String get mathStartChallenge;
+
+  /// No description provided for @mathMyTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'最快用时 {seconds}'**
+  String mathMyTime(String seconds);
+
+  /// No description provided for @mathIncompleteAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能对手先完成了 10 题，下次加油'**
+  String get mathIncompleteAi;
+
+  /// No description provided for @mathIncompleteTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能在目标用时内答对 10 题'**
+  String get mathIncompleteTarget;
 }
 
 class _AppLocalizationsDelegate

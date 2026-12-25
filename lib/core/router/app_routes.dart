@@ -14,6 +14,7 @@ class AppRoutes {
   static const String profileNotifications = '/profile-notifications';
   static const String profileSettings = '/profile-settings';
   static const String profileEdit = '/profile-edit';
+  static const String mathDuel = '/math-duel';
 }
 
 /// 主页参数，供命名路由传递。
@@ -42,4 +43,17 @@ class ProfileRouteArgs {
 
   final String userId;
   final String userName;
+}
+
+/// 算术对决参数：不传目标即为智能对手竞速，传入目标用时即为异步 PK。
+class MathDuelRouteArgs {
+  const MathDuelRouteArgs({
+    this.targetTimeMs = 0,
+    this.targetNickname = '',
+  });
+
+  final int targetTimeMs;
+  final String targetNickname;
+
+  bool get isAsyncPk => targetTimeMs > 0;
 }

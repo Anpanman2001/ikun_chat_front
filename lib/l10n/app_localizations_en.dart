@@ -980,4 +980,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsComingSoon => 'Coming soon';
+
+  @override
+  String get gameCenterTitle => 'Game Center';
+
+  @override
+  String get gameCenterSubtitle => 'Pick a mode and start challenging';
+
+  @override
+  String get gameModeMathTitle => 'Math Duel';
+
+  @override
+  String get gameModeMathDesc => 'Draw > < to compare, race 10 questions';
+
+  @override
+  String get gameModeMathBadge => 'NEW';
+
+  @override
+  String get gameModeWhackTitle => 'Whack-a-Mole';
+
+  @override
+  String get gameModeWhackDesc => '60 seconds, combo multiplier for high score';
+
+  @override
+  String get gameModeAiRace => 'AI Opponent Race';
+
+  @override
+  String get gameModeAsyncPk => 'Async Leaderboard PK';
+
+  @override
+  String get gameStartDuel => 'Start Duel';
+
+  @override
+  String get gameStartWhack => 'Start Game';
+
+  @override
+  String get gameLeaderboardEntry => 'Math Duel Leaderboard';
+
+  @override
+  String gameLeaderboardEntrySub(String time) {
+    return 'Fastest $time · see who you can challenge';
+  }
+
+  @override
+  String get gameStatToday => 'Today';
+
+  @override
+  String get gameStatStreak => 'Best Streak';
+
+  @override
+  String get gameStatRank => 'Rank';
+
+  @override
+  String get mathLeftFormula => 'Left';
+
+  @override
+  String get mathRightFormula => 'Right';
+
+  @override
+  String get mathDrawPrompt => 'Draw a symbol below to compare';
+
+  @override
+  String get mathDrawHint => 'Draw  >   <';
+
+  @override
+  String mathRecognized(String symbol) {
+    return 'Detected: $symbol';
+  }
+
+  @override
+  String mathQuestionProgress(int current, int total) {
+    return 'Question $current / $total';
+  }
+
+  @override
+  String mathCorrectProgress(int count, int total) {
+    return 'Correct $count / $total';
+  }
+
+  @override
+  String get mathTimeLimit => 'Time left';
+
+  @override
+  String get mathSecondsUnit => 's';
+
+  @override
+  String get mathMe => 'Me';
+
+  @override
+  String get mathAiOpponent => 'AI Opponent';
+
+  @override
+  String get mathCorrectBanner => 'Correct!';
+
+  @override
+  String get mathTimeoutBanner => 'Time out, next question';
+
+  @override
+  String get mathWrongBanner => 'Wrong, next question';
+
+  @override
+  String mathFeedbackDetail(String symbol, String seconds) {
+    return 'Detected $symbol · ${seconds}s';
+  }
+
+  @override
+  String get mathFeedbackTimeout => 'Timed out · switching question';
+
+  @override
+  String mathFeedbackWrong(String expected) {
+    return '$expected was correct · switching question';
+  }
+
+  @override
+  String get mathNextQuestion => 'Next question…';
+
+  @override
+  String get mathRuleTitle => 'Gesture rules';
+
+  @override
+  String get mathRuleWrong => '· Wrong or timeout: skip and draw a new one';
+
+  @override
+  String get mathRuleNoButton => '· Hand-drawn only, no button fallback';
+
+  @override
+  String get mathRuleBank => '· 100 questions, random non-repeating draw';
+
+  @override
+  String get mathWinTitle => 'You win!';
+
+  @override
+  String get mathLoseTitle => 'Try again!';
+
+  @override
+  String mathWinSubAi(String seconds) {
+    return '${seconds}s faster than AI';
+  }
+
+  @override
+  String mathLoseSubAi(String seconds) {
+    return 'AI was faster by ${seconds}s';
+  }
+
+  @override
+  String mathWinSubAsync(String seconds) {
+    return 'Finished faster than ${seconds}s';
+  }
+
+  @override
+  String mathLoseSubAsync(String seconds) {
+    return '${seconds}s behind the target';
+  }
+
+  @override
+  String get mathCompareTitle => 'Finish time';
+
+  @override
+  String mathTimeSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String mathAccuracy(int count, int rate) {
+    return '$count correct · $rate% accuracy';
+  }
+
+  @override
+  String get mathScoreConvert => 'Leaderboard score';
+
+  @override
+  String mathScorePoints(int score) {
+    return '$score pts';
+  }
+
+  @override
+  String get mathCanChallenge => 'Ready to challenge';
+
+  @override
+  String get mathViewLeaderboard => 'Leaderboard / Challenge';
+
+  @override
+  String get mathLeaderboardTitle => 'Math Duel Ranking';
+
+  @override
+  String get mathLeaderboardSub => 'Pick a player for async PK, fastest wins';
+
+  @override
+  String get mathFastestRank => 'Fastest times';
+
+  @override
+  String get mathChallenge => 'Challenge';
+
+  @override
+  String get mathStartMyChallenge => 'Start my challenge';
+
+  @override
+  String get mathPkHeader => 'Start Async PK';
+
+  @override
+  String mathPkGoal(String seconds) {
+    return 'Beat $seconds to take the lead';
+  }
+
+  @override
+  String get mathPkGoalSub => 'Same 10 questions, fastest wins';
+
+  @override
+  String get mathRulesTitle => 'How to play';
+
+  @override
+  String get mathRule1 => '1. Two random arithmetic expressions per question';
+
+  @override
+  String get mathRule2 => '2. Hand-draw > < to compare';
+
+  @override
+  String get mathRule3 => '3. 10s per question, 10 correct to finish';
+
+  @override
+  String get mathRule4 => '4. 100-question bank, random non-repeating draw';
+
+  @override
+  String get mathRule5 => '5. Score converts to the overall leaderboard';
+
+  @override
+  String get mathAiModeNote => 'Or choose AI Opponent Race for live play';
+
+  @override
+  String get mathAiModeNoteSub => 'Both modes count toward the same board';
+
+  @override
+  String get mathStartChallenge => 'Start Challenge';
+
+  @override
+  String mathMyTime(String seconds) {
+    return 'Best time $seconds';
+  }
+
+  @override
+  String get mathIncompleteAi => 'AI finished 10 questions first, try again';
+
+  @override
+  String get mathIncompleteTarget => 'Did not finish 10 within the target time';
 }

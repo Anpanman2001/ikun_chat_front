@@ -14,4 +14,6 @@ abstract final class AnalyticsEvents {
   static const welfareClaim = 'welfare_claim';
   static const gameStart = 'game_start';
   static const gameScoreSubmit = 'game_score_submit';
+  static const mathDuelStart = 'math_duel_start';
+  static const mathDuelFinish = 'math_duel_finish';
 }

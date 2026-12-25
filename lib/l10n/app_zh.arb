@@ -584,5 +584,193 @@
   "settingsAboutUs": "关于我们",
   "settingsVersion": "版本 1.0",
   "settingsLogout": "退出登录",
-  "settingsComingSoon": "功能即将开放"
+  "settingsComingSoon": "功能即将开放",
+  "gameCenterTitle": "游戏中心",
+  "gameCenterSubtitle": "选一个模式，开始挑战",
+  "gameModeMathTitle": "算术对决",
+  "gameModeMathDesc": "手画 > < 比大小，10 题抢速度",
+  "gameModeMathBadge": "NEW",
+  "gameModeWhackTitle": "快乐打地鼠",
+  "gameModeWhackDesc": "60 秒限时，连击加倍冲高分",
+  "gameModeAiRace": "智能对手竞速",
+  "gameModeAsyncPk": "榜单异步 PK",
+  "gameStartDuel": "开始对决",
+  "gameStartWhack": "开始游戏",
+  "gameLeaderboardEntry": "算术对决排行榜",
+  "gameLeaderboardEntrySub": "最快 {time} · 去看看谁能挑战",
+  "@gameLeaderboardEntrySub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameStatToday": "今日场次",
+  "gameStatStreak": "最高连胜",
+  "gameStatRank": "排名",
+  "mathLeftFormula": "左侧算式",
+  "mathRightFormula": "右侧算式",
+  "mathDrawPrompt": "在下方手画符号判断大小",
+  "mathDrawHint": "手画  >   <  二选一",
+  "mathRecognized": "识别: {symbol}",
+  "@mathRecognized": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "mathQuestionProgress": "第 {current} / {total} 题",
+  "@mathQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mathCorrectProgress": "答对 {count} / {total}",
+  "@mathCorrectProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mathTimeLimit": "本题限时",
+  "mathSecondsUnit": "秒",
+  "mathMe": "我",
+  "mathAiOpponent": "智能对手",
+  "mathCorrectBanner": "答对了！",
+  "mathTimeoutBanner": "超时，换一题",
+  "mathWrongBanner": "画错了，换一题",
+  "mathFeedbackDetail": "识别为 {symbol} · 用时 {seconds}s",
+  "@mathFeedbackDetail": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathFeedbackTimeout": "本题超时 · 自动换一题",
+  "mathFeedbackWrong": "{expected} 才是正确答案 · 自动换一题",
+  "@mathFeedbackWrong": {
+    "placeholders": {
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "mathNextQuestion": "即将进入下一题…",
+  "mathRuleTitle": "手画识别规则",
+  "mathRuleWrong": "· 画错或超时：本题不计入，自动换一题",
+  "mathRuleNoButton": "· 纯手画判定，无按钮辅助",
+  "mathRuleBank": "· 题库 100 题随机抽题，不重复",
+  "mathWinTitle": "你赢了！",
+  "mathLoseTitle": "再接再厉！",
+  "mathWinSubAi": "比智能对手快 {seconds}s",
+  "@mathWinSubAi": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathLoseSubAi": "智能对手快了 {seconds}s",
+  "@mathLoseSubAi": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathWinSubAsync": "比 {seconds}s 更快完成",
+  "@mathWinSubAsync": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathLoseSubAsync": "比目标慢 {seconds}s",
+  "@mathLoseSubAsync": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathCompareTitle": "完成用时对比",
+  "mathTimeSeconds": "{seconds}s",
+  "@mathTimeSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathAccuracy": "答对 {count} 题 · 正确率 {rate}%",
+  "@mathAccuracy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "mathScoreConvert": "折算榜单成绩",
+  "mathScorePoints": "{score} 分",
+  "@mathScorePoints": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "mathCanChallenge": "已可挑战榜单",
+  "mathViewLeaderboard": "查看排行榜 / 挑战 TA",
+  "mathLeaderboardTitle": "算术对决榜",
+  "mathLeaderboardSub": "选择一位玩家发起异步 PK，比谁更快",
+  "mathFastestRank": "最快用时排行",
+  "mathChallenge": "挑战 TA",
+  "mathStartMyChallenge": "开始我的挑战",
+  "mathPkHeader": "发起异步 PK",
+  "mathPkGoal": "击败 {seconds} 即可反超",
+  "@mathPkGoal": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathPkGoalSub": "同一套 10 题，用时更短者获胜",
+  "mathRulesTitle": "玩法规则",
+  "mathRule1": "1. 每题随机出左右两个四则混合算式",
+  "mathRule2": "2. 手画 > < 判断两边大小",
+  "mathRule3": "3. 每题限时 10 秒，答对 10 题完成",
+  "mathRule4": "4. 题库 100 题随机抽题，用时越短越强",
+  "mathRule5": "5. 成绩折算分数，计入总排行榜",
+  "mathAiModeNote": "也可选「智能对手竞速」实时对战",
+  "mathAiModeNoteSub": "两个模式成绩均计入同一榜单",
+  "mathStartChallenge": "开始挑战",
+  "mathMyTime": "最快用时 {seconds}",
+  "@mathMyTime": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathIncompleteAi": "智能对手先完成了 10 题，下次加油",
+  "mathIncompleteTarget": "未能在目标用时内答对 10 题"
 }

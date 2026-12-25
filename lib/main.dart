@@ -13,6 +13,7 @@ import 'core/notification/notification_service.dart';
 import 'features/auth/service/auth_service.dart';
 import 'features/auth/page/login_screen.dart';
 import 'features/auth/page/register_screen.dart';
+import 'features/game/math/page/math_duel_screen.dart';
 import 'features/profile/page/profile_edit_page.dart';
 import 'features/profile/page/profile_favorites_page.dart';
 import 'features/profile/page/profile_history_page.dart';
@@ -145,6 +146,14 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
       return _profileSecondaryRoute(
         settings,
         (args) => ProfileEditPage(args: args),
+      );
+    case AppRoutes.mathDuel:
+      final args = settings.arguments;
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => MathDuelScreen(
+          args: args is MathDuelRouteArgs ? args : const MathDuelRouteArgs(),
+        ),
       );
     default:
       return null;

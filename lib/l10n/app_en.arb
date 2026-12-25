@@ -584,5 +584,193 @@
   "settingsAboutUs": "About us",
   "settingsVersion": "Version 1.0",
   "settingsLogout": "Sign out",
-  "settingsComingSoon": "Coming soon"
+  "settingsComingSoon": "Coming soon",
+  "gameCenterTitle": "Game Center",
+  "gameCenterSubtitle": "Pick a mode and start challenging",
+  "gameModeMathTitle": "Math Duel",
+  "gameModeMathDesc": "Draw > < to compare, race 10 questions",
+  "gameModeMathBadge": "NEW",
+  "gameModeWhackTitle": "Whack-a-Mole",
+  "gameModeWhackDesc": "60 seconds, combo multiplier for high score",
+  "gameModeAiRace": "AI Opponent Race",
+  "gameModeAsyncPk": "Async Leaderboard PK",
+  "gameStartDuel": "Start Duel",
+  "gameStartWhack": "Start Game",
+  "gameLeaderboardEntry": "Math Duel Leaderboard",
+  "gameLeaderboardEntrySub": "Fastest {time} · see who you can challenge",
+  "@gameLeaderboardEntrySub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gameStatToday": "Today",
+  "gameStatStreak": "Best Streak",
+  "gameStatRank": "Rank",
+  "mathLeftFormula": "Left",
+  "mathRightFormula": "Right",
+  "mathDrawPrompt": "Draw a symbol below to compare",
+  "mathDrawHint": "Draw  >   <",
+  "mathRecognized": "Detected: {symbol}",
+  "@mathRecognized": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "mathQuestionProgress": "Question {current} / {total}",
+  "@mathQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mathCorrectProgress": "Correct {count} / {total}",
+  "@mathCorrectProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mathTimeLimit": "Time left",
+  "mathSecondsUnit": "s",
+  "mathMe": "Me",
+  "mathAiOpponent": "AI Opponent",
+  "mathCorrectBanner": "Correct!",
+  "mathTimeoutBanner": "Time out, next question",
+  "mathWrongBanner": "Wrong, next question",
+  "mathFeedbackDetail": "Detected {symbol} · {seconds}s",
+  "@mathFeedbackDetail": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathFeedbackTimeout": "Timed out · switching question",
+  "mathFeedbackWrong": "{expected} was correct · switching question",
+  "@mathFeedbackWrong": {
+    "placeholders": {
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "mathNextQuestion": "Next question…",
+  "mathRuleTitle": "Gesture rules",
+  "mathRuleWrong": "· Wrong or timeout: skip and draw a new one",
+  "mathRuleNoButton": "· Hand-drawn only, no button fallback",
+  "mathRuleBank": "· 100 questions, random non-repeating draw",
+  "mathWinTitle": "You win!",
+  "mathLoseTitle": "Try again!",
+  "mathWinSubAi": "{seconds}s faster than AI",
+  "@mathWinSubAi": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathLoseSubAi": "AI was faster by {seconds}s",
+  "@mathLoseSubAi": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathWinSubAsync": "Finished faster than {seconds}s",
+  "@mathWinSubAsync": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathLoseSubAsync": "{seconds}s behind the target",
+  "@mathLoseSubAsync": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathCompareTitle": "Finish time",
+  "mathTimeSeconds": "{seconds}s",
+  "@mathTimeSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathAccuracy": "{count} correct · {rate}% accuracy",
+  "@mathAccuracy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "mathScoreConvert": "Leaderboard score",
+  "mathScorePoints": "{score} pts",
+  "@mathScorePoints": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "mathCanChallenge": "Ready to challenge",
+  "mathViewLeaderboard": "Leaderboard / Challenge",
+  "mathLeaderboardTitle": "Math Duel Ranking",
+  "mathLeaderboardSub": "Pick a player for async PK, fastest wins",
+  "mathFastestRank": "Fastest times",
+  "mathChallenge": "Challenge",
+  "mathStartMyChallenge": "Start my challenge",
+  "mathPkHeader": "Start Async PK",
+  "mathPkGoal": "Beat {seconds} to take the lead",
+  "@mathPkGoal": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathPkGoalSub": "Same 10 questions, fastest wins",
+  "mathRulesTitle": "How to play",
+  "mathRule1": "1. Two random arithmetic expressions per question",
+  "mathRule2": "2. Hand-draw > < to compare",
+  "mathRule3": "3. 10s per question, 10 correct to finish",
+  "mathRule4": "4. 100-question bank, random non-repeating draw",
+  "mathRule5": "5. Score converts to the overall leaderboard",
+  "mathAiModeNote": "Or choose AI Opponent Race for live play",
+  "mathAiModeNoteSub": "Both modes count toward the same board",
+  "mathStartChallenge": "Start Challenge",
+  "mathMyTime": "Best time {seconds}",
+  "@mathMyTime": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mathIncompleteAi": "AI finished 10 questions first, try again",
+  "mathIncompleteTarget": "Did not finish 10 within the target time"
 }

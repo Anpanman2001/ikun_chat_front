@@ -12,6 +12,7 @@ class GameRepository {
         _preferences = preferences ?? SharedPreferences.getInstance;
 
   static const String bestScoreKey = 'game_best_score';
+  static const String bestMathTimeKey = 'game_math_best_time_ms';
 
   final ApiClient _api;
   final Future<SharedPreferences> Function() _preferences;
@@ -24,6 +25,16 @@ class GameRepository {
   Future<void> saveBestScore(int score) async {
     final prefs = await _preferences();
     await prefs.setInt(bestScoreKey, score);
+  }
+
+  Future<int> loadBestTimeMs() async {
+    final prefs = await _preferences();
+    return prefs.getInt(bestMathTimeKey) ?? 0;
+  }
+
+  Future<void> saveBestTimeMs(int ms) async {
+    final prefs = await _preferences();
+    await prefs.setInt(bestMathTimeKey, ms);
   }
 
   Future<void> submitScore(int score) async {

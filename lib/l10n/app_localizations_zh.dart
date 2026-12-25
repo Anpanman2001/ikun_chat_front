@@ -964,4 +964,247 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsComingSoon => '功能即将开放';
+
+  @override
+  String get gameCenterTitle => '游戏中心';
+
+  @override
+  String get gameCenterSubtitle => '选一个模式，开始挑战';
+
+  @override
+  String get gameModeMathTitle => '算术对决';
+
+  @override
+  String get gameModeMathDesc => '手画 > < 比大小，10 题抢速度';
+
+  @override
+  String get gameModeMathBadge => 'NEW';
+
+  @override
+  String get gameModeWhackTitle => '快乐打地鼠';
+
+  @override
+  String get gameModeWhackDesc => '60 秒限时，连击加倍冲高分';
+
+  @override
+  String get gameModeAiRace => '智能对手竞速';
+
+  @override
+  String get gameModeAsyncPk => '榜单异步 PK';
+
+  @override
+  String get gameStartDuel => '开始对决';
+
+  @override
+  String get gameStartWhack => '开始游戏';
+
+  @override
+  String get gameLeaderboardEntry => '算术对决排行榜';
+
+  @override
+  String gameLeaderboardEntrySub(String time) {
+    return '最快 $time · 去看看谁能挑战';
+  }
+
+  @override
+  String get gameStatToday => '今日场次';
+
+  @override
+  String get gameStatStreak => '最高连胜';
+
+  @override
+  String get gameStatRank => '排名';
+
+  @override
+  String get mathLeftFormula => '左侧算式';
+
+  @override
+  String get mathRightFormula => '右侧算式';
+
+  @override
+  String get mathDrawPrompt => '在下方手画符号判断大小';
+
+  @override
+  String get mathDrawHint => '手画  >   <  二选一';
+
+  @override
+  String mathRecognized(String symbol) {
+    return '识别: $symbol';
+  }
+
+  @override
+  String mathQuestionProgress(int current, int total) {
+    return '第 $current / $total 题';
+  }
+
+  @override
+  String mathCorrectProgress(int count, int total) {
+    return '答对 $count / $total';
+  }
+
+  @override
+  String get mathTimeLimit => '本题限时';
+
+  @override
+  String get mathSecondsUnit => '秒';
+
+  @override
+  String get mathMe => '我';
+
+  @override
+  String get mathAiOpponent => '智能对手';
+
+  @override
+  String get mathCorrectBanner => '答对了！';
+
+  @override
+  String get mathTimeoutBanner => '超时，换一题';
+
+  @override
+  String get mathWrongBanner => '画错了，换一题';
+
+  @override
+  String mathFeedbackDetail(String symbol, String seconds) {
+    return '识别为 $symbol · 用时 ${seconds}s';
+  }
+
+  @override
+  String get mathFeedbackTimeout => '本题超时 · 自动换一题';
+
+  @override
+  String mathFeedbackWrong(String expected) {
+    return '$expected 才是正确答案 · 自动换一题';
+  }
+
+  @override
+  String get mathNextQuestion => '即将进入下一题…';
+
+  @override
+  String get mathRuleTitle => '手画识别规则';
+
+  @override
+  String get mathRuleWrong => '· 画错或超时：本题不计入，自动换一题';
+
+  @override
+  String get mathRuleNoButton => '· 纯手画判定，无按钮辅助';
+
+  @override
+  String get mathRuleBank => '· 题库 100 题随机抽题，不重复';
+
+  @override
+  String get mathWinTitle => '你赢了！';
+
+  @override
+  String get mathLoseTitle => '再接再厉！';
+
+  @override
+  String mathWinSubAi(String seconds) {
+    return '比智能对手快 ${seconds}s';
+  }
+
+  @override
+  String mathLoseSubAi(String seconds) {
+    return '智能对手快了 ${seconds}s';
+  }
+
+  @override
+  String mathWinSubAsync(String seconds) {
+    return '比 ${seconds}s 更快完成';
+  }
+
+  @override
+  String mathLoseSubAsync(String seconds) {
+    return '比目标慢 ${seconds}s';
+  }
+
+  @override
+  String get mathCompareTitle => '完成用时对比';
+
+  @override
+  String mathTimeSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String mathAccuracy(int count, int rate) {
+    return '答对 $count 题 · 正确率 $rate%';
+  }
+
+  @override
+  String get mathScoreConvert => '折算榜单成绩';
+
+  @override
+  String mathScorePoints(int score) {
+    return '$score 分';
+  }
+
+  @override
+  String get mathCanChallenge => '已可挑战榜单';
+
+  @override
+  String get mathViewLeaderboard => '查看排行榜 / 挑战 TA';
+
+  @override
+  String get mathLeaderboardTitle => '算术对决榜';
+
+  @override
+  String get mathLeaderboardSub => '选择一位玩家发起异步 PK，比谁更快';
+
+  @override
+  String get mathFastestRank => '最快用时排行';
+
+  @override
+  String get mathChallenge => '挑战 TA';
+
+  @override
+  String get mathStartMyChallenge => '开始我的挑战';
+
+  @override
+  String get mathPkHeader => '发起异步 PK';
+
+  @override
+  String mathPkGoal(String seconds) {
+    return '击败 $seconds 即可反超';
+  }
+
+  @override
+  String get mathPkGoalSub => '同一套 10 题，用时更短者获胜';
+
+  @override
+  String get mathRulesTitle => '玩法规则';
+
+  @override
+  String get mathRule1 => '1. 每题随机出左右两个四则混合算式';
+
+  @override
+  String get mathRule2 => '2. 手画 > < 判断两边大小';
+
+  @override
+  String get mathRule3 => '3. 每题限时 10 秒，答对 10 题完成';
+
+  @override
+  String get mathRule4 => '4. 题库 100 题随机抽题，用时越短越强';
+
+  @override
+  String get mathRule5 => '5. 成绩折算分数，计入总排行榜';
+
+  @override
+  String get mathAiModeNote => '也可选「智能对手竞速」实时对战';
+
+  @override
+  String get mathAiModeNoteSub => '两个模式成绩均计入同一榜单';
+
+  @override
+  String get mathStartChallenge => '开始挑战';
+
+  @override
+  String mathMyTime(String seconds) {
+    return '最快用时 $seconds';
+  }
+
+  @override
+  String get mathIncompleteAi => '智能对手先完成了 10 题，下次加油';
+
+  @override
+  String get mathIncompleteTarget => '未能在目标用时内答对 10 题';
 }
