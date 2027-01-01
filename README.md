@@ -36,7 +36,7 @@ E:\SDK\PostgreSQL\bin\pg_ctl.exe -D E:\SDK\PostgreSQL\data stop
 
 # 2. 启动后端（Java 21 + Spring Boot 微服务，端口仍为 3000）
 
-后端已拆为微服务架构：Spring Cloud Gateway（3000 统一入口）+ 5 个业务服务。前端仍只连 `http://localhost:3000`，无需改动。
+后端已拆为微服务架构：Spring Cloud Gateway（3000 统一入口）+ 5 个业务服务。前端统一连网关 3000 端口（Android 模拟器默认经 `10.0.2.2:3000` 访问，见第 4 节），API 路径不变。
 
 ```powershell
 Set-Location 'D:\WorkSpace\Flutter\chat\chat-backend-java'
@@ -97,33 +97,29 @@ ngrok http --domain=sharpener-hydrated-mammogram.ngrok-free.dev 3000
 
 # 4. 启动前端
 
-默认 `APP_BASE_URL` 为 `http://localhost:3000`（见 `lib/core/config/app_config.dart`），桌面/Web 可直接运行：
+默认后端地址由 `lib/core/config/app_config.dart` 的 `AppConfig.baseUrl` 决定，可用 `--dart-define=APP_BASE_URL=...` 覆盖：
+
+| 运行目标 | 默认 `APP_BASE_URL` | 说明 |
+| --- | --- | --- |
+| Android（模拟器） | `http://10.0.2.2:3000` | `10.0.2.2` 是模拟器访问宿主机的别名，直连宿主机 3000 端口 |
+| 桌面 / Web / iOS 模拟器 | `http://localhost:3000` | 与宿主机同机或共享 localhost |
+
+Android 模拟器直接运行即可，无需 `adb reverse` 或额外参数：
 
 ```powershell
-Set-Location 'D:\WorkSpace\Flutter\chat\chat-front'
-flutter run
+flutter run -d emulator-5554
 ```
 
-Android 模拟器/真机要用 `localhost` 访问宿主机后端时，必须先建立端口转发（`start-all.ps1` 已自动处理，手动启动时执行）：
+Android Studio 直接点 Run/Debug 也可以（默认即 `10.0.2.2`，不需要配置 Additional arguments）。
+
+如果更习惯统一走 `localhost`，仍可使用端口转发：
 
 ```powershell
 adb reverse tcp:3000 tcp:3000
 flutter run -d emulator-5554 --dart-define=APP_BASE_URL=http://localhost:3000
 ```
 
-不想用 `adb reverse` 时，模拟器可改用 `10.0.2.2`：
-
-```powershell
-flutter run -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
-```
-
-> 重要：Android Studio 的 Run/Debug 按钮不会带 `--dart-define`，App 会使用默认 `http://localhost:3000`；模拟器上若未建立 `adb reverse`，会出现后端已启动但页面一直 loading。可在运行配置的 `Additional arguments` 中加入：
->
-> ```text
-> -d emulator-5554 --dart-define=APP_BASE_URL=http://10.0.2.2:3000
-> ```
->
-> 或统一改用命令行 / 第 0 节的一键脚本。切换地址后必须热重启（`R`）或重新启动 App，`dart-define` 是编译期注入，热重载不会生效。
+> 注意：`adb reverse` 在模拟器重启或 adb 重连后失效；`script/start-all.ps1` 与 `run.ps1` 已自动建立转发并注入 `-BaseUrl`（默认 `http://localhost:3000`），用脚本启动不受影响。
 
 Android 真机请改成电脑在同一局域网的 IP，例如：
 
@@ -131,7 +127,7 @@ Android 真机请改成电脑在同一局域网的 IP，例如：
 flutter run --dart-define=APP_BASE_URL=http://192.168.1.10:3000
 ```
 
-`config.dart` 无需手改，所有地址都通过 `--dart-define=APP_BASE_URL=...` 注入。
+`APP_BASE_URL` 是编译期注入，切换地址后需重新运行（热重启 `R` 或重启 App 才会生效）；不指定时按上表取平台默认值，无需手改 `lib/core/config/app_config.dart`。
 
 # 5. 说明
 

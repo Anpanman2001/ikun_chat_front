@@ -453,7 +453,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSettings => 'Settings';
 
   @override
-  String get profileMemberBanner => 'Go Premium · Unlock HD quality';
+  String get profileMemberBanner => 'Daily check-in';
 
   @override
   String get profileEditTitle => 'Edit profile';

@@ -445,7 +445,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileSettings => '设置';
 
   @override
-  String get profileMemberBanner => '开通会员 · 解锁高清画质';
+  String get profileMemberBanner => '每日签到';
 
   @override
   String get profileEditTitle => '编辑资料';

@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMemberBanner.
   ///
   /// In zh, this message translates to:
-  /// **'开通会员 · 解锁高清画质'**
+  /// **'每日签到'**
   String get profileMemberBanner;
 
   /// No description provided for @profileEditTitle.
