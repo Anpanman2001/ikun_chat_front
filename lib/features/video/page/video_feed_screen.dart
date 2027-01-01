@@ -7,7 +7,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_icons.dart';
-import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
@@ -117,16 +116,11 @@ class _VideoFeedViewState extends State<VideoFeedView> {
     VideoFeedState state,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 12, AppSpacing.lg, 10),
       child: Row(
         children: [
           for (var i = 0; i < categories.length; i++) ...[
-            if (i > 0) SizedBox(width: AppSpacing.xl),
+            if (i > 0) const SizedBox(width: AppSpacing.xl),
             _CategoryTab(
               label: l10n.videoCategoryLabel(categories[i]),
               selected: state.category == categories[i],
@@ -141,7 +135,7 @@ class _VideoFeedViewState extends State<VideoFeedView> {
             child: InkWell(
               onTap: _toggleSearch,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xs),
+                padding: const EdgeInsets.all(2),
                 child: Icon(
                   _searchExpanded ? Icons.close : AppIcons.search,
                   size: 20,
@@ -226,16 +220,64 @@ class _VideoFeedViewState extends State<VideoFeedView> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
+                          8,
                           AppSpacing.lg,
-                          AppSpacing.lg,
-                          AppSpacing.md,
+                          6,
                         ),
-                        child: Text(
-                          l10n.videoGuessYouLike,
-                          style: context
-                              .appTypography(AppFontSet.titleSmall)
-                              .textStyle
-                              .copyWith(fontWeight: FontWeight.w700),
+                        child: SizedBox(
+                          height: 22,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.videoGuessYouLike,
+                                  style: context
+                                      .appTypography(AppFontSet.titleSmall)
+                                      .textStyle
+                                      .copyWith(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        height: 22 / 14,
+                                      ),
+                                ),
+                              ),
+                              Container(
+                                height: 18,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: context.appColor(
+                                    AppColorSet.fillPrimaryTint,
+                                  ),
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                child: Text(
+                                  l10n.videoWaterfallLabel,
+                                  style: context
+                                      .appTypography(AppFontSet.caption)
+                                      .textStyle
+                                      .copyWith(
+                                        color: context.appColor(
+                                          AppColorSet.fillPrimary,
+                                        ),
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w600,
+                                        height: 1.2,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.view_list_rounded,
+                                size: 16,
+                                color: context.appColor(
+                                  AppColorSet.textTertiary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     )
@@ -267,10 +309,13 @@ class _VideoFeedViewState extends State<VideoFeedView> {
                               Expanded(
                                 child: VideoCard(
                                   video: left,
+                                  tagLabel: rowIndex >= 1
+                                      ? l10n.videoCategoryLabel(left.category)
+                                      : null,
                                   onTap: () => _openVideo(left, videos),
                                 ),
                               ),
-                              SizedBox(width: AppSpacing.md),
+                              const SizedBox(width: AppSpacing.md),
                               Expanded(
                                 child: right == null
                                     ? const SizedBox.shrink()
@@ -280,6 +325,11 @@ class _VideoFeedViewState extends State<VideoFeedView> {
                                         ),
                                         child: VideoCard(
                                           video: right,
+                                          tagLabel: rowIndex >= 1
+                                              ? l10n.videoCategoryLabel(
+                                                  right.category,
+                                                )
+                                              : null,
                                           onTap: () =>
                                               _openVideo(right, videos),
                                         ),
@@ -313,41 +363,42 @@ class _CategoryTab extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: context
-                  .appTypography(
-                    selected ? AppFontSet.titleSmall : AppFontSet.label,
-                  )
-                  .textStyle
-                  .copyWith(
-                    color: context.appColor(
-                      selected
-                          ? AppColorSet.textPrimary
-                          : AppColorSet.textSecondary,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 26,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                label,
+                style: context
+                    .appTypography(AppFontSet.label)
+                    .textStyle
+                    .copyWith(
+                      fontSize: selected ? 16 : 13,
+                      color: context.appColor(
+                        selected
+                            ? AppColorSet.textPrimary
+                            : AppColorSet.textMuted,
+                      ),
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                      height: 1.2,
                     ),
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                  ),
-            ),
-            SizedBox(height: AppSpacing.xs / 2),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: selected ? 22 : 0,
-              height: 3,
-              decoration: BoxDecoration(
-                color: context.appColor(AppColorSet.fillPrimary),
-                borderRadius: BorderRadius.circular(
-                  context.appShape(AppShapeSet.radiusXs),
-                ),
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 3),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: selected ? 26 : 0,
+            height: 3,
+            decoration: BoxDecoration(
+              color: context.appColor(AppColorSet.fillPrimary),
+              borderRadius: BorderRadius.circular(1.5),
+            ),
+          ),
+        ],
       ),
     );
   }

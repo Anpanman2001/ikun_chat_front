@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_color_set.dart';
 import '../theme/app_font_set.dart';
 import '../theme/app_theme_scope.dart';
+import 'app_network_image.dart';
 
 /// 头像尺寸：与设计稿 SM/MD/LG 对齐。
 enum AppAvatarSize { small, medium, large }
@@ -13,6 +14,7 @@ class AppAvatar extends StatelessWidget {
     super.key,
     required this.initial,
     this.imageUrl,
+    this.fallbackAsset,
     this.size = AppAvatarSize.medium,
     this.diameter,
     this.onTap,
@@ -20,6 +22,9 @@ class AppAvatar extends StatelessWidget {
 
   final String initial;
   final String? imageUrl;
+
+  /// 网络头像为空或加载失败时的本地兜底头像资源；未传则回退首字母。
+  final String? fallbackAsset;
   final AppAvatarSize size;
 
   /// 自定义直径：不传时沿用 [AppAvatarSize] 的默认尺寸。
@@ -49,17 +54,38 @@ class AppAvatar extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       clipBehavior: Clip.antiAlias,
-      child: imageUrl != null && imageUrl!.isNotEmpty
-          ? Image.network(
-              imageUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _initial(context, fontSet),
-            )
-          : _initial(context, fontSet),
+      child: _buildContent(context, fontSet),
     );
 
     if (onTap == null) return avatar;
     return GestureDetector(onTap: onTap, child: avatar);
+  }
+
+  Widget _buildContent(BuildContext context, AppFontSet fontSet) {
+    final url = imageUrl?.trim() ?? '';
+    final asset = fallbackAsset;
+    if (asset != null && asset.isNotEmpty) {
+      if (url.isEmpty) {
+        return Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _initial(context, fontSet),
+        );
+      }
+      return AppNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        fallbackAsset: asset,
+      );
+    }
+    if (url.isNotEmpty) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _initial(context, fontSet),
+      );
+    }
+    return _initial(context, fontSet);
   }
 
   Widget _initial(BuildContext context, AppFontSet fontSet) {

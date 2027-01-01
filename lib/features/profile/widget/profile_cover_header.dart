@@ -4,14 +4,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
 import '../../../uikit/theme/app_icons.dart';
-import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_avatar.dart';
 import '../../../uikit/widgets/app_network_image.dart';
 import '../../../utils/app_assets.dart';
 
-/// 我的页 P7 视觉封面：风景大图 + 压边白边大头像 + 昵称/ID/排名徽章。
+/// 我的页 P7-4 封面：200 高封面、90 白边头像压边(y=154)、昵称+浅紫等级胶囊(y=198)、NO.编号与签名。
 class ProfileCoverHeader extends StatelessWidget {
   const ProfileCoverHeader({
     super.key,
@@ -36,16 +35,14 @@ class ProfileCoverHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final topInset = MediaQuery.paddingOf(context).top;
     final name = userName;
-    final totalHeight = _Constants.coverHeight + _Constants.avatarBottomSpace;
+    final serial = userId.isEmpty ? '000000' : userId.padLeft(6, '0');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: totalHeight,
+          height: 244,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -53,18 +50,14 @@ class ProfileCoverHeader extends StatelessWidget {
                 top: 0,
                 left: 0,
                 right: 0,
-                height: _Constants.coverHeight,
-                child: _buildCover(context, topInset),
+                height: 200,
+                child: _buildCover(context),
               ),
+              Positioned(left: 14, top: 154, child: _buildAvatar(context)),
               Positioned(
-                left: AppSpacing.lg,
-                top: _Constants.coverHeight - _Constants.avatarOverhang,
-                child: _buildAvatar(context),
-              ),
-              Positioned(
-                left: _Constants.infoLeft,
+                left: 114,
                 right: AppSpacing.lg,
-                top: _Constants.coverHeight - AppSpacing.xs,
+                top: 198,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -79,23 +72,32 @@ class ProfileCoverHeader extends StatelessWidget {
                             style: context
                                 .appTypography(AppFontSet.title)
                                 .textStyle
-                                .copyWith(fontWeight: FontWeight.w700),
+                                .copyWith(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  height: 28 / 20,
+                                  color: context.appColor(
+                                    AppColorSet.textPrimary,
+                                  ),
+                                ),
                           ),
                         ),
-                        SizedBox(width: AppSpacing.sm),
-                        _RankPill(rank: rank),
+                        const SizedBox(width: AppSpacing.sm),
+                        _RankPill(level: rank),
                       ],
                     ),
-                    SizedBox(height: AppSpacing.xs / 2),
+                    const SizedBox(height: 2),
                     Text(
-                      l10n.profileEditUserId(userId),
+                      'NO.$serial',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context
-                          .appTypography(AppFontSet.caption)
+                          .appTypography(AppFontSet.bodySmall)
                           .textStyle
                           .copyWith(
                             color: context.appColor(AppColorSet.textTertiary),
+                            fontSize: 11,
+                            height: 16 / 11,
                           ),
                     ),
                   ],
@@ -107,9 +109,9 @@ class ProfileCoverHeader extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
-            AppSpacing.xs,
+            6,
             AppSpacing.lg,
-            AppSpacing.sm,
+            0,
           ),
           child: Text(
             signature,
@@ -118,38 +120,39 @@ class ProfileCoverHeader extends StatelessWidget {
             style: context
                 .appTypography(AppFontSet.bodySmall)
                 .textStyle
-                .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                .copyWith(
+                  color: context.appColor(AppColorSet.textMuted),
+                  fontSize: 11.5,
+                  height: 18 / 11.5,
+                ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildCover(BuildContext context, double topInset) {
+  Widget _buildCover(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
     return Stack(
       fit: StackFit.expand,
       children: [
         Image.asset(AppAssets.profileCover, fit: BoxFit.cover),
-        Positioned(
+        const Positioned(
           top: 0,
           left: 0,
           right: 0,
-          height: topInset + 72,
-          child: const AppImageScrim(topAlpha: 0.34, bottomAlpha: 0, radius: 0),
+          height: 72,
+          child: AppImageScrim(topAlpha: 0.36, bottomAlpha: 0, radius: 0),
         ),
-        Positioned(
+        const Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          height: 64,
-          child: AppImageScrim(
-            topAlpha: 0,
-            bottomAlpha: 0.22,
-            radius: context.appShape(AppShapeSet.radiusXs),
-          ),
+          height: 100,
+          child: AppImageScrim(topAlpha: 0, bottomAlpha: 0.28, radius: 0),
         ),
         Positioned(
-          top: topInset + AppSpacing.sm,
+          top: topInset + 12,
           right: AppSpacing.lg,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -160,30 +163,31 @@ class ProfileCoverHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      AppIcons.edit,
-                      size: 14,
+                      Icons.edit_outlined,
+                      size: 12,
                       color: context.appColor(AppColorSet.textOnPrimary),
                     ),
-                    SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: AppSpacing.xs),
                     Text(
                       AppLocalizations.of(context).profileEditTitle,
                       style: context
-                          .appTypography(AppFontSet.labelSmall)
+                          .appTypography(AppFontSet.caption)
                           .textStyle
                           .copyWith(
                             color: context.appColor(AppColorSet.textOnPrimary),
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.sm),
               _GlassAction(
                 onTap: onOpenSettings,
                 circle: true,
                 child: Icon(
-                  AppIcons.settings,
+                  Icons.settings_outlined,
                   size: 18,
                   color: context.appColor(AppColorSet.textOnPrimary),
                 ),
@@ -198,22 +202,18 @@ class ProfileCoverHeader extends StatelessWidget {
   Widget _buildAvatar(BuildContext context) {
     final initial = userName.isNotEmpty ? userName.substring(0, 1) : '?';
     return Container(
-      padding: const EdgeInsets.all(_Constants.avatarRingWidth),
+      width: 90,
+      height: 90,
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: context.appColor(AppColorSet.surface),
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: context.appColor(AppColorSet.shadow),
-            blurRadius: AppSpacing.md,
-            offset: const Offset(0, AppSpacing.xs),
-          ),
-        ],
       ),
       child: AppAvatar(
         initial: initial,
         imageUrl: avatarUrl,
-        diameter: _Constants.avatarInnerDiameter,
+        fallbackAsset: AppAssets.meAvatar,
+        diameter: 82,
         onTap: onEditAvatar,
       ),
     );
@@ -221,35 +221,38 @@ class ProfileCoverHeader extends StatelessWidget {
 }
 
 class _RankPill extends StatelessWidget {
-  const _RankPill({required this.rank});
+  const _RankPill({required this.level});
 
-  final int rank;
+  final int level;
 
   @override
   Widget build(BuildContext context) {
     final primary = context.appColor(AppColorSet.fillPrimary);
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs / 2,
-      ),
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: context.appColor(AppColorSet.fillPrimarySubtle),
-        borderRadius: BorderRadius.circular(
-          context.appShape(AppShapeSet.radiusPill),
-        ),
+        color: context.appColor(AppColorSet.fillPrimaryTint),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(AppIcons.vip, size: 13, color: primary),
-          SizedBox(width: AppSpacing.xs),
+          Icon(AppIcons.vip, size: 12, color: primary),
+          const SizedBox(width: 3),
           Text(
-            AppLocalizations.of(context).profileRank(rank),
+            AppLocalizations.of(context).profileLevelBadge('$level'),
+            maxLines: 1,
             style: context
                 .appTypography(AppFontSet.caption)
                 .textStyle
-                .copyWith(color: primary, fontWeight: FontWeight.w700),
+                .copyWith(
+                  color: primary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
           ),
         ],
       ),
@@ -271,15 +274,13 @@ class _GlassAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: context.appColor(AppColorSet.textPrimary).withValues(alpha: 0.38),
-      borderRadius: BorderRadius.circular(
-        context.appShape(AppShapeSet.radiusPill),
-      ),
+      color: context.appColor(AppColorSet.textPrimary).withValues(alpha: 0.36),
+      borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: 32,
+          height: 28,
           width: circle ? 32 : null,
           padding: circle
               ? EdgeInsets.zero
@@ -290,13 +291,4 @@ class _GlassAction extends StatelessWidget {
       ),
     );
   }
-}
-
-abstract class _Constants {
-  static const double coverHeight = 196;
-  static const double avatarOverhang = 44;
-  static const double avatarRingWidth = 4;
-  static const double avatarInnerDiameter = 82;
-  static const double avatarBottomSpace = 50;
-  static const double infoLeft = 116;
 }

@@ -69,6 +69,19 @@ abstract final class AppPalette {
   static const Color gameNightCard = Color(0xFF221B3D);
   static const Color pink500 = Color(0xFFEC4899);
   static const Color teal600 = Color(0xFF0D9488);
+  static const Color brandMid = Color(0xFF8B5CF6);
+  static const Color pink400 = Color(0xFFF472B6);
+  static const Color teal400 = Color(0xFF2DD4BF);
+  static const Color amber400 = Color(0xFFFBBF24);
+  static const Color orange400 = Color(0xFFFB923C);
+  static const Color orange500 = Color(0xFFF97316);
+  static const Color yellowPale = Color(0xFFFFE08A);
+  static const Color brownDeep = Color(0xFF7C2D12);
+  static const Color onlineGreen = Color(0xFF22C55E);
+  static const Color likeRose = Color(0xFFFF5C7C);
+  static const Color gameNightBar = Color(0xFF1A1530);
+  static const Color gameNightLine = Color(0xFF2D2550);
+  static const Color gameTabMuted = Color(0xFF8B84A8);
   static const Color transparent = Color(0x00000000);
 
   // ---------- Alpha 叠加 ----------

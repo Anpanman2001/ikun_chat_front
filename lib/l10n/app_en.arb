@@ -97,7 +97,7 @@
   "chatFilterUnread": "Unread",
   "chatFilterGroup": "Groups",
   "chatNoSessions": "No chats yet",
-  "chatSearchHint": "Search chats or messages",
+  "chatSearchHint": "Search friends, groups or topics",
   "chatSearchNoResults": "No matching chats",
   "chatSessionsFailed": "Failed to load sessions: {error}",
   "@chatSessionsFailed": {
@@ -266,7 +266,7 @@
   },
   "profileEditShort": "Edit",
   "profileUserId": "ID: 10086",
-  "profileSignature": "Loves games and good food",
+  "profileSignature": "Keep loving, keep exploring",
   "profileFollowers": "Following",
   "profileFans": "Fans",
   "profileLikes": "Likes",
@@ -804,7 +804,7 @@
     }
   },
   "chatHomeSubtitle": "Who would you like to chat with today?",
-  "chatFeaturedGroupsTitle": "Featured group chats",
+  "chatFeaturedGroupsTitle": "Discover groups",
   "chatRecentChatsTitle": "Recent chats",
   "gameHeroTag": "Popular games",
   "gameFilterAll": "All",
@@ -812,10 +812,91 @@
   "gameFilterCasual": "Casual",
   "gamePopularModesTitle": "Popular modes",
   "gameRankShortAction": "Ranks",
-  "videoFeaturedTag": "Featured",
+  "videoFeaturedTag": "Featured · Music live",
   "videoGuessYouLike": "You may like",
   "profileCheckInTitle": "Check in for coin rewards",
-  "profileCheckInSubtitle": "Daily check-in and scratch card rewards await",
+  "profileCheckInSubtitle": "+10 coins today · Keep checking in for perks",
   "profileCheckInAction": "Check in",
-  "chatDirectTag": "Friend"
+  "chatDirectTag": "Friend",
+  "chatViewAllAction": "All",
+  "chatStoryMyStatus": "My status",
+  "chatInterestTribe": "Interest",
+  "chatHotChattingLabel": "{count} chatting",
+  "@chatHotChattingLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chatFeaturedDemoTitle": "Music Festival Live · Rock & Romance",
+  "chatFeaturedDemoSubtitle": "Live room at 20:00 tonight · 126 online",
+  "chatHotNowTitle": "Happening now",
+  "chatSwitchBatchAction": "Refresh",
+  "gameSeasonStatusTag": "S8 Season live",
+  "gameWeeklyTopTag": "Weekly #1",
+  "gameHeroShowcaseTitle": "Neon Arcade: Showdown",
+  "gameHeroShowcaseSub": "Mass online battles · Team up with friends",
+  "gameBenefitDailyText": "Daily first-win coins",
+  "gameBoostStatusText": "Boost active",
+  "gameClaimBenefitAction": "Claim",
+  "gameHotGamesTitle": "Hot games",
+  "gameRankShortLink": "Ranks",
+  "gameTagHot": "Hot",
+  "gameTagNew": "New",
+  "gameFilterRole": "RPG",
+  "gameMoreAction": "More",
+  "gameMiniWhackTitle": "Crazy Whack",
+  "gameMiniWhackSub": "Win up to 50 coins",
+  "gameMiniMathTitle": "Math Showdown",
+  "gameMiniMathSub": "Live PK with friends",
+  "gameSeasonRankTitle": "Peak season · Climb the ranks",
+  "profileLevelBadge": "Lv.{level} Shine",
+  "@profileLevelBadge": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDailyBenefitTag": "Daily perks",
+  "profileWalletLabel": "Wallet",
+  "profileMedalWallLabel": "Medals",
+  "profileCreatorLabel": "Creator hub",
+  "profileGameStatsLabel": "Game stats",
+  "profileLitBadges": "{count} badges unlocked",
+  "@profileLitBadges": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeUnlockSub": "Collect badges to unlock exclusive outfits",
+  "videoPlaysSuffix": "· {count} plays",
+  "@videoPlaysSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "videoWaterfallLabel": "Waterfall",
+  "chatMiniTagEsports": "Esports",
+  "chatMiniTagWeekend": "Weekend",
+  "chatMiniTagTravel": "Getaway",
+  "chatMiniTitleEsports": "Canyon Squad",
+  "chatMiniSubEsports": "32 teaming up",
+  "chatMiniTitleCoffee": "Coffee Explorers",
+  "chatMiniSubCoffee": "86 new messages",
+  "chatMiniTitleTravel": "Weekend Hikers",
+  "chatMiniSubTravel": "56 looking for buddies",
+  "gameMiniRoleTitle": "Star Expedition",
+  "gameMiniRoleSub": "Co-op raid challenge",
+  "chatStoryDemoName1": "Xia · Online",
+  "chatStoryDemoName2": "Ajie",
+  "chatStoryDemoName3": "Leo",
+  "chatStoryDemoName4": "Momo",
+  "gameSearchHint": "Search modes",
+  "chatSayHiFallback": "Say hi to start chatting"
 }

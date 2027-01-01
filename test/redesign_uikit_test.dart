@@ -56,7 +56,7 @@ void main() {
             .first,
       );
       final decoration = container.decoration! as BoxDecoration;
-      expect(decoration.color, light.color(AppColorSet.gameCardSurface));
+      expect(decoration.color, light.color(AppColorSet.gameTabSurface));
 
       await tester.tap(find.text('聊天'));
       expect(tapped, 0);

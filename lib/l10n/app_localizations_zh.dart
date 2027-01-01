@@ -224,7 +224,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatNoSessions => '暂无会话';
 
   @override
-  String get chatSearchHint => '搜索会话或消息';
+  String get chatSearchHint => '搜索好友、群聊或兴趣话题';
 
   @override
   String get chatSearchNoResults => '没有匹配的会话';
@@ -418,7 +418,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileUserId => 'ID: 10086';
 
   @override
-  String get profileSignature => '热爱游戏与美食的日常';
+  String get profileSignature => '保持热爱，奔赴山海';
 
   @override
   String get profileFollowers => '关注';
@@ -1264,7 +1264,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatHomeSubtitle => '今天想和谁聊聊？';
 
   @override
-  String get chatFeaturedGroupsTitle => '精选群聊圈子';
+  String get chatFeaturedGroupsTitle => '发现同好圈子';
 
   @override
   String get chatRecentChatsTitle => '最近会话';
@@ -1276,7 +1276,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gameFilterAll => '全部';
 
   @override
-  String get gameFilterDuel => '竞技对决';
+  String get gameFilterDuel => '竞技对战';
 
   @override
   String get gameFilterCasual => '休闲益智';
@@ -1288,7 +1288,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gameRankShortAction => '去冲榜';
 
   @override
-  String get videoFeaturedTag => '精选';
+  String get videoFeaturedTag => '精选 · 音乐现场';
 
   @override
   String get videoGuessYouLike => '猜你喜欢';
@@ -1297,11 +1297,178 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileCheckInTitle => '签到领金币，连签赢好礼';
 
   @override
-  String get profileCheckInSubtitle => '每日签到与刮奖，好礼等你解锁';
+  String get profileCheckInSubtitle => '今日签到 +10 金币 · 连续签到赢好礼';
 
   @override
   String get profileCheckInAction => '去签到';
 
   @override
   String get chatDirectTag => '好友';
+
+  @override
+  String get chatViewAllAction => '全部';
+
+  @override
+  String get chatStoryMyStatus => '我的状态';
+
+  @override
+  String get chatInterestTribe => '兴趣部落';
+
+  @override
+  String chatHotChattingLabel(String count) {
+    return '$count 人热聊中';
+  }
+
+  @override
+  String get chatFeaturedDemoTitle => '音乐节现场 · 摇滚与浪漫';
+
+  @override
+  String get chatFeaturedDemoSubtitle => '今晚 20:00 线上听歌房 · 126 人在线';
+
+  @override
+  String get chatHotNowTitle => '正在热聊';
+
+  @override
+  String get chatSwitchBatchAction => '换一批';
+
+  @override
+  String get gameSeasonStatusTag => 'S8 赛季进行中';
+
+  @override
+  String get gameWeeklyTopTag => '本周热度 TOP 1';
+
+  @override
+  String get gameHeroShowcaseTitle => '霓虹街机：极限对决';
+
+  @override
+  String get gameHeroShowcaseSub => '万人同服竞技 · 好友组队开黑';
+
+  @override
+  String get gameBenefitDailyText => '每日首胜送金币';
+
+  @override
+  String get gameBoostStatusText => '加速已开启';
+
+  @override
+  String get gameClaimBenefitAction => '领福利';
+
+  @override
+  String get gameHotGamesTitle => '热门游戏';
+
+  @override
+  String get gameRankShortLink => '排行榜';
+
+  @override
+  String get gameTagHot => '热门';
+
+  @override
+  String get gameTagNew => '新品';
+
+  @override
+  String get gameFilterRole => '角色扮演';
+
+  @override
+  String get gameMoreAction => '更多';
+
+  @override
+  String get gameMiniWhackTitle => '疯狂打地鼠';
+
+  @override
+  String get gameMiniWhackSub => '最高赢 50 金币';
+
+  @override
+  String get gameMiniMathTitle => '算术大对决';
+
+  @override
+  String get gameMiniMathSub => '好友实时 PK';
+
+  @override
+  String get gameSeasonRankTitle => '巅峰赛季 · 冲击荣耀榜';
+
+  @override
+  String profileLevelBadge(String level) {
+    return 'Lv.$level 闪耀';
+  }
+
+  @override
+  String get profileDailyBenefitTag => '每日福利';
+
+  @override
+  String get profileWalletLabel => '我的钱包';
+
+  @override
+  String get profileMedalWallLabel => '勋章墙';
+
+  @override
+  String get profileCreatorLabel => '创作中心';
+
+  @override
+  String get profileGameStatsLabel => '游戏战绩';
+
+  @override
+  String profileLitBadges(String count) {
+    return '已点亮 $count 枚成就徽章';
+  }
+
+  @override
+  String get profileBadgeUnlockSub => '集齐徽章解锁专属装扮';
+
+  @override
+  String videoPlaysSuffix(String count) {
+    return '· $count 次播放';
+  }
+
+  @override
+  String get videoWaterfallLabel => '瀑布流';
+
+  @override
+  String get chatMiniTagEsports => '电竞开黑';
+
+  @override
+  String get chatMiniTagWeekend => '周末生活';
+
+  @override
+  String get chatMiniTagTravel => '周边出行';
+
+  @override
+  String get chatMiniTitleEsports => '峡谷开黑小分队';
+
+  @override
+  String get chatMiniSubEsports => '32 人组队中';
+
+  @override
+  String get chatMiniTitleCoffee => '咖啡探店搭子群';
+
+  @override
+  String get chatMiniSubCoffee => '86 条新消息';
+
+  @override
+  String get chatMiniTitleTravel => '周边徒步小分队';
+
+  @override
+  String get chatMiniSubTravel => '56 人想找搭子';
+
+  @override
+  String get gameMiniRoleTitle => '星际远征';
+
+  @override
+  String get gameMiniRoleSub => '组队副本挑战';
+
+  @override
+  String get chatStoryDemoName1 => '小夏 · 在线';
+
+  @override
+  String get chatStoryDemoName2 => '阿杰';
+
+  @override
+  String get chatStoryDemoName3 => 'Leo';
+
+  @override
+  String get chatStoryDemoName4 => 'Momo';
+
+  @override
+  String get gameSearchHint => '搜索玩法';
+
+  @override
+  String get chatSayHiFallback => '打个招呼，开启新对话吧';
 }

@@ -35,9 +35,14 @@ class ShellNavigation extends StatelessWidget {
     return AppTabBar(
       index: data.index,
       dark: data.dark,
-      items: data.items
-          .map((item) => AppTabItem(icon: item.icon, label: item.label))
-          .toList(),
+      items: [
+        for (var i = 0; i < data.items.length; i++)
+          AppTabItem(
+            icon: data.items[i].icon,
+            label: data.items[i].label,
+            showDot: i == 0,
+          ),
+      ],
       onTap: onChange,
     );
   }

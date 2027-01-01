@@ -33,11 +33,13 @@ class AppLightTheme implements AppThemeProviding {
     AppColorSet.textPrimary => AppPalette.neutral900,
     AppColorSet.textSecondary => AppPalette.neutral600,
     AppColorSet.textTertiary => AppPalette.neutral400,
+    AppColorSet.textMuted => AppPalette.neutral500,
     AppColorSet.textOnPrimary => AppPalette.neutral0,
     AppColorSet.textInverse => AppPalette.neutral0,
 
     AppColorSet.fillPrimary => AppPalette.brand500,
     AppColorSet.fillPrimarySubtle => AppPalette.brand50,
+    AppColorSet.fillPrimaryTint => AppPalette.brand100,
     AppColorSet.fillPrimaryStrong => AppPalette.brand700,
     AppColorSet.fillNeutral => AppPalette.neutral100,
 
@@ -73,6 +75,19 @@ class AppLightTheme implements AppThemeProviding {
     AppColorSet.accentPink => AppPalette.pink500,
     AppColorSet.accentTeal => AppPalette.teal600,
     AppColorSet.warningSoft => AppPalette.warning300,
+    AppColorSet.accentPurpleMid => AppPalette.brandMid,
+    AppColorSet.accentPinkSoft => AppPalette.pink400,
+    AppColorSet.accentTealSoft => AppPalette.teal400,
+    AppColorSet.accentAmber => AppPalette.amber400,
+    AppColorSet.accentOrange => AppPalette.orange500,
+    AppColorSet.accentOrangeSoft => AppPalette.orange400,
+    AppColorSet.warningPale => AppPalette.yellowPale,
+    AppColorSet.textOnWarning => AppPalette.brownDeep,
+    AppColorSet.onlineDot => AppPalette.onlineGreen,
+    AppColorSet.likeRose => AppPalette.likeRose,
+    AppColorSet.gameTabSurface => AppPalette.gameNightBar,
+    AppColorSet.gameTabBorder => AppPalette.gameNightLine,
+    AppColorSet.gameTabInactive => AppPalette.gameTabMuted,
   };
 
   @override
@@ -164,11 +179,13 @@ class AppDarkTheme implements AppThemeProviding {
     AppColorSet.textPrimary => AppPalette.neutral50,
     AppColorSet.textSecondary => AppPalette.neutral300,
     AppColorSet.textTertiary => AppPalette.neutral500,
+    AppColorSet.textMuted => AppPalette.neutral400,
     AppColorSet.textOnPrimary => AppPalette.neutral0,
     AppColorSet.textInverse => AppPalette.neutral900,
 
     AppColorSet.fillPrimary => AppPalette.brand400,
     AppColorSet.fillPrimarySubtle => AppPalette.brand900,
+    AppColorSet.fillPrimaryTint => AppPalette.brand800,
     AppColorSet.fillPrimaryStrong => AppPalette.brand300,
     AppColorSet.fillNeutral => AppPalette.neutral800,
 
@@ -204,6 +221,19 @@ class AppDarkTheme implements AppThemeProviding {
     AppColorSet.accentPink => AppPalette.pink500,
     AppColorSet.accentTeal => AppPalette.teal600,
     AppColorSet.warningSoft => AppPalette.warning300,
+    AppColorSet.accentPurpleMid => AppPalette.brandMid,
+    AppColorSet.accentPinkSoft => AppPalette.pink400,
+    AppColorSet.accentTealSoft => AppPalette.teal400,
+    AppColorSet.accentAmber => AppPalette.amber400,
+    AppColorSet.accentOrange => AppPalette.orange500,
+    AppColorSet.accentOrangeSoft => AppPalette.orange400,
+    AppColorSet.warningPale => AppPalette.yellowPale,
+    AppColorSet.textOnWarning => AppPalette.brownDeep,
+    AppColorSet.onlineDot => AppPalette.onlineGreen,
+    AppColorSet.likeRose => AppPalette.likeRose,
+    AppColorSet.gameTabSurface => AppPalette.gameNightBar,
+    AppColorSet.gameTabBorder => AppPalette.gameNightLine,
+    AppColorSet.gameTabInactive => AppPalette.gameTabMuted,
   };
 
   @override

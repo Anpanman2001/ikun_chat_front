@@ -21,12 +21,14 @@ enum AppColorSet {
   textPrimary,
   textSecondary,
   textTertiary,
+  textMuted,
   textOnPrimary,
   textInverse,
 
   // 填充 / 品牌
   fillPrimary,
   fillPrimarySubtle,
+  fillPrimaryTint,
   fillPrimaryStrong,
   fillNeutral,
 
@@ -67,4 +69,17 @@ enum AppColorSet {
   accentPink,
   accentTeal,
   warningSoft,
+  accentPurpleMid,
+  accentPinkSoft,
+  accentTealSoft,
+  accentAmber,
+  accentOrange,
+  accentOrangeSoft,
+  warningPale,
+  textOnWarning,
+  onlineDot,
+  likeRose,
+  gameTabSurface,
+  gameTabBorder,
+  gameTabInactive,
 }

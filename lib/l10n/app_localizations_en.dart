@@ -232,7 +232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNoSessions => 'No chats yet';
 
   @override
-  String get chatSearchHint => 'Search chats or messages';
+  String get chatSearchHint => 'Search friends, groups or topics';
 
   @override
   String get chatSearchNoResults => 'No matching chats';
@@ -426,7 +426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileUserId => 'ID: 10086';
 
   @override
-  String get profileSignature => 'Loves games and good food';
+  String get profileSignature => 'Keep loving, keep exploring';
 
   @override
   String get profileFollowers => 'Following';
@@ -1282,7 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatHomeSubtitle => 'Who would you like to chat with today?';
 
   @override
-  String get chatFeaturedGroupsTitle => 'Featured group chats';
+  String get chatFeaturedGroupsTitle => 'Discover groups';
 
   @override
   String get chatRecentChatsTitle => 'Recent chats';
@@ -1306,7 +1306,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameRankShortAction => 'Ranks';
 
   @override
-  String get videoFeaturedTag => 'Featured';
+  String get videoFeaturedTag => 'Featured · Music live';
 
   @override
   String get videoGuessYouLike => 'You may like';
@@ -1316,11 +1316,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileCheckInSubtitle =>
-      'Daily check-in and scratch card rewards await';
+      '+10 coins today · Keep checking in for perks';
 
   @override
   String get profileCheckInAction => 'Check in';
 
   @override
   String get chatDirectTag => 'Friend';
+
+  @override
+  String get chatViewAllAction => 'All';
+
+  @override
+  String get chatStoryMyStatus => 'My status';
+
+  @override
+  String get chatInterestTribe => 'Interest';
+
+  @override
+  String chatHotChattingLabel(String count) {
+    return '$count chatting';
+  }
+
+  @override
+  String get chatFeaturedDemoTitle => 'Music Festival Live · Rock & Romance';
+
+  @override
+  String get chatFeaturedDemoSubtitle =>
+      'Live room at 20:00 tonight · 126 online';
+
+  @override
+  String get chatHotNowTitle => 'Happening now';
+
+  @override
+  String get chatSwitchBatchAction => 'Refresh';
+
+  @override
+  String get gameSeasonStatusTag => 'S8 Season live';
+
+  @override
+  String get gameWeeklyTopTag => 'Weekly #1';
+
+  @override
+  String get gameHeroShowcaseTitle => 'Neon Arcade: Showdown';
+
+  @override
+  String get gameHeroShowcaseSub =>
+      'Mass online battles · Team up with friends';
+
+  @override
+  String get gameBenefitDailyText => 'Daily first-win coins';
+
+  @override
+  String get gameBoostStatusText => 'Boost active';
+
+  @override
+  String get gameClaimBenefitAction => 'Claim';
+
+  @override
+  String get gameHotGamesTitle => 'Hot games';
+
+  @override
+  String get gameRankShortLink => 'Ranks';
+
+  @override
+  String get gameTagHot => 'Hot';
+
+  @override
+  String get gameTagNew => 'New';
+
+  @override
+  String get gameFilterRole => 'RPG';
+
+  @override
+  String get gameMoreAction => 'More';
+
+  @override
+  String get gameMiniWhackTitle => 'Crazy Whack';
+
+  @override
+  String get gameMiniWhackSub => 'Win up to 50 coins';
+
+  @override
+  String get gameMiniMathTitle => 'Math Showdown';
+
+  @override
+  String get gameMiniMathSub => 'Live PK with friends';
+
+  @override
+  String get gameSeasonRankTitle => 'Peak season · Climb the ranks';
+
+  @override
+  String profileLevelBadge(String level) {
+    return 'Lv.$level Shine';
+  }
+
+  @override
+  String get profileDailyBenefitTag => 'Daily perks';
+
+  @override
+  String get profileWalletLabel => 'Wallet';
+
+  @override
+  String get profileMedalWallLabel => 'Medals';
+
+  @override
+  String get profileCreatorLabel => 'Creator hub';
+
+  @override
+  String get profileGameStatsLabel => 'Game stats';
+
+  @override
+  String profileLitBadges(String count) {
+    return '$count badges unlocked';
+  }
+
+  @override
+  String get profileBadgeUnlockSub =>
+      'Collect badges to unlock exclusive outfits';
+
+  @override
+  String videoPlaysSuffix(String count) {
+    return '· $count plays';
+  }
+
+  @override
+  String get videoWaterfallLabel => 'Waterfall';
+
+  @override
+  String get chatMiniTagEsports => 'Esports';
+
+  @override
+  String get chatMiniTagWeekend => 'Weekend';
+
+  @override
+  String get chatMiniTagTravel => 'Getaway';
+
+  @override
+  String get chatMiniTitleEsports => 'Canyon Squad';
+
+  @override
+  String get chatMiniSubEsports => '32 teaming up';
+
+  @override
+  String get chatMiniTitleCoffee => 'Coffee Explorers';
+
+  @override
+  String get chatMiniSubCoffee => '86 new messages';
+
+  @override
+  String get chatMiniTitleTravel => 'Weekend Hikers';
+
+  @override
+  String get chatMiniSubTravel => '56 looking for buddies';
+
+  @override
+  String get gameMiniRoleTitle => 'Star Expedition';
+
+  @override
+  String get gameMiniRoleSub => 'Co-op raid challenge';
+
+  @override
+  String get chatStoryDemoName1 => 'Xia · Online';
+
+  @override
+  String get chatStoryDemoName2 => 'Ajie';
+
+  @override
+  String get chatStoryDemoName3 => 'Leo';
+
+  @override
+  String get chatStoryDemoName4 => 'Momo';
+
+  @override
+  String get gameSearchHint => 'Search modes';
+
+  @override
+  String get chatSayHiFallback => 'Say hi to start chatting';
 }

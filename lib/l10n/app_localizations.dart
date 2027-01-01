@@ -515,7 +515,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatSearchHint.
   ///
   /// In zh, this message translates to:
-  /// **'搜索会话或消息'**
+  /// **'搜索好友、群聊或兴趣话题'**
   String get chatSearchHint;
 
   /// No description provided for @chatSearchNoResults.
@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSignature.
   ///
   /// In zh, this message translates to:
-  /// **'热爱游戏与美食的日常'**
+  /// **'保持热爱，奔赴山海'**
   String get profileSignature;
 
   /// No description provided for @profileFollowers.
@@ -2369,7 +2369,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatFeaturedGroupsTitle.
   ///
   /// In zh, this message translates to:
-  /// **'精选群聊圈子'**
+  /// **'发现同好圈子'**
   String get chatFeaturedGroupsTitle;
 
   /// No description provided for @chatRecentChatsTitle.
@@ -2393,7 +2393,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameFilterDuel.
   ///
   /// In zh, this message translates to:
-  /// **'竞技对决'**
+  /// **'竞技对战'**
   String get gameFilterDuel;
 
   /// No description provided for @gameFilterCasual.
@@ -2417,7 +2417,7 @@ abstract class AppLocalizations {
   /// No description provided for @videoFeaturedTag.
   ///
   /// In zh, this message translates to:
-  /// **'精选'**
+  /// **'精选 · 音乐现场'**
   String get videoFeaturedTag;
 
   /// No description provided for @videoGuessYouLike.
@@ -2435,7 +2435,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileCheckInSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'每日签到与刮奖，好礼等你解锁'**
+  /// **'今日签到 +10 金币 · 连续签到赢好礼'**
   String get profileCheckInSubtitle;
 
   /// No description provided for @profileCheckInAction.
@@ -2449,6 +2449,324 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'好友'**
   String get chatDirectTag;
+
+  /// No description provided for @chatViewAllAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get chatViewAllAction;
+
+  /// No description provided for @chatStoryMyStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的状态'**
+  String get chatStoryMyStatus;
+
+  /// No description provided for @chatInterestTribe.
+  ///
+  /// In zh, this message translates to:
+  /// **'兴趣部落'**
+  String get chatInterestTribe;
+
+  /// No description provided for @chatHotChattingLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 人热聊中'**
+  String chatHotChattingLabel(String count);
+
+  /// No description provided for @chatFeaturedDemoTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'音乐节现场 · 摇滚与浪漫'**
+  String get chatFeaturedDemoTitle;
+
+  /// No description provided for @chatFeaturedDemoSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'今晚 20:00 线上听歌房 · 126 人在线'**
+  String get chatFeaturedDemoSubtitle;
+
+  /// No description provided for @chatHotNowTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在热聊'**
+  String get chatHotNowTitle;
+
+  /// No description provided for @chatSwitchBatchAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'换一批'**
+  String get chatSwitchBatchAction;
+
+  /// No description provided for @gameSeasonStatusTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'S8 赛季进行中'**
+  String get gameSeasonStatusTag;
+
+  /// No description provided for @gameWeeklyTopTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'本周热度 TOP 1'**
+  String get gameWeeklyTopTag;
+
+  /// No description provided for @gameHeroShowcaseTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'霓虹街机：极限对决'**
+  String get gameHeroShowcaseTitle;
+
+  /// No description provided for @gameHeroShowcaseSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'万人同服竞技 · 好友组队开黑'**
+  String get gameHeroShowcaseSub;
+
+  /// No description provided for @gameBenefitDailyText.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日首胜送金币'**
+  String get gameBenefitDailyText;
+
+  /// No description provided for @gameBoostStatusText.
+  ///
+  /// In zh, this message translates to:
+  /// **'加速已开启'**
+  String get gameBoostStatusText;
+
+  /// No description provided for @gameClaimBenefitAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'领福利'**
+  String get gameClaimBenefitAction;
+
+  /// No description provided for @gameHotGamesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门游戏'**
+  String get gameHotGamesTitle;
+
+  /// No description provided for @gameRankShortLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'排行榜'**
+  String get gameRankShortLink;
+
+  /// No description provided for @gameTagHot.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门'**
+  String get gameTagHot;
+
+  /// No description provided for @gameTagNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'新品'**
+  String get gameTagNew;
+
+  /// No description provided for @gameFilterRole.
+  ///
+  /// In zh, this message translates to:
+  /// **'角色扮演'**
+  String get gameFilterRole;
+
+  /// No description provided for @gameMoreAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多'**
+  String get gameMoreAction;
+
+  /// No description provided for @gameMiniWhackTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'疯狂打地鼠'**
+  String get gameMiniWhackTitle;
+
+  /// No description provided for @gameMiniWhackSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'最高赢 50 金币'**
+  String get gameMiniWhackSub;
+
+  /// No description provided for @gameMiniMathTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'算术大对决'**
+  String get gameMiniMathTitle;
+
+  /// No description provided for @gameMiniMathSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'好友实时 PK'**
+  String get gameMiniMathSub;
+
+  /// No description provided for @gameSeasonRankTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'巅峰赛季 · 冲击荣耀榜'**
+  String get gameSeasonRankTitle;
+
+  /// No description provided for @profileLevelBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'Lv.{level} 闪耀'**
+  String profileLevelBadge(String level);
+
+  /// No description provided for @profileDailyBenefitTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日福利'**
+  String get profileDailyBenefitTag;
+
+  /// No description provided for @profileWalletLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的钱包'**
+  String get profileWalletLabel;
+
+  /// No description provided for @profileMedalWallLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'勋章墙'**
+  String get profileMedalWallLabel;
+
+  /// No description provided for @profileCreatorLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作中心'**
+  String get profileCreatorLabel;
+
+  /// No description provided for @profileGameStatsLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'游戏战绩'**
+  String get profileGameStatsLabel;
+
+  /// No description provided for @profileLitBadges.
+  ///
+  /// In zh, this message translates to:
+  /// **'已点亮 {count} 枚成就徽章'**
+  String profileLitBadges(String count);
+
+  /// No description provided for @profileBadgeUnlockSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'集齐徽章解锁专属装扮'**
+  String get profileBadgeUnlockSub;
+
+  /// No description provided for @videoPlaysSuffix.
+  ///
+  /// In zh, this message translates to:
+  /// **'· {count} 次播放'**
+  String videoPlaysSuffix(String count);
+
+  /// No description provided for @videoWaterfallLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'瀑布流'**
+  String get videoWaterfallLabel;
+
+  /// No description provided for @chatMiniTagEsports.
+  ///
+  /// In zh, this message translates to:
+  /// **'电竞开黑'**
+  String get chatMiniTagEsports;
+
+  /// No description provided for @chatMiniTagWeekend.
+  ///
+  /// In zh, this message translates to:
+  /// **'周末生活'**
+  String get chatMiniTagWeekend;
+
+  /// No description provided for @chatMiniTagTravel.
+  ///
+  /// In zh, this message translates to:
+  /// **'周边出行'**
+  String get chatMiniTagTravel;
+
+  /// No description provided for @chatMiniTitleEsports.
+  ///
+  /// In zh, this message translates to:
+  /// **'峡谷开黑小分队'**
+  String get chatMiniTitleEsports;
+
+  /// No description provided for @chatMiniSubEsports.
+  ///
+  /// In zh, this message translates to:
+  /// **'32 人组队中'**
+  String get chatMiniSubEsports;
+
+  /// No description provided for @chatMiniTitleCoffee.
+  ///
+  /// In zh, this message translates to:
+  /// **'咖啡探店搭子群'**
+  String get chatMiniTitleCoffee;
+
+  /// No description provided for @chatMiniSubCoffee.
+  ///
+  /// In zh, this message translates to:
+  /// **'86 条新消息'**
+  String get chatMiniSubCoffee;
+
+  /// No description provided for @chatMiniTitleTravel.
+  ///
+  /// In zh, this message translates to:
+  /// **'周边徒步小分队'**
+  String get chatMiniTitleTravel;
+
+  /// No description provided for @chatMiniSubTravel.
+  ///
+  /// In zh, this message translates to:
+  /// **'56 人想找搭子'**
+  String get chatMiniSubTravel;
+
+  /// No description provided for @gameMiniRoleTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'星际远征'**
+  String get gameMiniRoleTitle;
+
+  /// No description provided for @gameMiniRoleSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'组队副本挑战'**
+  String get gameMiniRoleSub;
+
+  /// No description provided for @chatStoryDemoName1.
+  ///
+  /// In zh, this message translates to:
+  /// **'小夏 · 在线'**
+  String get chatStoryDemoName1;
+
+  /// No description provided for @chatStoryDemoName2.
+  ///
+  /// In zh, this message translates to:
+  /// **'阿杰'**
+  String get chatStoryDemoName2;
+
+  /// No description provided for @chatStoryDemoName3.
+  ///
+  /// In zh, this message translates to:
+  /// **'Leo'**
+  String get chatStoryDemoName3;
+
+  /// No description provided for @chatStoryDemoName4.
+  ///
+  /// In zh, this message translates to:
+  /// **'Momo'**
+  String get chatStoryDemoName4;
+
+  /// No description provided for @gameSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索玩法'**
+  String get gameSearchHint;
+
+  /// No description provided for @chatSayHiFallback.
+  ///
+  /// In zh, this message translates to:
+  /// **'打个招呼，开启新对话吧'**
+  String get chatSayHiFallback;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -193,65 +194,77 @@ class _ProfileViewState extends State<ProfileView> {
 
     return FScaffold(
       childPad: false,
-      child: ColoredBox(
-        color: context.appColor(AppColorSet.background),
-        child: RefreshIndicator(
-          onRefresh: controller.refreshAll,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(bottom: bottomInset + AppSpacing.xl),
-            children: [
-              ProfileCoverHeader(
-                userName: name,
-                userId: widget.sessionUserId,
-                avatarUrl: controller.headerData.avatarUrl,
-                rank: state.rank,
-                signature: l10n.profileSignature,
-                onEditProfile: _openEditProfile,
-                onOpenSettings: () => _openSecondaryPage(4),
-                onEditAvatar: _editAvatar,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: state.loading
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: AppSpacing.xxl * 2,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: ColoredBox(
+          color: context.appColor(AppColorSet.background),
+          child: RefreshIndicator(
+            onRefresh: controller.refreshAll,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: bottomInset + AppSpacing.xl),
+              children: [
+                ProfileCoverHeader(
+                  userName: name,
+                  userId: widget.sessionUserId,
+                  avatarUrl: controller.headerData.avatarUrl,
+                  rank: state.rank.clamp(1, 99),
+                  signature: l10n.profileSignature,
+                  onEditProfile: _openEditProfile,
+                  onOpenSettings: () => _openSecondaryPage(4),
+                  onEditAvatar: _editAvatar,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: state.loading
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxl * 2,
+                          ),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : state.errorMessage != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: ErrorState(
+                            message: state.errorMessage!,
+                            onRetry: controller.loadProfile,
+                          ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: AppSpacing.sm),
+                            ProfileStatsBanner(
+                              likes: '${state.bestScore}',
+                              followers: '${state.unreadNotifications}',
+                              fans: '${state.rank}',
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            ProfileCheckInCard(onTap: _openWelfare),
+                            const SizedBox(height: AppSpacing.md),
+                            ProfileColorGridCard(
+                              onWallet: _openWelfare,
+                              onMedals: () => _openSecondaryPage(0),
+                              onCreator: () => _openSecondaryPage(1),
+                              onGameStats: () => Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.mathDuel),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            ProfileHonorBanner(
+                              badgeCount:
+                                  (state.bestScore > 0 ? 5 : 3) +
+                                  (state.rank > 0 ? 3 : 0),
+                              onTap: () => _openSecondaryPage(0),
+                            ),
+                          ],
                         ),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    : state.errorMessage != null
-                    ? ErrorState(
-                        message: state.errorMessage!,
-                        onRetry: controller.loadProfile,
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ProfileStatsBanner(
-                            followers: '${state.bestScore}',
-                            fans: '${state.rank}',
-                            likes: '${state.unreadNotifications}',
-                          ),
-                          SizedBox(height: AppSpacing.md),
-                          ProfileCheckInCard(onTap: _openWelfare),
-                          SizedBox(height: AppSpacing.md),
-                          ProfileColorGridCard(
-                            onWorks: () => _openSecondaryPage(0),
-                            onFavorites: () => _openSecondaryPage(1),
-                            onHistory: () => _openSecondaryPage(2),
-                            onMessages: () => _openSecondaryPage(3),
-                          ),
-                          SizedBox(height: AppSpacing.md),
-                          ProfileHonorBanner(
-                            bestScore: state.bestScore,
-                            rank: state.rank,
-                            onTap: () => _openSecondaryPage(0),
-                          ),
-                        ],
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

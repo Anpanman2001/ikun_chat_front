@@ -97,7 +97,7 @@
   "chatFilterUnread": "未读",
   "chatFilterGroup": "群聊",
   "chatNoSessions": "暂无会话",
-  "chatSearchHint": "搜索会话或消息",
+  "chatSearchHint": "搜索好友、群聊或兴趣话题",
   "chatSearchNoResults": "没有匹配的会话",
   "chatSessionsFailed": "会话列表加载失败: {error}",
   "@chatSessionsFailed": {
@@ -266,7 +266,7 @@
   },
   "profileEditShort": "编辑",
   "profileUserId": "ID: 10086",
-  "profileSignature": "热爱游戏与美食的日常",
+  "profileSignature": "保持热爱，奔赴山海",
   "profileFollowers": "关注",
   "profileFans": "粉丝",
   "profileLikes": "获赞",
@@ -804,18 +804,99 @@
     }
   },
   "chatHomeSubtitle": "今天想和谁聊聊？",
-  "chatFeaturedGroupsTitle": "精选群聊圈子",
+  "chatFeaturedGroupsTitle": "发现同好圈子",
   "chatRecentChatsTitle": "最近会话",
   "gameHeroTag": "热门玩法",
   "gameFilterAll": "全部",
-  "gameFilterDuel": "竞技对决",
+  "gameFilterDuel": "竞技对战",
   "gameFilterCasual": "休闲益智",
   "gamePopularModesTitle": "人气玩法",
   "gameRankShortAction": "去冲榜",
-  "videoFeaturedTag": "精选",
+  "videoFeaturedTag": "精选 · 音乐现场",
   "videoGuessYouLike": "猜你喜欢",
   "profileCheckInTitle": "签到领金币，连签赢好礼",
-  "profileCheckInSubtitle": "每日签到与刮奖，好礼等你解锁",
+  "profileCheckInSubtitle": "今日签到 +10 金币 · 连续签到赢好礼",
   "profileCheckInAction": "去签到",
-  "chatDirectTag": "好友"
+  "chatDirectTag": "好友",
+  "chatViewAllAction": "全部",
+  "chatStoryMyStatus": "我的状态",
+  "chatInterestTribe": "兴趣部落",
+  "chatHotChattingLabel": "{count} 人热聊中",
+  "@chatHotChattingLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chatFeaturedDemoTitle": "音乐节现场 · 摇滚与浪漫",
+  "chatFeaturedDemoSubtitle": "今晚 20:00 线上听歌房 · 126 人在线",
+  "chatHotNowTitle": "正在热聊",
+  "chatSwitchBatchAction": "换一批",
+  "gameSeasonStatusTag": "S8 赛季进行中",
+  "gameWeeklyTopTag": "本周热度 TOP 1",
+  "gameHeroShowcaseTitle": "霓虹街机：极限对决",
+  "gameHeroShowcaseSub": "万人同服竞技 · 好友组队开黑",
+  "gameBenefitDailyText": "每日首胜送金币",
+  "gameBoostStatusText": "加速已开启",
+  "gameClaimBenefitAction": "领福利",
+  "gameHotGamesTitle": "热门游戏",
+  "gameRankShortLink": "排行榜",
+  "gameTagHot": "热门",
+  "gameTagNew": "新品",
+  "gameFilterRole": "角色扮演",
+  "gameMoreAction": "更多",
+  "gameMiniWhackTitle": "疯狂打地鼠",
+  "gameMiniWhackSub": "最高赢 50 金币",
+  "gameMiniMathTitle": "算术大对决",
+  "gameMiniMathSub": "好友实时 PK",
+  "gameSeasonRankTitle": "巅峰赛季 · 冲击荣耀榜",
+  "profileLevelBadge": "Lv.{level} 闪耀",
+  "@profileLevelBadge": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDailyBenefitTag": "每日福利",
+  "profileWalletLabel": "我的钱包",
+  "profileMedalWallLabel": "勋章墙",
+  "profileCreatorLabel": "创作中心",
+  "profileGameStatsLabel": "游戏战绩",
+  "profileLitBadges": "已点亮 {count} 枚成就徽章",
+  "@profileLitBadges": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeUnlockSub": "集齐徽章解锁专属装扮",
+  "videoPlaysSuffix": "· {count} 次播放",
+  "@videoPlaysSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "videoWaterfallLabel": "瀑布流",
+  "chatMiniTagEsports": "电竞开黑",
+  "chatMiniTagWeekend": "周末生活",
+  "chatMiniTagTravel": "周边出行",
+  "chatMiniTitleEsports": "峡谷开黑小分队",
+  "chatMiniSubEsports": "32 人组队中",
+  "chatMiniTitleCoffee": "咖啡探店搭子群",
+  "chatMiniSubCoffee": "86 条新消息",
+  "chatMiniTitleTravel": "周边徒步小分队",
+  "chatMiniSubTravel": "56 人想找搭子",
+  "gameMiniRoleTitle": "星际远征",
+  "gameMiniRoleSub": "组队副本挑战",
+  "chatStoryDemoName1": "小夏 · 在线",
+  "chatStoryDemoName2": "阿杰",
+  "chatStoryDemoName3": "Leo",
+  "chatStoryDemoName4": "Momo",
+  "gameSearchHint": "搜索玩法",
+  "chatSayHiFallback": "打个招呼，开启新对话吧"
 }
