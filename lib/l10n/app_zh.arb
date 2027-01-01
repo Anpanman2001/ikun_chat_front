@@ -772,5 +772,6 @@
     }
   },
   "mathIncompleteAi": "智能对手先完成了 10 题，下次加油",
-  "mathIncompleteTarget": "未能在目标用时内答对 10 题"
+  "mathIncompleteTarget": "未能在目标用时内答对 10 题",
+  "authBrandMark": "IK"
 }

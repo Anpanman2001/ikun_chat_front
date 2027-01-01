@@ -96,6 +96,18 @@ class LoginController extends ChangeNotifier {
   void clearFailure() => _state = _state.copyWith(clearFailure: true);
   void clearSucceeded() => _state = _state.copyWith(clearSucceeded: true);
 
+  void clearUsernameError() {
+    if (_state.usernameError == null) return;
+    _state = _state.copyWith(clearUsernameError: true);
+    notifyListeners();
+  }
+
+  void clearPasswordError() {
+    if (_state.passwordError == null) return;
+    _state = _state.copyWith(clearPasswordError: true);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _disposed = true;

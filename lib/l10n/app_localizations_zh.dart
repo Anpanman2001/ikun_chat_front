@@ -1207,4 +1207,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mathIncompleteTarget => '未能在目标用时内答对 10 题';
+
+  @override
+  String get authBrandMark => 'IK';
 }

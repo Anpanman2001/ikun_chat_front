@@ -1223,4 +1223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mathIncompleteTarget => 'Did not finish 10 within the target time';
+
+  @override
+  String get authBrandMark => 'IK';
 }

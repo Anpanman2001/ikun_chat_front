@@ -772,5 +772,6 @@
     }
   },
   "mathIncompleteAi": "AI finished 10 questions first, try again",
-  "mathIncompleteTarget": "Did not finish 10 within the target time"
+  "mathIncompleteTarget": "Did not finish 10 within the target time",
+  "authBrandMark": "IK"
 }

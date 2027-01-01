@@ -2263,6 +2263,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未能在目标用时内答对 10 题'**
   String get mathIncompleteTarget;
+
+  /// No description provided for @authBrandMark.
+  ///
+  /// In zh, this message translates to:
+  /// **'IK'**
+  String get authBrandMark;
 }
 
 class _AppLocalizationsDelegate

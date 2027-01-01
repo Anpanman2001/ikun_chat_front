@@ -7,10 +7,12 @@ import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
 import '../../../uikit/widgets/app_card.dart';
+import '../../../uikit/widgets/app_text_field.dart';
 import '../../../utils/lottie_helper.dart';
 import '../controller/login_controller.dart';
 import '../model/login_state.dart';
@@ -40,6 +42,8 @@ class _LoginViewState extends State<LoginView>
     with SingleTickerProviderStateMixin {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _usernameFocus = FocusNode();
+  final _passwordFocus = FocusNode();
 
   late final AnimationController _shakeController;
   late final VideoPlayerController _videoController;
@@ -47,6 +51,8 @@ class _LoginViewState extends State<LoginView>
   @override
   void initState() {
     super.initState();
+    _usernameFocus.addListener(_handleFocusChange);
+    _passwordFocus.addListener(_handleFocusChange);
     _shakeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: _Constants.shakeDurationMs),
@@ -64,9 +70,15 @@ class _LoginViewState extends State<LoginView>
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _usernameFocus.dispose();
+    _passwordFocus.dispose();
     _shakeController.dispose();
     _videoController.dispose();
     super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (mounted) setState(() {});
   }
 
   void _syncState(LoginState state) {
@@ -83,6 +95,11 @@ class _LoginViewState extends State<LoginView>
 
       if (current.validationFailed) {
         _shakeController.forward(from: 0);
+        if (current.usernameError != null) {
+          _usernameFocus.requestFocus();
+        } else if (current.passwordError != null) {
+          _passwordFocus.requestFocus();
+        }
         controller.clearValidationFailed();
       }
       if (current.failureMessage != null) {
@@ -210,32 +227,33 @@ class _LoginViewState extends State<LoginView>
                         ),
                         SizedBox(height: AppSpacing.xl),
 
-                        FTextField(
-                          control: FTextFieldControl.managed(
-                            controller: _usernameController,
-                          ),
-                          label: Text(l10n.loginUsernameLabel),
+                        AppTextField(
+                          controller: _usernameController,
+                          focusNode: _usernameFocus,
+                          label: l10n.loginUsernameLabel,
                           hint: l10n.loginUsernameHint,
-                          error: state.usernameError != null
-                              ? Text(state.usernameError!)
+                          icon: AppIcons.user,
+                          errorText: _usernameFocus.hasFocus
+                              ? state.usernameError
                               : null,
                           textInputAction: TextInputAction.next,
-                          prefixBuilder: (context, style, variants) =>
-                              const Icon(FIcons.user),
+                          onChanged: (_) => controller.clearUsernameError(),
                         ),
                         SizedBox(height: AppSpacing.lg),
 
-                        FTextField.password(
-                          control: FTextFieldControl.managed(
-                            controller: _passwordController,
-                          ),
-                          label: Text(l10n.commonPasswordLabel),
+                        AppTextField(
+                          controller: _passwordController,
+                          focusNode: _passwordFocus,
+                          label: l10n.commonPasswordLabel,
                           hint: l10n.commonPasswordHint,
-                          error: state.passwordError != null
-                              ? Text(state.passwordError!)
+                          icon: Icons.lock_outline,
+                          obscure: true,
+                          errorText: _passwordFocus.hasFocus
+                              ? state.passwordError
                               : null,
                           textInputAction: TextInputAction.done,
-                          onSubmit: (_) => _login(),
+                          onChanged: (_) => controller.clearPasswordError(),
+                          onSubmitted: (_) => _login(),
                         ),
                         SizedBox(height: AppSpacing.xl),
 
@@ -260,23 +278,40 @@ class _LoginViewState extends State<LoginView>
                         ),
                         SizedBox(height: AppSpacing.md),
 
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               l10n.loginNoAccount,
                               style: context
                                   .appTypography(AppFontSet.bodySmall)
                                   .textStyle
-                                  .copyWith(color: subduedOnGlass),
+                                  .copyWith(
+                                    color: context.appColor(
+                                      AppColorSet.textSecondary,
+                                    ),
+                                  ),
                             ),
-                            AppButton(
-                              variant: AppButtonVariant.ghost,
-                              label: l10n.loginGoRegister,
+                            TextButton(
                               onPressed: () => Navigator.of(
                                 context,
                               ).pushNamed(AppRoutes.register),
+                              style: TextButton.styleFrom(
+                                foregroundColor: context.appColor(
+                                  AppColorSet.fillPrimary,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                textStyle: context
+                                    .appTypography(AppFontSet.bodySmall)
+                                    .textStyle
+                                    .copyWith(fontWeight: FontWeight.w700),
+                              ),
+                              child: Text(l10n.loginGoRegister),
                             ),
                           ],
                         ),
