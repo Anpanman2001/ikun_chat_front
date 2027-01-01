@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../uikit/theme/app_color_set.dart';
+import '../../../uikit/theme/app_theme_scope.dart';
 
 /// 纯展示组件：奖品金币与彩带。
 class WelfareCoin extends StatelessWidget {
@@ -11,15 +13,18 @@ class WelfareCoin extends StatelessWidget {
     required this.number,
     required this.size,
     required this.showConfetti,
+    this.gold = false,
   });
 
   final String number;
   final double size;
   final bool showConfetti;
+  final bool gold;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (gold) return _buildGold(context);
     final boxSize = showConfetti ? size * _Constants.confettiBoxScale : size;
     return SizedBox(
       width: boxSize,
@@ -86,6 +91,45 @@ class WelfareCoin extends StatelessWidget {
     );
   }
 
+  Widget _buildGold(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          colors: [
+            context.appColor(AppColorSet.surface),
+            context.appColor(AppColorSet.gold),
+            context.appColor(AppColorSet.warning),
+          ],
+          stops: const [0.0, 0.55, 1.0],
+        ),
+        border: Border.all(
+          color: context
+              .appColor(AppColorSet.textOnPrimary)
+              .withValues(alpha: _Constants.goldBorderAlpha),
+          width: _Constants.goldBorderWidth,
+        ),
+        boxShadow: const [
+          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 3)),
+        ],
+      ),
+      child: Text(
+        number,
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: size * _Constants.goldNumberScale,
+          fontWeight: FontWeight.w800,
+          height: 1,
+          color: context.appColor(AppColorSet.fillPrimaryStrong),
+        ),
+      ),
+    );
+  }
+
   List<Widget> _buildConfetti(double coinSize) {
     final colors = [
       Colors.red,
@@ -119,4 +163,7 @@ class WelfareCoin extends StatelessWidget {
 
 abstract class _Constants {
   static const double confettiBoxScale = 2;
+  static const double goldBorderAlpha = 0.4;
+  static const double goldBorderWidth = 1.5;
+  static const double goldNumberScale = 0.46;
 }

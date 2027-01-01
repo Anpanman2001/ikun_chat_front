@@ -1,13 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 import 'package:scratcher/scratcher.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
@@ -16,10 +16,10 @@ import '../controller/welfare_controller.dart';
 import '../model/welfare_state.dart';
 import '../model/welfare_task.dart';
 import '../widget/welfare_coin.dart';
+import '../widget/welfare_hero_card.dart';
 import '../widget/welfare_prize_dialog.dart';
 import '../widget/welfare_prize_preview.dart';
 import '../widget/welfare_records_dialog.dart';
-import '../widget/welfare_tip_bubble.dart';
 import '../widget/welfare_widgets.dart';
 
 class _ScratchParticle {
@@ -95,7 +95,7 @@ class _WelfareViewState extends State<WelfareView>
     _handController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: _Constants.handAnimMs),
-    )..repeat();
+    )..repeat(reverse: true);
     _handAnimation =
         Tween<double>(
           begin: _Constants.handBegin,
@@ -226,108 +226,116 @@ class _WelfareViewState extends State<WelfareView>
     final state = controller.state;
     _syncState(state);
 
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              context.appColor(AppColorSet.brandWash),
-              context.appColor(AppColorSet.surface),
-              context.appColor(AppColorSet.background),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: state.loading
-              ? const Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: _Constants.horizontalPadding,
-                  ),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: _Constants.smallGap),
-                      WelfareTopBar(
-                        onReset: controller.resetAll,
-                        onRecords: () => _showRecords(controller),
-                      ),
-                      const WelfareLogo(),
-                      WelfareTipBubble(data: controller.tipData),
-                      const SizedBox(height: _Constants.sectionGap),
-                      _buildScratchCard(controller, state),
-                      const SizedBox(height: _Constants.fieldGap),
-                      Text(
-                        l10n.welfarePrizeListHint,
-                        style: context
-                            .appTypography(AppFontSet.bodySmall)
-                            .textStyle
-                            .copyWith(
-                              color: context.appColor(
-                                AppColorSet.textSecondary,
-                              ),
-                            ),
-                      ),
-                      const SizedBox(height: _Constants.fieldGap),
-                      WelfarePrizePreview(data: controller.prizePreviewData),
-                      const SizedBox(height: _Constants.fieldGap),
-                      Text(
-                        l10n.welfareDailyChanceHint,
-                        style: context
-                            .appTypography(AppFontSet.caption)
-                            .textStyle
-                            .copyWith(
-                              color: context.appColor(
-                                AppColorSet.textSecondary,
-                              ),
-                            ),
-                      ),
-                      Text(
-                        l10n.welfareActivityPeriod,
-                        style: context
-                            .appTypography(AppFontSet.caption)
-                            .textStyle
-                            .copyWith(
-                              color: context.appColor(AppColorSet.textTertiary),
-                            ),
-                      ),
-                      const SizedBox(height: _Constants.sectionGap),
-                      Container(
-                        key: _tasksKey,
-                        child: _buildTasksSection(l10n, controller),
-                      ),
-                      if (state.hasScratchedToday) ...[
-                        SizedBox(height: AppSpacing.xl),
-                        AppButton(
-                          label: l10n.welfareShare,
-                          icon: FIcons.share,
-                          expanded: true,
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.welfareShareJoy)),
-                            );
-                          },
+      backgroundColor: context.appColor(AppColorSet.surface),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            WelfareHeader(
+              onBack: () => Navigator.of(context).pop(),
+              onRecords: () => _showRecords(controller),
+            ),
+            Expanded(
+              child: ColoredBox(
+                color: context.appColor(AppColorSet.background),
+                child: state.loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : SingleChildScrollView(
+                        controller: _scrollController,
+                        padding: EdgeInsets.fromLTRB(
+                          _Constants.horizontalPadding,
+                          AppSpacing.lg,
+                          _Constants.horizontalPadding,
+                          bottomInset + AppSpacing.xxl,
                         ),
-                      ],
-                      const SizedBox(height: _Constants.sectionGap),
-                    ],
-                  ),
-                ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            WelfareHeroCard(
+                              streak: state.streak,
+                              hasScratchedToday: state.hasScratchedToday,
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            _buildScratchCard(controller, state),
+                            const SizedBox(height: AppSpacing.xl),
+                            WelfareSectionHeading(
+                              title: l10n.welfarePrizeListHint,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            WelfarePrizePreview(
+                              data: controller.prizePreviewData,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            _buildHintText(
+                              l10n.welfareDailyChanceHint,
+                              context.appColor(AppColorSet.textSecondary),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            _buildHintText(
+                              l10n.welfareActivityPeriod,
+                              context.appColor(AppColorSet.textTertiary),
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            Container(
+                              key: _tasksKey,
+                              child: _buildTasksSection(l10n, controller),
+                            ),
+                            if (state.hasScratchedToday) ...[
+                              const SizedBox(height: AppSpacing.xl),
+                              AppButton(
+                                label: l10n.welfareShare,
+                                expanded: true,
+                                onPressed: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.welfareShareJoy),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildHintText(String text, Color color) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: context
+          .appTypography(AppFontSet.caption)
+          .textStyle
+          .copyWith(color: color, fontSize: _Constants.hintFontSize),
     );
   }
 
   Widget _buildScratchCard(WelfareController controller, WelfareState state) {
     if (state.hasScratchedToday) return _buildCompletedCard(state);
 
+    final l10n = AppLocalizations.of(context);
+    final innerRadius = BorderRadius.circular(
+      context.appShape(AppShapeSet.radiusLg),
+    );
     return Container(
+      padding: const EdgeInsets.all(_Constants.cardPadding),
       decoration: BoxDecoration(
         color: context.appColor(AppColorSet.surface),
         borderRadius: BorderRadius.circular(
-          context.appShape(AppShapeSet.radiusCard),
+          context.appShape(AppShapeSet.radiusXl),
+        ),
+        border: Border.all(
+          color: context.appColor(AppColorSet.border),
+          width: context.appShape(AppShapeSet.borderWidthThin),
         ),
         boxShadow: [
           BoxShadow(
@@ -337,50 +345,64 @@ class _WelfareViewState extends State<WelfareView>
           ),
         ],
       ),
-      clipBehavior: Clip.antiAlias,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: _Constants.scratchHeight,
-            child: Listener(
-              onPointerDown: (event) =>
-                  _spawnParticles(event.localPosition, false),
-              onPointerMove: (event) =>
-                  _spawnParticles(event.localPosition, false),
-              child: Stack(
-                children: [
-                  Scratcher(
-                    key: _scratchKey,
-                    brushSize: _Constants.brushSize,
-                    threshold: _Constants.scratchThreshold,
-                    accuracy: ScratchAccuracy.low,
-                    color: context.appColor(AppColorSet.fillPrimary),
-                    onScratchStart: () {
-                      if (!_hasStartedScratch) {
-                        setState(() => _hasStartedScratch = true);
-                      }
-                    },
-                    onChange: controller.onProgressChanged,
-                    child: _buildPrizeReveal(state),
-                  ),
-                  if (_hasStartedScratch && !state.hasScratchedToday)
-                    Positioned.fill(child: _buildScratchParticles()),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedOpacity(
-                        opacity: (1 - state.progress / 100).clamp(0.0, 1.0),
-                        duration: const Duration(
-                          milliseconds: _Constants.fadeAnimMs,
+          ClipRRect(
+            borderRadius: innerRadius,
+            child: SizedBox(
+              height: _Constants.scratchHeight,
+              child: Listener(
+                onPointerDown: (event) =>
+                    _spawnParticles(event.localPosition, false),
+                onPointerMove: (event) =>
+                    _spawnParticles(event.localPosition, false),
+                child: Stack(
+                  children: [
+                    Scratcher(
+                      key: _scratchKey,
+                      brushSize: _Constants.brushSize,
+                      threshold: _Constants.scratchThreshold,
+                      accuracy: ScratchAccuracy.low,
+                      color: context.appColor(AppColorSet.fillPrimary),
+                      onScratchStart: () {
+                        if (!_hasStartedScratch) {
+                          setState(() => _hasStartedScratch = true);
+                        }
+                      },
+                      onChange: controller.onProgressChanged,
+                      child: _buildPrizeReveal(state),
+                    ),
+                    if (_hasStartedScratch && !state.hasScratchedToday)
+                      Positioned.fill(child: _buildScratchParticles()),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: (1 - state.progress / 100).clamp(0.0, 1.0),
+                          duration: const Duration(
+                            milliseconds: _Constants.fadeAnimMs,
+                          ),
+                          child: _buildCoverHint(),
                         ),
-                        child: _buildCoverHint(),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(height: _Constants.cardBottomGap),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.welfareScratchHint,
+            textAlign: TextAlign.center,
+            style: context
+                .appTypography(AppFontSet.caption)
+                .textStyle
+                .copyWith(
+                  color: context.appColor(AppColorSet.textSecondary),
+                  fontSize: _Constants.hintFontSize,
+                ),
+          ),
         ],
       ),
     );
@@ -388,115 +410,115 @@ class _WelfareViewState extends State<WelfareView>
 
   Widget _buildCompletedCard(WelfareState state) {
     final l10n = AppLocalizations.of(context);
+    final onPrimary = context.appColor(AppColorSet.textOnPrimary);
     return Container(
+      height: _Constants.completedCardHeight,
       decoration: BoxDecoration(
-        color: context.appColor(AppColorSet.fillPrimary),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            context.appColor(AppColorSet.fillPrimary),
+            context.appColor(AppColorSet.fillPrimaryStrong),
+          ],
+        ),
         borderRadius: BorderRadius.circular(
-          context.appShape(AppShapeSet.radiusCard),
+          context.appShape(AppShapeSet.radiusXl),
         ),
         boxShadow: [
           BoxShadow(
-            color: context.appColor(AppColorSet.shadow),
-            blurRadius: AppSpacing.lg,
+            color: context
+                .appColor(AppColorSet.fillPrimary)
+                .withValues(alpha: _Constants.completedShadowAlpha),
+            blurRadius: AppSpacing.xl,
             offset: Offset(0, AppSpacing.sm),
           ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
+      child: Stack(
         children: [
-          const SizedBox(height: _Constants.completedTopGap),
-          Text(
-            l10n.welfareCompletedTitle,
-            style: context
-                .appTypography(AppFontSet.title)
-                .textStyle
-                .copyWith(
-                  color: context.appColor(AppColorSet.textOnPrimary),
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-          const SizedBox(height: _Constants.fieldGap),
-          OutlinedButton(
-            onPressed: _scrollToTasks,
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(
-                color: context.appColor(AppColorSet.textOnPrimary),
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(_Constants.pillRadius),
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: _Constants.moreChancesHorizontalPadding,
-                vertical: _Constants.smallGap,
-              ),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              l10n.welfareMoreChances,
-              style: context
-                  .appTypography(AppFontSet.bodySmall)
-                  .textStyle
-                  .copyWith(color: context.appColor(AppColorSet.textOnPrimary)),
+          Positioned(
+            left: _Constants.decorLeft,
+            top: -AppSpacing.lg,
+            child: _GlowCircle(
+              size: _Constants.decorLargeSize,
+              opacity: _Constants.decorAlpha,
             ),
           ),
-          const SizedBox(height: _Constants.cardBottomGap),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _Constants.horizontalPadding,
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Divider(
-                    color: context
-                        .appColor(AppColorSet.textOnPrimary)
-                        .withValues(alpha: 0.3),
-                    height: 1,
-                  ),
-                ),
-                SizedBox(width: 10),
-              ],
+          Positioned(
+            left: _Constants.decorLeft + AppSpacing.xl,
+            top: _Constants.decorSmallTop,
+            child: _GlowCircle(
+              size: _Constants.decorSmallSize,
+              opacity: _Constants.decorSmallAlpha,
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _Constants.horizontalPadding,
-              vertical: _Constants.cardBottomGap,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              _Constants.completedTopPadding,
+              AppSpacing.lg,
+              _Constants.completedBottomPadding,
             ),
-            child: Row(
+            child: Column(
               children: [
-                Container(
-                  width: _Constants.completedCoinBox,
-                  height: _Constants.completedCoinBox,
-                  decoration: BoxDecoration(
-                    color: context.appColor(AppColorSet.surface),
-                    borderRadius: BorderRadius.circular(
-                      context.appShape(AppShapeSet.radiusSm),
-                    ),
-                  ),
-                  child: Center(
-                    child: WelfareCoin(
-                      number: state.todayCoin,
-                      size: _Constants.completedCoinSize,
-                      showConfetti: false,
-                    ),
-                  ),
+                Text(
+                  l10n.welfareCompletedTitle,
+                  style: context
+                      .appTypography(AppFontSet.title)
+                      .textStyle
+                      .copyWith(
+                        fontSize: _Constants.completedTitleFontSize,
+                        fontWeight: FontWeight.w700,
+                        color: onPrimary,
+                      ),
                 ),
-                const SizedBox(width: _Constants.fieldGap),
-                Expanded(
-                  child: Text(
-                    l10n.welfareCongrats(widget.userName),
-                    style: context
-                        .appTypography(AppFontSet.titleSmall)
-                        .textStyle
-                        .copyWith(
-                          color: context.appColor(AppColorSet.textOnPrimary),
-                          fontWeight: FontWeight.w700,
+                const SizedBox(height: AppSpacing.md),
+                _MoreChancesButton(onTap: _scrollToTasks),
+                const Spacer(),
+                Divider(
+                  color: onPrimary.withValues(alpha: _Constants.dividerAlpha),
+                  height: _Constants.dividerHeight,
+                  thickness: _Constants.dividerHeight,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    Container(
+                      width: _Constants.completedCoinBox,
+                      height: _Constants.completedCoinBox,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: context.appColor(AppColorSet.surface),
+                        borderRadius: BorderRadius.circular(
+                          context.appShape(AppShapeSet.radiusMd),
                         ),
-                  ),
+                      ),
+                      child: WelfareCoin(
+                        number: state.todayCoin,
+                        size: _Constants.completedCoinSize,
+                        showConfetti: false,
+                        gold: true,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm + AppSpacing.xs / 2),
+                    Expanded(
+                      child: Text(
+                        l10n.welfareCongrats(widget.userName),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .appTypography(AppFontSet.titleSmall)
+                            .textStyle
+                            .copyWith(
+                              fontSize: _Constants.completedCongratsFontSize,
+                              fontWeight: FontWeight.w700,
+                              color: onPrimary,
+                            ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -564,6 +586,7 @@ class _WelfareViewState extends State<WelfareView>
             child: GridView.count(
               crossAxisCount: _Constants.watermarkColumns,
               physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.md),
               children: List.generate(
                 _Constants.watermarkCount,
                 (i) => Center(
@@ -572,12 +595,14 @@ class _WelfareViewState extends State<WelfareView>
                     child: Text(
                       l10n.welfareWatermark,
                       style: context
-                          .appTypography(AppFontSet.display)
+                          .appTypography(AppFontSet.overline)
                           .textStyle
                           .copyWith(
+                            fontSize: _Constants.watermarkFontSize,
+                            height: 1,
                             color: onPrimary,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 4,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0,
                           ),
                     ),
                   ),
@@ -601,14 +626,28 @@ class _WelfareViewState extends State<WelfareView>
                       child: child,
                     );
                   },
-                  child: Icon(
-                    Icons.touch_app,
-                    size: _Constants.handIconSize,
-                    color: onPrimary,
+                  child: Container(
+                    width: _Constants.handRingSize,
+                    height: _Constants.handRingSize,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: onPrimary.withValues(
+                          alpha: _Constants.handRingAlpha,
+                        ),
+                        width: _Constants.handRingWidth,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.touch_app,
+                      size: _Constants.handIconSize,
+                      color: onPrimary,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: _Constants.dividerGap),
+              const SizedBox(height: AppSpacing.sm),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: _Constants.scratchLabelHorizontalPadding,
@@ -625,7 +664,7 @@ class _WelfareViewState extends State<WelfareView>
                 child: Text(
                   l10n.welfareScratchArea,
                   style: context
-                      .appTypography(AppFontSet.titleSmall)
+                      .appTypography(AppFontSet.caption)
                       .textStyle
                       .copyWith(color: onPrimary, fontWeight: FontWeight.w700),
                 ),
@@ -676,45 +715,118 @@ class _WelfareViewState extends State<WelfareView>
     ];
     final tasks = remoteTasks.isEmpty ? fallback : remoteTasks;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              l10n.welfareTasksTitle,
-              style: context
-                  .appTypography(AppFontSet.title)
-                  .textStyle
-                  .copyWith(fontWeight: FontWeight.w700),
-            ),
-            Text(
-              l10n.welfareHistoryTasks,
-              style: context
-                  .appTypography(AppFontSet.bodySmall)
-                  .textStyle
-                  .copyWith(color: context.appColor(AppColorSet.textSecondary)),
-            ),
-          ],
+        WelfareSectionHeading(
+          title: l10n.welfareTasksTitle,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.welfareHistoryTasks,
+                style: context
+                    .appTypography(AppFontSet.bodySmall)
+                    .textStyle
+                    .copyWith(
+                      fontSize: _Constants.historyFontSize,
+                      color: context.appColor(AppColorSet.textSecondary),
+                    ),
+              ),
+              Icon(
+                AppIcons.chevronRight,
+                size: _Constants.historyArrowSize,
+                color: context.appColor(AppColorSet.textTertiary),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: _Constants.fieldGap),
+        const SizedBox(height: AppSpacing.md),
         for (final task in tasks) ...[
           WelfareTaskCard(
             title: task.title,
             claimed: task.claimed,
             onClaim: task.claimed ? null : () => _claimTask(controller, task),
           ),
-          const SizedBox(height: _Constants.smallGap),
+          const SizedBox(height: AppSpacing.sm),
         ],
       ],
     );
   }
 }
 
+class _GlowCircle extends StatelessWidget {
+  const _GlowCircle({required this.size, required this.opacity});
+
+  final double size;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: context
+            .appColor(AppColorSet.textOnPrimary)
+            .withValues(alpha: opacity),
+      ),
+    );
+  }
+}
+
+class _MoreChancesButton extends StatelessWidget {
+  const _MoreChancesButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final onPrimary = context.appColor(AppColorSet.textOnPrimary);
+    final radius = BorderRadius.circular(
+      context.appShape(AppShapeSet.radiusPill),
+    );
+    return Material(
+      color: context.appColor(AppColorSet.transparent),
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Container(
+          height: _Constants.moreChancesHeight,
+          padding: const EdgeInsets.symmetric(
+            horizontal: _Constants.moreChancesHorizontalPadding,
+          ),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: onPrimary.withValues(alpha: _Constants.buttonBorderAlpha),
+              width: context.appShape(AppShapeSet.borderWidth),
+            ),
+          ),
+          child: Text(
+            l10n.welfareMoreChances,
+            style: context
+                .appTypography(AppFontSet.caption)
+                .textStyle
+                .copyWith(
+                  fontSize: _Constants.moreChancesFontSize,
+                  fontWeight: FontWeight.w600,
+                  color: onPrimary,
+                ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 abstract class _Constants {
   static const int handAnimMs = 2200;
-  static const double handBegin = -70;
-  static const double handEnd = 70;
+  static const double handBegin = -40;
+  static const double handEnd = 40;
   static const int scrollAnimMs = 400;
   static const double spawnDistance = 18;
   static const int particlesPerMove = 2;
@@ -729,28 +841,46 @@ abstract class _Constants {
   static const double particleOpacity = 0.95;
   static const double particleGlowAlpha = 0.6;
   static const double particleGlowBlur = 8;
-  static const double horizontalPadding = 20;
-  static const double smallGap = 8;
-  static const double sectionGap = 24;
-  static const double fieldGap = 16;
-  static const double scratchHeight = 250;
+  static const double horizontalPadding = 16;
+  static const double hintFontSize = 11;
+  static const double scratchHeight = 184;
+  static const double cardPadding = 12;
   static const double brushSize = 34;
   static const double scratchThreshold = 45;
   static const int fadeAnimMs = 200;
-  static const double cardBottomGap = 22;
-  static const double completedTopGap = 48;
-  static const double pillRadius = 24;
-  static const double moreChancesHorizontalPadding = 20;
-  static const double completedCoinBox = 72;
-  static const double completedCoinSize = 52;
-  static const double watermarkOpacity = 0.10;
+  static const double completedCardHeight = 236;
+  static const double completedTitleFontSize = 18;
+  static const double completedCongratsFontSize = 16;
+  static const double completedTopPadding = 22;
+  static const double completedBottomPadding = 24;
+  static const double completedShadowAlpha = 0.25;
+  static const double completedCoinBox = 44;
+  static const double completedCoinSize = 34;
+  static const double dividerAlpha = 0.3;
+  static const double dividerHeight = 1;
+  static const double buttonBorderAlpha = 0.6;
+  static const double moreChancesHeight = 28;
+  static const double moreChancesHorizontalPadding = 14;
+  static const double moreChancesFontSize = 12;
+  static const double decorLeft = 220;
+  static const double decorLargeSize = 110;
+  static const double decorSmallSize = 60;
+  static const double decorSmallTop = 96;
+  static const double decorAlpha = 0.1;
+  static const double decorSmallAlpha = 0.08;
+  static const double watermarkOpacity = 0.13;
   static const int watermarkColumns = 3;
   static const int watermarkCount = 12;
-  static const double watermarkAngle = -0.5;
-  static const double handIconSize = 54;
-  static const double dividerGap = 6;
-  static const double scratchLabelHorizontalPadding = 16;
-  static const double scratchLabelVerticalPadding = 5;
+  static const double watermarkAngle = -0.35;
+  static const double watermarkFontSize = 22;
+  static const double handRingSize = 64;
+  static const double handRingAlpha = 0.45;
+  static const double handRingWidth = 1.5;
+  static const double handIconSize = 32;
+  static const double scratchLabelHorizontalPadding = 12;
+  static const double scratchLabelVerticalPadding = 4;
   static const double scratchLabelAlpha = 0.22;
-  static const double revealCoinSize = 118;
+  static const double revealCoinSize = 104;
+  static const double historyFontSize = 12;
+  static const double historyArrowSize = 14;
 }

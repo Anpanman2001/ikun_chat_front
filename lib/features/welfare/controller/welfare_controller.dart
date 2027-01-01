@@ -11,7 +11,6 @@ import '../service/welfare_task_repository.dart';
 import '../widget/welfare_prize_dialog.dart';
 import '../widget/welfare_prize_preview.dart';
 import '../widget/welfare_records_dialog.dart';
-import '../widget/welfare_tip_bubble.dart';
 
 /// 福利页 Controller：持有 State、调用 Repository、输出 ViewModel。
 class WelfareController extends ChangeNotifier {
@@ -53,11 +52,6 @@ class WelfareController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // ViewModel
   // ---------------------------------------------------------------------------
-
-  WelfareTipBubbleData get tipData => WelfareTipBubbleData(
-    streak: _state.streak,
-    hasScratchedToday: _state.hasScratchedToday,
-  );
 
   WelfarePrizePreviewData get prizePreviewData =>
       WelfarePrizePreviewData(amounts: previewAmounts);

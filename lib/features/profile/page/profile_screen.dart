@@ -237,8 +237,6 @@ class _ProfileViewState extends State<ProfileView>
                   _statsCard(context, state, l10n),
                   SizedBox(height: AppSpacing.md),
                   _menuCard(context, l10n),
-                  SizedBox(height: AppSpacing.md),
-                  _memberBanner(context, l10n),
                 ],
               ),
             ),
@@ -273,22 +271,32 @@ class _ProfileViewState extends State<ProfileView>
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.appTypography(AppFontSet.titleSmall).textStyle
+                  style: context
+                      .appTypography(AppFontSet.titleSmall)
+                      .textStyle
                       .copyWith(fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: AppSpacing.xs / 2),
                 Text(
                   l10n.profileUserId,
-                  style: context.appTypography(AppFontSet.caption).textStyle
-                      .copyWith(color: context.appColor(AppColorSet.textTertiary)),
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(
+                        color: context.appColor(AppColorSet.textTertiary),
+                      ),
                 ),
                 SizedBox(height: AppSpacing.xs / 2),
                 Text(
                   l10n.profileSignature,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.appTypography(AppFontSet.bodySmall).textStyle
-                      .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                  style: context
+                      .appTypography(AppFontSet.bodySmall)
+                      .textStyle
+                      .copyWith(
+                        color: context.appColor(AppColorSet.textSecondary),
+                      ),
                 ),
               ],
             ),
@@ -310,7 +318,9 @@ class _ProfileViewState extends State<ProfileView>
               ),
               child: Text(
                 l10n.profileEditShort,
-                style: context.appTypography(AppFontSet.labelSmall).textStyle
+                style: context
+                    .appTypography(AppFontSet.labelSmall)
+                    .textStyle
                     .copyWith(
                       color: context.appColor(AppColorSet.fillPrimary),
                       fontWeight: FontWeight.w600,
@@ -350,14 +360,20 @@ class _ProfileViewState extends State<ProfileView>
                 children: [
                   Text(
                     values[i].$2,
-                    style: context.appTypography(AppFontSet.title).textStyle
+                    style: context
+                        .appTypography(AppFontSet.title)
+                        .textStyle
                         .copyWith(fontWeight: FontWeight.w600),
                   ),
                   SizedBox(height: AppSpacing.xs / 2),
                   Text(
                     values[i].$1,
-                    style: context.appTypography(AppFontSet.caption).textStyle
-                        .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                    style: context
+                        .appTypography(AppFontSet.caption)
+                        .textStyle
+                        .copyWith(
+                          color: context.appColor(AppColorSet.textSecondary),
+                        ),
                   ),
                 ],
               ),
@@ -368,10 +384,7 @@ class _ProfileViewState extends State<ProfileView>
     );
   }
 
-  Widget _menuCard(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) {
+  Widget _menuCard(BuildContext context, AppLocalizations l10n) {
     final items = [
       (l10n.profileWorks, AppIcons.video, false),
       (l10n.profileFavorites, AppIcons.favorite, false),
@@ -424,44 +437,6 @@ class _ProfileViewState extends State<ProfileView>
               ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _memberBanner(BuildContext context, AppLocalizations l10n) {
-    return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(
-        AppRoutes.welfare,
-        arguments: WelfareRouteArgs(userName: widget.userName),
-      ),
-      borderRadius: BorderRadius.circular(context.appShape(AppShapeSet.radiusSm)),
-      child: Container(
-        height: AppSpacing.xl * 2,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: context.appColor(AppColorSet.fillPrimarySubtle),
-          borderRadius: BorderRadius.circular(
-            context.appShape(AppShapeSet.radiusSm),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.profileMemberBanner,
-                style: context.appTypography(AppFontSet.body).textStyle.copyWith(
-                      color: context.appColor(AppColorSet.fillPrimary),
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-            ),
-            Icon(
-              AppIcons.chevronRight,
-              size: AppSpacing.xl,
-              color: context.appColor(AppColorSet.fillPrimary),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -890,12 +890,6 @@ abstract class AppLocalizations {
   /// **'设置'**
   String get profileSettings;
 
-  /// No description provided for @profileMemberBanner.
-  ///
-  /// In zh, this message translates to:
-  /// **'每日签到'**
-  String get profileMemberBanner;
-
   /// No description provided for @profileEditTitle.
   ///
   /// In zh, this message translates to:
@@ -1405,6 +1399,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'今日可刮：1张普通通卡'**
   String get welfareTodayAvailable;
+
+  /// No description provided for @welfarePageTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日签到'**
+  String get welfarePageTitle;
+
+  /// No description provided for @welfareHeroTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日乐到'**
+  String get welfareHeroTag;
+
+  /// No description provided for @welfareHeroTitleLine1.
+  ///
+  /// In zh, this message translates to:
+  /// **'再连续抽奖 {days} 天'**
+  String welfareHeroTitleLine1(int days);
+
+  /// No description provided for @welfareHeroTitleLine2.
+  ///
+  /// In zh, this message translates to:
+  /// **'得 1 次额外抽奖机会！'**
+  String get welfareHeroTitleLine2;
+
+  /// No description provided for @welfareHeroTodayUsed.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日机会已用完，明天再来'**
+  String get welfareHeroTodayUsed;
+
+  /// No description provided for @welfareScratchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'手指涂抹刮开涂层，揭晓今日好礼'**
+  String get welfareScratchHint;
+
+  /// No description provided for @welfareSubsidyGlyph.
+  ///
+  /// In zh, this message translates to:
+  /// **'补'**
+  String get welfareSubsidyGlyph;
+
+  /// No description provided for @welfareTaskSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日任务 · 得积分'**
+  String get welfareTaskSubtitle;
+
+  /// No description provided for @welfareTaskGo.
+  ///
+  /// In zh, this message translates to:
+  /// **'去完成'**
+  String get welfareTaskGo;
+
+  /// No description provided for @welfarePosterTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录专属福利'**
+  String get welfarePosterTag;
+
+  /// No description provided for @welfarePosterCalendarGlyph.
+  ///
+  /// In zh, this message translates to:
+  /// **'签'**
+  String get welfarePosterCalendarGlyph;
+
+  /// No description provided for @welfarePosterCoinAmount.
+  ///
+  /// In zh, this message translates to:
+  /// **'+10'**
+  String get welfarePosterCoinAmount;
+
+  /// No description provided for @welfarePosterSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'连续签到 7 天，最高领 30 金币'**
+  String get welfarePosterSubtitle;
+
+  /// No description provided for @welfarePosterEntryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击前往每日签到页，好礼等你解锁'**
+  String get welfarePosterEntryHint;
+
+  /// No description provided for @welfarePosterEntryAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'去签到 ›'**
+  String get welfarePosterEntryAction;
 
   /// No description provided for @welfareResetSuccess.
   ///

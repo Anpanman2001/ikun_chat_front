@@ -275,7 +275,6 @@
   "profileHistory": "Watch history",
   "profileMessages": "Messages",
   "profileSettings": "Settings",
-  "profileMemberBanner": "Daily check-in",
   "profileEditTitle": "Edit profile",
   "profileEditUserId": "ID: {id}",
   "@profileEditUserId": {
@@ -440,6 +439,28 @@
   "welfareNoRecords": "No records yet. Scratch a card!",
   "welfareTodayUsed": "Today's draw used",
   "welfareTodayAvailable": "1 standard card available today",
+  "welfarePageTitle": "Daily check-in",
+  "welfareHeroTag": "Daily rewards",
+  "welfareHeroTitleLine1": "Draw {days} more days in a row",
+  "@welfareHeroTitleLine1": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "welfareHeroTitleLine2": "to get 1 extra draw!",
+  "welfareHeroTodayUsed": "Today's chance used, come back tomorrow",
+  "welfareScratchHint": "Scratch the cover to reveal today's prize",
+  "welfareSubsidyGlyph": "¥",
+  "welfareTaskSubtitle": "Daily task · Earn points",
+  "welfareTaskGo": "Go",
+  "welfarePosterTag": "Login exclusive reward",
+  "welfarePosterCalendarGlyph": "✓",
+  "welfarePosterCoinAmount": "+10",
+  "welfarePosterSubtitle": "Check in 7 days in a row for up to 30 coins",
+  "welfarePosterEntryHint": "Tap to go to the daily check-in page and unlock rewards",
+  "welfarePosterEntryAction": "Check in ›",
   "welfareResetSuccess": "Today's scratch card and check-in data reset",
   "welfareResetFailedDetail": "Reset failed: {error}",
   "@welfareResetFailedDetail": {

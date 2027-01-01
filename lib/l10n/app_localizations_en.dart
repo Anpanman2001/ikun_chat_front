@@ -453,9 +453,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSettings => 'Settings';
 
   @override
-  String get profileMemberBanner => 'Daily check-in';
-
-  @override
   String get profileEditTitle => 'Edit profile';
 
   @override
@@ -740,6 +737,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welfareTodayAvailable => '1 standard card available today';
+
+  @override
+  String get welfarePageTitle => 'Daily check-in';
+
+  @override
+  String get welfareHeroTag => 'Daily rewards';
+
+  @override
+  String welfareHeroTitleLine1(int days) {
+    return 'Draw $days more days in a row';
+  }
+
+  @override
+  String get welfareHeroTitleLine2 => 'to get 1 extra draw!';
+
+  @override
+  String get welfareHeroTodayUsed => 'Today\'s chance used, come back tomorrow';
+
+  @override
+  String get welfareScratchHint => 'Scratch the cover to reveal today\'s prize';
+
+  @override
+  String get welfareSubsidyGlyph => '¥';
+
+  @override
+  String get welfareTaskSubtitle => 'Daily task · Earn points';
+
+  @override
+  String get welfareTaskGo => 'Go';
+
+  @override
+  String get welfarePosterTag => 'Login exclusive reward';
+
+  @override
+  String get welfarePosterCalendarGlyph => '✓';
+
+  @override
+  String get welfarePosterCoinAmount => '+10';
+
+  @override
+  String get welfarePosterSubtitle =>
+      'Check in 7 days in a row for up to 30 coins';
+
+  @override
+  String get welfarePosterEntryHint =>
+      'Tap to go to the daily check-in page and unlock rewards';
+
+  @override
+  String get welfarePosterEntryAction => 'Check in ›';
 
   @override
   String get welfareResetSuccess =>

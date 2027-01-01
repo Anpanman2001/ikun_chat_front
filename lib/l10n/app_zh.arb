@@ -275,7 +275,6 @@
   "profileHistory": "观看历史",
   "profileMessages": "消息中心",
   "profileSettings": "设置",
-  "profileMemberBanner": "每日签到",
   "profileEditTitle": "编辑资料",
   "profileEditUserId": "ID: {id}",
   "@profileEditUserId": {
@@ -440,6 +439,28 @@
   "welfareNoRecords": "暂无记录，快去刮一张吧",
   "welfareTodayUsed": "今日机会已用完",
   "welfareTodayAvailable": "今日可刮：1张普通通卡",
+  "welfarePageTitle": "每日签到",
+  "welfareHeroTag": "每日乐到",
+  "welfareHeroTitleLine1": "再连续抽奖 {days} 天",
+  "@welfareHeroTitleLine1": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "welfareHeroTitleLine2": "得 1 次额外抽奖机会！",
+  "welfareHeroTodayUsed": "今日机会已用完，明天再来",
+  "welfareScratchHint": "手指涂抹刮开涂层，揭晓今日好礼",
+  "welfareSubsidyGlyph": "补",
+  "welfareTaskSubtitle": "每日任务 · 得积分",
+  "welfareTaskGo": "去完成",
+  "welfarePosterTag": "登录专属福利",
+  "welfarePosterCalendarGlyph": "签",
+  "welfarePosterCoinAmount": "+10",
+  "welfarePosterSubtitle": "连续签到 7 天，最高领 30 金币",
+  "welfarePosterEntryHint": "点击前往每日签到页，好礼等你解锁",
+  "welfarePosterEntryAction": "去签到 ›",
   "welfareResetSuccess": "已重置今日刮卡与签到数据",
   "welfareResetFailedDetail": "重置失败: {error}",
   "@welfareResetFailedDetail": {

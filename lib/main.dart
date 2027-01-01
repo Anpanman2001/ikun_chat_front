@@ -22,7 +22,9 @@ import 'package:chatfront/features/profile/page/profile_works_page.dart';
 import 'package:chatfront/features/shell/page/main_screen.dart';
 import 'package:chatfront/features/video/page/video_player_screen.dart';
 import 'package:chatfront/features/welfare/page/welfare_screen.dart';
+import 'package:chatfront/features/welfare/widget/check_in_poster_dialog.dart';
 import 'package:chatfront/l10n/app_localizations.dart';
+import 'package:chatfront/uikit/theme/app_color_set.dart';
 import 'package:chatfront/uikit/theme/app_theme_controller.dart';
 import 'package:chatfront/uikit/theme/app_theme_scope.dart';
 
@@ -50,6 +52,27 @@ void _navigateToLogin() {
   });
 }
 
+/// 冷启动海报弹窗：仅作为每日签到页入口，不在弹窗内完成签到。
+Future<void> _showCheckInPoster(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierColor: context
+        .appColor(AppColorSet.textPrimary)
+        .withValues(alpha: _Constants.posterScrimAlpha),
+    builder: (_) => CheckInPosterDialog(
+      onEntry: () {
+        Navigator.of(context).pop();
+        navigatorKey.currentState?.pushNamed(
+          AppRoutes.welfare,
+          arguments: WelfareRouteArgs(userName: AuthService.userName ?? ''),
+        );
+      },
+      onClose: () => Navigator.of(context).pop(),
+    ),
+  );
+}
+
 Route<dynamic> _invalidArgsRoute(RouteSettings settings) =>
     MaterialPageRoute(settings: settings, builder: (_) => const LoginScreen());
 
@@ -58,13 +81,12 @@ Route<dynamic> _profileSecondaryRoute(
   Widget Function(ProfileRouteArgs args) builder,
 ) {
   final args = settings.arguments;
-  if (args is! ProfileRouteArgs || args.userId.isEmpty || args.userName.isEmpty) {
+  if (args is! ProfileRouteArgs ||
+      args.userId.isEmpty ||
+      args.userName.isEmpty) {
     return _invalidArgsRoute(settings);
   }
-  return MaterialPageRoute(
-    settings: settings,
-    builder: (_) => builder(args),
-  );
+  return MaterialPageRoute(settings: settings, builder: (_) => builder(args));
 }
 
 Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
@@ -112,10 +134,8 @@ Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
       }
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => VideoPlayerScreen(
-          video: args.video,
-          related: args.related,
-        ),
+        builder: (_) =>
+            VideoPlayerScreen(video: args.video, related: args.related),
       );
     case AppRoutes.profileWorks:
       return _profileSecondaryRoute(
@@ -250,6 +270,12 @@ class _SplashGateState extends State<SplashGate> {
             userName: AuthService.userName ?? '',
           ),
         );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final nav = navigatorKey.currentState;
+          if (nav == null) return;
+          _showCheckInPoster(nav.context);
+        });
       } else {
         Navigator.of(context).pushReplacementNamed(AppRoutes.login);
       }
@@ -276,4 +302,5 @@ class _SplashGateState extends State<SplashGate> {
 
 abstract class _Constants {
   static const double progressGap = 16;
+  static const double posterScrimAlpha = 0.6;
 }

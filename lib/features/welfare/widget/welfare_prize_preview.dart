@@ -14,7 +14,7 @@ class WelfarePrizePreviewData {
   final List<String> amounts;
 }
 
-/// 纯展示组件：横向奖品预览列表。
+/// 纯展示组件：2×2 奖品预览卡片。
 class WelfarePrizePreview extends StatelessWidget {
   const WelfarePrizePreview({super.key, required this.data});
 
@@ -22,63 +22,106 @@ class WelfarePrizePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var row = 0; row < _Constants.rowCount; row++) ...[
+          if (row > 0) const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(child: _PrizeCard(amount: data.amounts[row * 2])),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: _PrizeCard(amount: data.amounts[row * 2 + 1])),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PrizeCard extends StatelessWidget {
+  const _PrizeCard({required this.amount});
+
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final primary = context.appColor(AppColorSet.fillPrimary);
-    return SizedBox(
-      height: AppSpacing.xl * 3 + AppSpacing.md,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: data.amounts.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (_, i) => Container(
-          width: AppSpacing.xxl * 3 + AppSpacing.md,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: context.appColor(AppColorSet.surface),
-            borderRadius: BorderRadius.circular(
-              context.appShape(AppShapeSet.radiusMd),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: context.appColor(AppColorSet.shadow),
-                blurRadius: AppSpacing.sm,
-                offset: Offset(0, AppSpacing.xs),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.welfareSubsidyLabel,
-                style: context
-                    .appTypography(AppFontSet.caption)
-                    .textStyle
-                    .copyWith(
-                      color: context.appColor(AppColorSet.textSecondary),
-                    ),
-              ),
-              const Spacer(),
-              Row(
-                children: [
-                  Text(
-                    l10n.welfarePrizeAmount(data.amounts[i]),
-                    style: context
-                        .appTypography(AppFontSet.titleSmall)
-                        .textStyle
-                        .copyWith(color: primary, fontWeight: FontWeight.w700),
-                  ),
-                  SizedBox(width: AppSpacing.xs / 2),
-                  Icon(Icons.bolt, size: AppSpacing.lg, color: primary),
-                ],
-              ),
-            ],
-          ),
+    return Container(
+      height: _Constants.cardHeight,
+      padding: const EdgeInsets.symmetric(horizontal: _Constants.cardPadding),
+      decoration: BoxDecoration(
+        color: context.appColor(AppColorSet.surface),
+        borderRadius: BorderRadius.circular(
+          context.appShape(AppShapeSet.radiusLg),
         ),
+        border: Border.all(
+          color: context.appColor(AppColorSet.border),
+          width: context.appShape(AppShapeSet.borderWidthThin),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: _Constants.iconSize,
+            height: _Constants.iconSize,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: context.appColor(AppColorSet.fillPrimarySubtle),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              l10n.welfareSubsidyGlyph,
+              style: context
+                  .appTypography(AppFontSet.bodySmall)
+                  .textStyle
+                  .copyWith(fontWeight: FontWeight.w700, color: primary),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm + AppSpacing.xs / 2),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.welfareSubsidyLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(
+                        color: context.appColor(AppColorSet.textSecondary),
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.xs / 2),
+                Text(
+                  l10n.welfarePrizeAmount(amount),
+                  maxLines: 1,
+                  style: context
+                      .appTypography(AppFontSet.titleSmall)
+                      .textStyle
+                      .copyWith(
+                        fontSize: _Constants.amountFontSize,
+                        fontWeight: FontWeight.w800,
+                        color: primary,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+abstract class _Constants {
+  static const int rowCount = 2;
+  static const double cardHeight = 70;
+  static const double cardPadding = 14;
+  static const double iconSize = 36;
+  static const double amountFontSize = 18;
 }

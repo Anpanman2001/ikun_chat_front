@@ -445,9 +445,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileSettings => '设置';
 
   @override
-  String get profileMemberBanner => '每日签到';
-
-  @override
   String get profileEditTitle => '编辑资料';
 
   @override
@@ -728,6 +725,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get welfareTodayAvailable => '今日可刮：1张普通通卡';
+
+  @override
+  String get welfarePageTitle => '每日签到';
+
+  @override
+  String get welfareHeroTag => '每日乐到';
+
+  @override
+  String welfareHeroTitleLine1(int days) {
+    return '再连续抽奖 $days 天';
+  }
+
+  @override
+  String get welfareHeroTitleLine2 => '得 1 次额外抽奖机会！';
+
+  @override
+  String get welfareHeroTodayUsed => '今日机会已用完，明天再来';
+
+  @override
+  String get welfareScratchHint => '手指涂抹刮开涂层，揭晓今日好礼';
+
+  @override
+  String get welfareSubsidyGlyph => '补';
+
+  @override
+  String get welfareTaskSubtitle => '每日任务 · 得积分';
+
+  @override
+  String get welfareTaskGo => '去完成';
+
+  @override
+  String get welfarePosterTag => '登录专属福利';
+
+  @override
+  String get welfarePosterCalendarGlyph => '签';
+
+  @override
+  String get welfarePosterCoinAmount => '+10';
+
+  @override
+  String get welfarePosterSubtitle => '连续签到 7 天，最高领 30 金币';
+
+  @override
+  String get welfarePosterEntryHint => '点击前往每日签到页，好礼等你解锁';
+
+  @override
+  String get welfarePosterEntryAction => '去签到 ›';
 
   @override
   String get welfareResetSuccess => '已重置今日刮卡与签到数据';
