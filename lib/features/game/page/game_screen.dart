@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,7 +7,6 @@ import '../../../core/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
-import '../../../uikit/theme/app_shape_set.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_button.dart';
@@ -18,6 +18,7 @@ import '../controller/game_controller.dart';
 import '../model/game_state.dart';
 import '../service/game_repository.dart';
 import '../widget/game_cell.dart';
+import '../widget/game_hub_visual.dart';
 import '../widget/game_header.dart';
 import '../widget/leaderboard_dialog.dart';
 
@@ -62,8 +63,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 }
 
-/// 游戏模式选择中心（P2-1）。
-class GameHubView extends StatelessWidget {
+/// 游戏模式选择中心：P7 暗夜霓虹视觉 Hub。
+class GameHubView extends StatefulWidget {
   const GameHubView({
     super.key,
     required this.onStartWhack,
@@ -76,304 +77,31 @@ class GameHubView extends StatelessWidget {
   final VoidCallback onShowLeaderboard;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  State<GameHubView> createState() => _GameHubViewState();
+}
 
+class _GameHubViewState extends State<GameHubView> {
+  late final Future<int> _bestTimeFuture = GameRepository().loadBestTimeMs();
+
+  @override
+  Widget build(BuildContext context) {
     return FutureBuilder<int>(
-      future: GameRepository().loadBestTimeMs(),
+      future: _bestTimeFuture,
       builder: (context, snapshot) {
         final bestMs = snapshot.data ?? 0;
         final fastest = bestMs > 0
             ? '${(bestMs / 1000).toStringAsFixed(1)}s'
             : '--';
-        return _buildHub(context, l10n, fastest);
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: GameHubVisual(
+            fastest: fastest,
+            onStartWhack: widget.onStartWhack,
+            onStartMath: widget.onStartMath,
+            onShowLeaderboard: widget.onShowLeaderboard,
+          ),
+        );
       },
-    );
-  }
-
-  Widget _buildHub(
-    BuildContext context,
-    AppLocalizations l10n,
-    String fastest,
-  ) {
-    return FScaffold(
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.gameCenterSubtitle,
-                style: context
-                    .appTypography(AppFontSet.bodySmall)
-                    .textStyle
-                    .copyWith(
-                      color: context.appColor(AppColorSet.textSecondary),
-                    ),
-              ),
-              SizedBox(height: AppSpacing.md),
-              _MathModeCard(onStart: onStartMath, fastest: fastest),
-              SizedBox(height: AppSpacing.md),
-              _WhackModeCard(onStart: onStartWhack),
-              SizedBox(height: AppSpacing.md),
-              AppCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                onTap: onShowLeaderboard,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: context.appColor(AppColorSet.fillPrimarySubtle),
-                        borderRadius: BorderRadius.circular(
-                          context.appShape(AppShapeSet.radiusMd),
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        FIcons.trophy,
-                        color: context.appColor(AppColorSet.fillPrimary),
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.gameLeaderboardEntry,
-                            style: context
-                                .appTypography(AppFontSet.label)
-                                .textStyle
-                                .copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          SizedBox(height: AppSpacing.xs),
-                          Text(
-                            l10n.gameLeaderboardEntrySub(fastest),
-                            style: context
-                                .appTypography(AppFontSet.bodySmall)
-                                .textStyle
-                                .copyWith(
-                                  color: context.appColor(
-                                    AppColorSet.textSecondary,
-                                  ),
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: context.appColor(AppColorSet.textTertiary),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MathModeCard extends StatelessWidget {
-  const _MathModeCard({required this.onStart, required this.fastest});
-
-  final VoidCallback onStart;
-  final String fastest;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: context.appColor(AppColorSet.fillPrimarySubtle),
-                  borderRadius: BorderRadius.circular(
-                    context.appShape(AppShapeSet.radiusMd),
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '÷×',
-                  style: context
-                      .appTypography(AppFontSet.titleLarge)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.fillPrimary),
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          l10n.gameModeMathTitle,
-                          style: context
-                              .appTypography(AppFontSet.titleSmall)
-                              .textStyle
-                              .copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        SizedBox(width: AppSpacing.sm),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.appColor(AppColorSet.fillPrimary),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            l10n.gameModeMathBadge,
-                            style: context
-                                .appTypography(AppFontSet.caption)
-                                .textStyle
-                                .copyWith(
-                                  color: context.appColor(
-                                    AppColorSet.textOnPrimary,
-                                  ),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.gameModeMathDesc,
-                      style: context
-                          .appTypography(AppFontSet.bodySmall)
-                          .textStyle
-                          .copyWith(
-                            color: context.appColor(AppColorSet.textSecondary),
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.md),
-          Divider(height: 1, color: context.appColor(AppColorSet.divider)),
-          SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '⚡ ${l10n.gameModeAiRace}',
-                  style: context
-                      .appTypography(AppFontSet.bodySmall)
-                      .textStyle
-                      .copyWith(color: context.appColor(AppColorSet.info)),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  '🏆 ${l10n.gameModeAsyncPk}',
-                  style: context
-                      .appTypography(AppFontSet.bodySmall)
-                      .textStyle
-                      .copyWith(color: context.appColor(AppColorSet.warning)),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.mathMyTime(fastest),
-                  style: context
-                      .appTypography(AppFontSet.bodySmall)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textTertiary),
-                      ),
-                ),
-              ),
-              AppButton(label: l10n.gameStartDuel, onPressed: onStart),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WhackModeCard extends StatelessWidget {
-  const _WhackModeCard({required this.onStart});
-
-  final VoidCallback onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: context.appColor(AppColorSet.fillWarningSubtle),
-              borderRadius: BorderRadius.circular(
-                context.appShape(AppShapeSet.radiusMd),
-              ),
-            ),
-            alignment: Alignment.center,
-            child: const Text('🐹', style: TextStyle(fontSize: 24)),
-          ),
-          SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.gameModeWhackTitle,
-                  style: context
-                      .appTypography(AppFontSet.titleSmall)
-                      .textStyle
-                      .copyWith(fontWeight: FontWeight.w700),
-                ),
-                SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.gameModeWhackDesc,
-                  style: context
-                      .appTypography(AppFontSet.bodySmall)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textSecondary),
-                      ),
-                ),
-              ],
-            ),
-          ),
-          AppButton(
-            variant: AppButtonVariant.secondary,
-            label: l10n.gameStartWhack,
-            onPressed: onStart,
-          ),
-        ],
-      ),
     );
   }
 }
