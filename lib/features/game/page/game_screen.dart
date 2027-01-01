@@ -97,10 +97,6 @@ class GameHubView extends StatelessWidget {
     String fastest,
   ) {
     return FScaffold(
-      header: AppHeader(
-        title: Text(l10n.gameCenterTitle),
-        titleAlignment: Alignment.center,
-      ),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -112,13 +108,12 @@ class GameHubView extends StatelessWidget {
                 style: context
                     .appTypography(AppFontSet.bodySmall)
                     .textStyle
-                    .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                    .copyWith(
+                      color: context.appColor(AppColorSet.textSecondary),
+                    ),
               ),
               SizedBox(height: AppSpacing.md),
-              _MathModeCard(
-                onStart: onStartMath,
-                fastest: fastest,
-              ),
+              _MathModeCard(onStart: onStartMath, fastest: fastest),
               SizedBox(height: AppSpacing.md),
               _WhackModeCard(onStart: onStartWhack),
               SizedBox(height: AppSpacing.md),
@@ -314,10 +309,7 @@ class _MathModeCard extends StatelessWidget {
                       ),
                 ),
               ),
-              AppButton(
-                label: l10n.gameStartDuel,
-                onPressed: onStart,
-              ),
+              AppButton(label: l10n.gameStartDuel, onPressed: onStart),
             ],
           ),
         ],

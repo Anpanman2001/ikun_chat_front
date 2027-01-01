@@ -171,9 +171,10 @@ class _ProfileEditViewState extends State<ProfileEditView> {
           onPress: controller.saving ? null : _save,
           child: Text(
             l10n.profileEditSave,
-            style: context.appTypography(AppFontSet.label).textStyle.copyWith(
-                  color: context.appColor(AppColorSet.fillPrimary),
-                ),
+            style: context
+                .appTypography(AppFontSet.label)
+                .textStyle
+                .copyWith(color: context.appColor(AppColorSet.fillPrimary)),
           ),
         ),
       ],
@@ -197,10 +198,11 @@ class _ProfileEditViewState extends State<ProfileEditView> {
     ProfileEditController controller,
     AppLocalizations l10n,
   ) {
-    final name = controller.nickname.isEmpty ? widget.args.userName : controller.nickname;
+    final name = controller.nickname.isEmpty
+        ? widget.args.userName
+        : controller.nickname;
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
-      showShadow: false,
       child: Row(
         children: [
           AppAvatar(
@@ -216,22 +218,32 @@ class _ProfileEditViewState extends State<ProfileEditView> {
               children: [
                 Text(
                   name,
-                  style: context.appTypography(AppFontSet.titleSmall).textStyle
+                  style: context
+                      .appTypography(AppFontSet.titleSmall)
+                      .textStyle
                       .copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: AppSpacing.xs / 2),
                 Text(
                   l10n.profileEditUserId(widget.args.userId),
-                  style: context.appTypography(AppFontSet.caption).textStyle
-                      .copyWith(color: context.appColor(AppColorSet.textTertiary)),
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(
+                        color: context.appColor(AppColorSet.textTertiary),
+                      ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 InkWell(
                   onTap: _editAvatar,
                   child: Text(
                     l10n.profileEditAvatar,
-                    style: context.appTypography(AppFontSet.labelSmall).textStyle
-                        .copyWith(color: context.appColor(AppColorSet.fillPrimary)),
+                    style: context
+                        .appTypography(AppFontSet.labelSmall)
+                        .textStyle
+                        .copyWith(
+                          color: context.appColor(AppColorSet.fillPrimary),
+                        ),
                   ),
                 ),
               ],
@@ -254,7 +266,6 @@ class _ProfileEditViewState extends State<ProfileEditView> {
   ) {
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      showShadow: false,
       child: Column(
         children: [
           _editRow(
@@ -301,7 +312,6 @@ class _ProfileEditViewState extends State<ProfileEditView> {
   ) {
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      showShadow: false,
       child: Column(
         children: [
           _editRow(
@@ -363,7 +373,6 @@ class _ProfileEditViewState extends State<ProfileEditView> {
   ) {
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
-      showShadow: false,
       child: Row(
         children: [
           Text(
@@ -387,7 +396,9 @@ class _ProfileEditViewState extends State<ProfileEditView> {
           const SizedBox(width: AppSpacing.sm),
           Text(
             '${controller.completeness}%',
-            style: context.appTypography(AppFontSet.labelSmall).textStyle
+            style: context
+                .appTypography(AppFontSet.labelSmall)
+                .textStyle
                 .copyWith(color: context.appColor(AppColorSet.fillPrimary)),
           ),
         ],
@@ -410,7 +421,10 @@ class _ProfileEditViewState extends State<ProfileEditView> {
         ),
         child: Row(
           children: [
-            Text(label, style: context.appTypography(AppFontSet.body).textStyle),
+            Text(
+              label,
+              style: context.appTypography(AppFontSet.body).textStyle,
+            ),
             const Spacer(),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 168),
@@ -419,8 +433,12 @@ class _ProfileEditViewState extends State<ProfileEditView> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
-                style: context.appTypography(AppFontSet.bodySmall).textStyle
-                    .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                style: context
+                    .appTypography(AppFontSet.bodySmall)
+                    .textStyle
+                    .copyWith(
+                      color: context.appColor(AppColorSet.textSecondary),
+                    ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -436,12 +454,12 @@ class _ProfileEditViewState extends State<ProfileEditView> {
   }
 
   Widget _divider(BuildContext context) => Divider(
-        height: 1,
-        thickness: 1,
-        indent: AppSpacing.md,
-        endIndent: AppSpacing.md,
-        color: context.appColor(AppColorSet.divider),
-      );
+    height: 1,
+    thickness: 1,
+    indent: AppSpacing.md,
+    endIndent: AppSpacing.md,
+    color: context.appColor(AppColorSet.divider),
+  );
 
   Widget _tagChip(
     BuildContext context,
@@ -466,7 +484,10 @@ class _ProfileEditViewState extends State<ProfileEditView> {
         ),
         child: Text(
           label,
-          style: context.appTypography(AppFontSet.labelSmall).textStyle.copyWith(
+          style: context
+              .appTypography(AppFontSet.labelSmall)
+              .textStyle
+              .copyWith(
                 color: selected
                     ? context.appColor(AppColorSet.fillPrimary)
                     : context.appColor(AppColorSet.textSecondary),

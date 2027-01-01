@@ -156,10 +156,11 @@ class _ChatViewState extends State<ChatView> {
                           itemBuilder: (_, i) {
                             final session = sessions[i];
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.sm,
+                              ),
                               child: AppCard(
                                 padding: const EdgeInsets.all(AppSpacing.sm),
-                                showShadow: false,
                                 onTap: () {
                                   dialogContext
                                       .read<ChatController>()
@@ -182,7 +183,9 @@ class _ChatViewState extends State<ChatView> {
                                           child: Text(
                                             session.username,
                                             style: context
-                                                .appTypography(AppFontSet.titleSmall)
+                                                .appTypography(
+                                                  AppFontSet.titleSmall,
+                                                )
                                                 .textStyle,
                                           ),
                                         ),

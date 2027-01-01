@@ -25,6 +25,7 @@ import 'package:chatfront/features/welfare/page/welfare_screen.dart';
 import 'package:chatfront/features/welfare/widget/check_in_poster_dialog.dart';
 import 'package:chatfront/l10n/app_localizations.dart';
 import 'package:chatfront/uikit/theme/app_color_set.dart';
+import 'package:chatfront/uikit/theme/app_page_transitions.dart';
 import 'package:chatfront/uikit/theme/app_theme_controller.dart';
 import 'package:chatfront/uikit/theme/app_theme_scope.dart';
 
@@ -87,6 +88,24 @@ Route<dynamic> _profileSecondaryRoute(
     return _invalidArgsRoute(settings);
   }
   return MaterialPageRoute(settings: settings, builder: (_) => builder(args));
+}
+
+/// 统一主题：注册全局「从右往左」页面转场。
+ThemeData _appTheme(Brightness brightness) {
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: AppSlidePageTransitionsBuilder(),
+        TargetPlatform.iOS: AppSlidePageTransitionsBuilder(),
+        TargetPlatform.linux: AppSlidePageTransitionsBuilder(),
+        TargetPlatform.macOS: AppSlidePageTransitionsBuilder(),
+        TargetPlatform.windows: AppSlidePageTransitionsBuilder(),
+        TargetPlatform.fuchsia: AppSlidePageTransitionsBuilder(),
+      },
+    ),
+  );
 }
 
 Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
@@ -218,8 +237,8 @@ class _ThemedApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        theme: ThemeData(useMaterial3: true, brightness: Brightness.light),
-        darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
+        theme: _appTheme(Brightness.light),
+        darkTheme: _appTheme(Brightness.dark),
         themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
         builder: (context, child) {
           AppL10n.setCurrent(AppLocalizations.of(context));

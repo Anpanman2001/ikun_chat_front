@@ -69,13 +69,22 @@ class ProfileSettingsView extends StatelessWidget {
                     children: [
                       Text(
                         l10n.settingsAccountName,
-                        style: context.appTypography(AppFontSet.titleSmall).textStyle,
+                        style: context
+                            .appTypography(AppFontSet.titleSmall)
+                            .textStyle,
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        l10n.settingsAccountId(args.userId.isEmpty ? '882310' : args.userId),
-                        style: context.appTypography(AppFontSet.caption).textStyle.copyWith(
-                              color: context.appColor(AppColorSet.textSecondary),
+                        l10n.settingsAccountId(
+                          args.userId.isEmpty ? '882310' : args.userId,
+                        ),
+                        style: context
+                            .appTypography(AppFontSet.caption)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(
+                                AppColorSet.textSecondary,
+                              ),
                             ),
                       ),
                     ],
@@ -94,7 +103,9 @@ class ProfileSettingsView extends StatelessWidget {
             children: [
               _SwitchRow(
                 label: l10n.settingsDarkMode,
-                value: darkMode ? l10n.settingsDarkModeOn : l10n.settingsDarkModeOff,
+                value: darkMode
+                    ? l10n.settingsDarkModeOn
+                    : l10n.settingsDarkModeOff,
                 onChanged: controller.setDarkMode,
                 enabledValue: darkMode,
               ),
@@ -108,7 +119,10 @@ class ProfileSettingsView extends StatelessWidget {
                 enabledValue: controller.notificationsEnabled,
               ),
               _Divider(),
-              _ArrowRow(label: l10n.settingsLanguage, value: l10n.settingsLanguageValue),
+              _ArrowRow(
+                label: l10n.settingsLanguage,
+                value: l10n.settingsLanguageValue,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -129,7 +143,10 @@ class ProfileSettingsView extends StatelessWidget {
             children: [
               _ArrowRow(label: l10n.settingsHelp),
               _Divider(),
-              _ArrowRow(label: l10n.settingsAboutUs, value: l10n.settingsVersion),
+              _ArrowRow(
+                label: l10n.settingsAboutUs,
+                value: l10n.settingsVersion,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -140,10 +157,9 @@ class ProfileSettingsView extends StatelessWidget {
                 : () async {
                     await controller.logout();
                     if (!context.mounted) return;
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      AppRoutes.login,
-                      (_) => false,
-                    );
+                    Navigator.of(
+                      context,
+                    ).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
                   },
             child: controller.loggingOut
                 ? const SizedBox(
@@ -173,9 +189,10 @@ class _SectionLabel extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: context.appTypography(AppFontSet.caption).textStyle.copyWith(
-              color: context.appColor(AppColorSet.textSecondary),
-            ),
+        style: context
+            .appTypography(AppFontSet.caption)
+            .textStyle
+            .copyWith(color: context.appColor(AppColorSet.textSecondary)),
       ),
     );
   }
@@ -190,7 +207,6 @@ class _SettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      showShadow: false,
       child: Column(children: children),
     );
   }
@@ -227,9 +243,10 @@ class _ArrowRow extends StatelessWidget {
           if (value != null)
             Text(
               value!,
-              style: context.appTypography(AppFontSet.caption).textStyle.copyWith(
-                    color: context.appColor(AppColorSet.textSecondary),
-                  ),
+              style: context
+                  .appTypography(AppFontSet.caption)
+                  .textStyle
+                  .copyWith(color: context.appColor(AppColorSet.textSecondary)),
             ),
           const SizedBox(width: AppSpacing.xs),
           Icon(
@@ -239,7 +256,8 @@ class _ArrowRow extends StatelessWidget {
           ),
         ],
       ),
-      onTap: () => showFToast(context: context, title: Text(l10n.settingsComingSoon)),
+      onTap: () =>
+          showFToast(context: context, title: Text(l10n.settingsComingSoon)),
     );
   }
 }
@@ -267,9 +285,10 @@ class _SwitchRow extends StatelessWidget {
         children: [
           Text(
             value,
-            style: context.appTypography(AppFontSet.caption).textStyle.copyWith(
-                  color: context.appColor(AppColorSet.textSecondary),
-                ),
+            style: context
+                .appTypography(AppFontSet.caption)
+                .textStyle
+                .copyWith(color: context.appColor(AppColorSet.textSecondary)),
           ),
           const SizedBox(width: AppSpacing.sm),
           Switch(

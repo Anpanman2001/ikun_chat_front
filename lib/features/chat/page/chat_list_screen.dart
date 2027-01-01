@@ -12,7 +12,6 @@ import '../../../uikit/theme/app_theme_scope.dart';
 import '../../../uikit/widgets/app_avatar.dart';
 import '../../../uikit/widgets/app_badge.dart';
 import '../../../uikit/widgets/app_card.dart';
-import '../../../uikit/widgets/app_header.dart';
 import '../../../uikit/widgets/app_search_bar.dart';
 import '../controller/chat_controller.dart';
 import '../model/chat_insight.dart';
@@ -77,49 +76,49 @@ class _ChatListViewState extends State<ChatListView> {
 
     return FScaffold(
       childPad: false,
-      header: AppHeader(
-        title: Text(l10n.tabChat),
-        titleAlignment: Alignment.center,
-      ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: AppSearchBar(
+                compact: true,
+                hintText: l10n.chatSearchHint,
+                controller: _searchController,
+              ),
             ),
-            child: AppSearchBar(
-              compact: true,
-              hintText: l10n.chatSearchHint,
-              controller: _searchController,
+            _filters(context, state.sessions, l10n),
+            Expanded(
+              child: state.sessions.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.chatNoSessions,
+                        style: context
+                            .appTypography(AppFontSet.bodySmall)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(AppColorSet.textTertiary),
+                            ),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
+                      ),
+                      itemCount: _visibleSessions(state.sessions).length,
+                      itemBuilder: (_, i) => _sessionCard(
+                        context,
+                        _visibleSessions(state.sessions)[i],
+                        l10n,
+                      ),
+                    ),
             ),
-          ),
-          _filters(context, state.sessions, l10n),
-          Expanded(
-            child: state.sessions.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.chatNoSessions,
-                      style: context.appTypography(AppFontSet.bodySmall).textStyle
-                          .copyWith(
-                            color: context.appColor(AppColorSet.textTertiary),
-                          ),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
-                    ),
-                    itemCount: _visibleSessions(state.sessions).length,
-                    itemBuilder: (_, i) => _sessionCard(
-                      context,
-                      _visibleSessions(state.sessions)[i],
-                      l10n,
-                    ),
-                  ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -168,7 +167,9 @@ class _ChatListViewState extends State<ChatListView> {
                 ),
                 child: Text(
                   '${item.$2} ${item.$3}',
-                  style: context.appTypography(AppFontSet.labelSmall).textStyle
+                  style: context
+                      .appTypography(AppFontSet.labelSmall)
+                      .textStyle
                       .copyWith(
                         color: _filter == item.$1
                             ? context.appColor(AppColorSet.fillPrimary)
@@ -213,7 +214,6 @@ class _ChatListViewState extends State<ChatListView> {
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      showShadow: false,
       onTap: () async {
         await context.read<ChatController>().markSessionRead(session.userId);
         if (!context.mounted) return;
@@ -246,14 +246,20 @@ class _ChatListViewState extends State<ChatListView> {
                         session.username,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.appTypography(AppFontSet.titleSmall).textStyle
+                        style: context
+                            .appTypography(AppFontSet.titleSmall)
+                            .textStyle
                             .copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                     Text(
                       time,
-                      style: context.appTypography(AppFontSet.caption).textStyle
-                          .copyWith(color: context.appColor(AppColorSet.textTertiary)),
+                      style: context
+                          .appTypography(AppFontSet.caption)
+                          .textStyle
+                          .copyWith(
+                            color: context.appColor(AppColorSet.textTertiary),
+                          ),
                     ),
                   ],
                 ),
@@ -273,8 +279,14 @@ class _ChatListViewState extends State<ChatListView> {
                         session.lastMessage,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.appTypography(AppFontSet.bodySmall).textStyle
-                            .copyWith(color: context.appColor(AppColorSet.textSecondary)),
+                        style: context
+                            .appTypography(AppFontSet.bodySmall)
+                            .textStyle
+                            .copyWith(
+                              color: context.appColor(
+                                AppColorSet.textSecondary,
+                              ),
+                            ),
                       ),
                     ),
                     if (session.unread > 0)

@@ -26,7 +26,6 @@ class VideoCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.xs),
-      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -72,7 +71,9 @@ class VideoCard extends StatelessWidget {
                             .appTypography(AppFontSet.caption)
                             .textStyle
                             .copyWith(
-                              color: context.appColor(AppColorSet.textSecondary),
+                              color: context.appColor(
+                                AppColorSet.textSecondary,
+                              ),
                             ),
                       ),
                     ),
@@ -185,7 +186,9 @@ class VideoCard extends StatelessWidget {
         Positioned.fill(
           child: cover != null && cover.isNotEmpty
               ? Image.network(
-                  cover.startsWith('http') ? cover : '${AppConfig.baseUrl}$cover',
+                  cover.startsWith('http')
+                      ? cover
+                      : '${AppConfig.baseUrl}$cover',
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => _placeholder(context),
                 )

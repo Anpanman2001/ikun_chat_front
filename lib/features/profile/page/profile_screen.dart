@@ -200,8 +200,8 @@ class _ProfileViewState extends State<ProfileView>
     return FScaffold(
       childPad: false,
       header: AppHeader(
-        title: Text(l10n.profileTitle),
-        titleAlignment: Alignment.center,
+        title: const SizedBox.shrink(),
+        titleAlignment: Alignment.centerLeft,
         trailing: [
           FHeaderAction(
             icon: Icon(
@@ -253,7 +253,6 @@ class _ProfileViewState extends State<ProfileView>
         : widget.userName;
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
-      showShadow: false,
       child: Row(
         children: [
           AppAvatar(
@@ -345,7 +344,6 @@ class _ProfileViewState extends State<ProfileView>
     ];
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      showShadow: false,
       child: Row(
         children: [
           for (var i = 0; i < values.length; i++) ...[
@@ -394,7 +392,6 @@ class _ProfileViewState extends State<ProfileView>
     ];
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      showShadow: false,
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
@@ -431,7 +428,7 @@ class _ProfileViewState extends State<ProfileView>
             if (i < items.length - 1)
               Divider(
                 height: 1,
-                indent: AppSpacing.xl * 3 + AppSpacing.md,
+                indent: AppSpacing.md + AppSpacing.xl + AppSpacing.md,
                 endIndent: AppSpacing.md,
                 color: context.appColor(AppColorSet.border),
               ),
