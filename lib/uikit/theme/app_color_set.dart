@@ -61,4 +61,10 @@ enum AppColorSet {
   // 固定语义（不随主题变化）
   gold,
   transparent,
+  gameBackdrop,
+  gameCardSurface,
+  brandAccent,
+  accentPink,
+  accentTeal,
+  warningSoft,
 }

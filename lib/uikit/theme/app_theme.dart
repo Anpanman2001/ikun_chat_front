@@ -67,6 +67,12 @@ class AppLightTheme implements AppThemeProviding {
 
     AppColorSet.gold => AppPalette.gold,
     AppColorSet.transparent => AppPalette.transparent,
+    AppColorSet.gameBackdrop => AppPalette.gameNight,
+    AppColorSet.gameCardSurface => AppPalette.gameNightCard,
+    AppColorSet.brandAccent => AppPalette.brand400,
+    AppColorSet.accentPink => AppPalette.pink500,
+    AppColorSet.accentTeal => AppPalette.teal600,
+    AppColorSet.warningSoft => AppPalette.warning300,
   };
 
   @override
@@ -192,6 +198,12 @@ class AppDarkTheme implements AppThemeProviding {
 
     AppColorSet.gold => AppPalette.gold,
     AppColorSet.transparent => AppPalette.transparent,
+    AppColorSet.gameBackdrop => AppPalette.gameNight,
+    AppColorSet.gameCardSurface => AppPalette.gameNightCard,
+    AppColorSet.brandAccent => AppPalette.brand400,
+    AppColorSet.accentPink => AppPalette.pink500,
+    AppColorSet.accentTeal => AppPalette.teal600,
+    AppColorSet.warningSoft => AppPalette.warning300,
   };
 
   @override

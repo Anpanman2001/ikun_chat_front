@@ -794,5 +794,28 @@
   },
   "mathIncompleteAi": "AI finished 10 questions first, try again",
   "mathIncompleteTarget": "Did not finish 10 within the target time",
-  "authBrandMark": "IK"
+  "authBrandMark": "IK",
+  "chatHomeGreeting": "Hi, {name}",
+  "@chatHomeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHomeSubtitle": "Who would you like to chat with today?",
+  "chatFeaturedGroupsTitle": "Featured group chats",
+  "chatRecentChatsTitle": "Recent chats",
+  "gameHeroTag": "Popular games",
+  "gameFilterAll": "All",
+  "gameFilterDuel": "Duel",
+  "gameFilterCasual": "Casual",
+  "gamePopularModesTitle": "Popular modes",
+  "gameRankShortAction": "Ranks",
+  "videoFeaturedTag": "Featured",
+  "videoGuessYouLike": "You may like",
+  "profileCheckInTitle": "Check in for coin rewards",
+  "profileCheckInSubtitle": "Daily check-in and scratch card rewards await",
+  "profileCheckInAction": "Check in",
+  "chatDirectTag": "Friend"
 }

@@ -21,24 +21,42 @@ class AppTabBar extends StatelessWidget {
     required this.index,
     required this.items,
     required this.onTap,
+    this.dark = false,
   });
 
   final int index;
   final List<AppTabItem> items;
   final ValueChanged<int> onTap;
 
+  /// 深色模式：用于暗夜游戏中心等深色一级页底部导航。
+  final bool dark;
+
+  static const double _inactiveDarkAlpha = 0.56;
+
   @override
   Widget build(BuildContext context) {
-    final active = context.appColor(AppColorSet.fillPrimary);
-    final inactive = context.appColor(AppColorSet.textTertiary);
+    final active = dark
+        ? context.appColor(AppColorSet.brandAccent)
+        : context.appColor(AppColorSet.fillPrimary);
+    final inactive = dark
+        ? context
+              .appColor(AppColorSet.textOnPrimary)
+              .withValues(alpha: _inactiveDarkAlpha)
+        : context.appColor(AppColorSet.textTertiary);
+    final bg = dark
+        ? context.appColor(AppColorSet.gameCardSurface)
+        : context.appColor(AppColorSet.surface);
+    final borderColor = dark
+        ? active.withValues(alpha: 0.22)
+        : context.appColor(AppColorSet.border);
 
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        color: context.appColor(AppColorSet.surface),
+        color: bg,
         border: Border(
           top: BorderSide(
-            color: context.appColor(AppColorSet.border),
+            color: borderColor,
             width: context.appShape(AppShapeSet.borderWidthThin),
           ),
         ),
@@ -46,9 +64,7 @@ class AppTabBar extends StatelessWidget {
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++)
-            Expanded(
-              child: _item(context, i, items[i], active, inactive),
-            ),
+            Expanded(child: _item(context, i, items[i], active, inactive)),
         ],
       ),
     );
@@ -94,9 +110,14 @@ class AppTabBar extends StatelessWidget {
                   item.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.appTypography(AppFontSet.caption).textStyle.copyWith(
+                  style: context
+                      .appTypography(AppFontSet.caption)
+                      .textStyle
+                      .copyWith(
                         color: color,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                 ),
               ],

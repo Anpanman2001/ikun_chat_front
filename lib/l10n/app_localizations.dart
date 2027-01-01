@@ -2353,6 +2353,102 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'IK'**
   String get authBrandMark;
+
+  /// No description provided for @chatHomeGreeting.
+  ///
+  /// In zh, this message translates to:
+  /// **'嗨，{name}'**
+  String chatHomeGreeting(String name);
+
+  /// No description provided for @chatHomeSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天想和谁聊聊？'**
+  String get chatHomeSubtitle;
+
+  /// No description provided for @chatFeaturedGroupsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'精选群聊圈子'**
+  String get chatFeaturedGroupsTitle;
+
+  /// No description provided for @chatRecentChatsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近会话'**
+  String get chatRecentChatsTitle;
+
+  /// No description provided for @gameHeroTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门玩法'**
+  String get gameHeroTag;
+
+  /// No description provided for @gameFilterAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get gameFilterAll;
+
+  /// No description provided for @gameFilterDuel.
+  ///
+  /// In zh, this message translates to:
+  /// **'竞技对决'**
+  String get gameFilterDuel;
+
+  /// No description provided for @gameFilterCasual.
+  ///
+  /// In zh, this message translates to:
+  /// **'休闲益智'**
+  String get gameFilterCasual;
+
+  /// No description provided for @gamePopularModesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'人气玩法'**
+  String get gamePopularModesTitle;
+
+  /// No description provided for @gameRankShortAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'去冲榜'**
+  String get gameRankShortAction;
+
+  /// No description provided for @videoFeaturedTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'精选'**
+  String get videoFeaturedTag;
+
+  /// No description provided for @videoGuessYouLike.
+  ///
+  /// In zh, this message translates to:
+  /// **'猜你喜欢'**
+  String get videoGuessYouLike;
+
+  /// No description provided for @profileCheckInTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'签到领金币，连签赢好礼'**
+  String get profileCheckInTitle;
+
+  /// No description provided for @profileCheckInSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日签到与刮奖，好礼等你解锁'**
+  String get profileCheckInSubtitle;
+
+  /// No description provided for @profileCheckInAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'去签到'**
+  String get profileCheckInAction;
+
+  /// No description provided for @chatDirectTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'好友'**
+  String get chatDirectTag;
 }
 
 class _AppLocalizationsDelegate

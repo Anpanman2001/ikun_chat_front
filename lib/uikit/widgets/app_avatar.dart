@@ -14,21 +14,27 @@ class AppAvatar extends StatelessWidget {
     required this.initial,
     this.imageUrl,
     this.size = AppAvatarSize.medium,
+    this.diameter,
     this.onTap,
   });
 
   final String initial;
   final String? imageUrl;
   final AppAvatarSize size;
+
+  /// 自定义直径：不传时沿用 [AppAvatarSize] 的默认尺寸。
+  final double? diameter;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final diameter = switch (size) {
-      AppAvatarSize.small => 32.0,
-      AppAvatarSize.medium => 40.0,
-      AppAvatarSize.large => 48.0,
-    };
+    final effectiveDiameter =
+        diameter ??
+        switch (size) {
+          AppAvatarSize.small => 32.0,
+          AppAvatarSize.medium => 40.0,
+          AppAvatarSize.large => 48.0,
+        };
     final fontSet = switch (size) {
       AppAvatarSize.small => AppFontSet.labelSmall,
       AppAvatarSize.medium => AppFontSet.body,
@@ -36,8 +42,8 @@ class AppAvatar extends StatelessWidget {
     };
 
     final avatar = Container(
-      width: diameter,
-      height: diameter,
+      width: effectiveDiameter,
+      height: effectiveDiameter,
       decoration: BoxDecoration(
         color: context.appColor(AppColorSet.fillPrimarySubtle),
         shape: BoxShape.circle,
@@ -62,9 +68,10 @@ class AppAvatar extends StatelessWidget {
         initial,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: context.appTypography(fontSet).textStyle.copyWith(
-          color: context.appColor(AppColorSet.fillPrimary),
-        ),
+        style: context
+            .appTypography(fontSet)
+            .textStyle
+            .copyWith(color: context.appColor(AppColorSet.fillPrimary)),
       ),
     );
   }

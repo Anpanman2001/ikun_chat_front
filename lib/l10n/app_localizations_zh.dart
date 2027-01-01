@@ -1254,4 +1254,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authBrandMark => 'IK';
+
+  @override
+  String chatHomeGreeting(String name) {
+    return '嗨，$name';
+  }
+
+  @override
+  String get chatHomeSubtitle => '今天想和谁聊聊？';
+
+  @override
+  String get chatFeaturedGroupsTitle => '精选群聊圈子';
+
+  @override
+  String get chatRecentChatsTitle => '最近会话';
+
+  @override
+  String get gameHeroTag => '热门玩法';
+
+  @override
+  String get gameFilterAll => '全部';
+
+  @override
+  String get gameFilterDuel => '竞技对决';
+
+  @override
+  String get gameFilterCasual => '休闲益智';
+
+  @override
+  String get gamePopularModesTitle => '人气玩法';
+
+  @override
+  String get gameRankShortAction => '去冲榜';
+
+  @override
+  String get videoFeaturedTag => '精选';
+
+  @override
+  String get videoGuessYouLike => '猜你喜欢';
+
+  @override
+  String get profileCheckInTitle => '签到领金币，连签赢好礼';
+
+  @override
+  String get profileCheckInSubtitle => '每日签到与刮奖，好礼等你解锁';
+
+  @override
+  String get profileCheckInAction => '去签到';
+
+  @override
+  String get chatDirectTag => '好友';
 }

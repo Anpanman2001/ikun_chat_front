@@ -74,7 +74,11 @@ class _MainViewState extends State<MainView> {
           onChange: controller.changeTab,
         ),
         child: ColoredBox(
-          color: context.appColor(AppColorSet.background),
+          color: context.appColor(
+            controller.state.currentIndex == 1
+                ? AppColorSet.gameBackdrop
+                : AppColorSet.background,
+          ),
           child: IndexedStack(
             index: controller.state.currentIndex,
             children: _pages,

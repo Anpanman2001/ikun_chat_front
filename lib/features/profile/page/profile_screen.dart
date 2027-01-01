@@ -9,18 +9,15 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/state/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
-import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_font_set.dart';
-import '../../../uikit/theme/app_shape_set.dart';
+import '../../../uikit/theme/app_icons.dart';
 import '../../../uikit/theme/app_spacing.dart';
 import '../../../uikit/theme/app_theme_scope.dart';
-import '../../../uikit/widgets/app_avatar.dart';
-import '../../../uikit/widgets/app_card.dart';
-import '../../../uikit/widgets/app_header.dart';
 import '../../../uikit/widgets/error_state.dart';
-import '../../../utils/lottie_helper.dart';
 import '../controller/profile_controller.dart';
 import '../model/profile_state.dart';
+import '../widget/profile_cover_header.dart';
+import '../widget/profile_visual_sections.dart';
 
 /// 资料页入口：注入 Controller 并触发首次加载。
 class ProfileScreen extends StatelessWidget {
@@ -49,7 +46,7 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-/// 资料页视图：读取 Controller 的 State / ViewModel，负责 UI 与交互。
+/// 资料页视图：P7 视觉优先版（风景封面 + 叠压头像 + 签到视觉卡 + 彩色宫格）。
 class ProfileView extends StatefulWidget {
   const ProfileView({
     super.key,
@@ -64,25 +61,7 @@ class ProfileView extends StatefulWidget {
   State<ProfileView> createState() => _ProfileViewState();
 }
 
-class _ProfileViewState extends State<ProfileView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _avatarController;
-
-  @override
-  void initState() {
-    super.initState();
-    _avatarController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: _Constants.avatarAnimMs),
-    );
-  }
-
-  @override
-  void dispose() {
-    _avatarController.dispose();
-    super.dispose();
-  }
-
+class _ProfileViewState extends State<ProfileView> {
   void _syncMessages(ProfileState state) {
     final notice = state.notice;
     final actionError = state.actionError;
@@ -132,6 +111,14 @@ class _ProfileViewState extends State<ProfileView>
         userName: widget.userName,
       ),
     );
+  }
+
+  void _openWelfare() {
+    final name = widget.userName;
+    if (name.isEmpty) return;
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.welfare, arguments: WelfareRouteArgs(userName: name));
   }
 
   Future<void> _editAvatar() async {
@@ -184,7 +171,9 @@ class _ProfileViewState extends State<ProfileView>
         maxHeight: _Constants.avatarMaxSize,
         imageQuality: _Constants.avatarImageQuality,
       );
-      if (picked != null) await controller.uploadAvatar(picked.path);
+      if (picked != null && mounted) {
+        await controller.uploadAvatar(picked.path);
+      }
     } else {
       await controller.updateAvatar(null);
     }
@@ -197,243 +186,74 @@ class _ProfileViewState extends State<ProfileView>
     final state = controller.state;
     _syncMessages(state);
 
-    return FScaffold(
-      childPad: false,
-      header: AppHeader(
-        title: const SizedBox.shrink(),
-        titleAlignment: Alignment.centerLeft,
-        trailing: [
-          FHeaderAction(
-            icon: Icon(
-              AppIcons.settings,
-              size: AppSpacing.lg,
-              color: context.appColor(AppColorSet.textSecondary),
-            ),
-            onPress: () => _openSecondaryPage(4),
-          ),
-        ],
-      ),
-      child: state.loading
-          ? Center(
-              child: LottieHelper.loadingIndicator(
-                size: _Constants.loadingSize,
-              ),
-            )
-          : state.errorMessage != null
-          ? ErrorState(
-              message: state.errorMessage!,
-              onRetry: controller.loadProfile,
-            )
-          : RefreshIndicator(
-              onRefresh: controller.refreshAll,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.md,
-                ),
-                children: [
-                  _profileCard(context, controller, l10n),
-                  SizedBox(height: AppSpacing.md),
-                  _statsCard(context, state, l10n),
-                  SizedBox(height: AppSpacing.md),
-                  _menuCard(context, l10n),
-                ],
-              ),
-            ),
-    );
-  }
-
-  Widget _profileCard(
-    BuildContext context,
-    ProfileController controller,
-    AppLocalizations l10n,
-  ) {
     final name = controller.headerData.userName.isNotEmpty
         ? controller.headerData.userName
         : widget.userName;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          AppAvatar(
-            initial: name.substring(0, 1),
-            imageUrl: controller.headerData.avatarUrl,
-            size: AppAvatarSize.large,
-            onTap: _editAvatar,
-          ),
-          SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context
-                      .appTypography(AppFontSet.titleSmall)
-                      .textStyle
-                      .copyWith(fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: AppSpacing.xs / 2),
-                Text(
-                  l10n.profileUserId,
-                  style: context
-                      .appTypography(AppFontSet.caption)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textTertiary),
-                      ),
-                ),
-                SizedBox(height: AppSpacing.xs / 2),
-                Text(
-                  l10n.profileSignature,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context
-                      .appTypography(AppFontSet.bodySmall)
-                      .textStyle
-                      .copyWith(
-                        color: context.appColor(AppColorSet.textSecondary),
-                      ),
-                ),
-              ],
-            ),
-          ),
-          InkWell(
-            onTap: _openEditProfile,
-            borderRadius: BorderRadius.circular(
-              context.appShape(AppShapeSet.radiusSm),
-            ),
-            child: Container(
-              width: 44,
-              height: 24,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: context.appColor(AppColorSet.fillPrimarySubtle),
-                borderRadius: BorderRadius.circular(
-                  context.appShape(AppShapeSet.radiusSm),
-                ),
-              ),
-              child: Text(
-                l10n.profileEditShort,
-                style: context
-                    .appTypography(AppFontSet.labelSmall)
-                    .textStyle
-                    .copyWith(
-                      color: context.appColor(AppColorSet.fillPrimary),
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-  Widget _statsCard(
-    BuildContext context,
-    ProfileState state,
-    AppLocalizations l10n,
-  ) {
-    final values = [
-      (l10n.profileFollowers, '${state.bestScore}'),
-      (l10n.profileFans, '${state.rank}'),
-      (l10n.profileLikes, '${state.unreadNotifications}'),
-    ];
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Row(
-        children: [
-          for (var i = 0; i < values.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: context.appShape(AppShapeSet.borderWidthThin),
-                height: AppSpacing.xl * 2,
-                color: context.appColor(AppColorSet.border),
+    return FScaffold(
+      childPad: false,
+      child: ColoredBox(
+        color: context.appColor(AppColorSet.background),
+        child: RefreshIndicator(
+          onRefresh: controller.refreshAll,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(bottom: bottomInset + AppSpacing.xl),
+            children: [
+              ProfileCoverHeader(
+                userName: name,
+                userId: widget.sessionUserId,
+                avatarUrl: controller.headerData.avatarUrl,
+                rank: state.rank,
+                signature: l10n.profileSignature,
+                onEditProfile: _openEditProfile,
+                onOpenSettings: () => _openSecondaryPage(4),
+                onEditAvatar: _editAvatar,
               ),
-            Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    values[i].$2,
-                    style: context
-                        .appTypography(AppFontSet.title)
-                        .textStyle
-                        .copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  SizedBox(height: AppSpacing.xs / 2),
-                  Text(
-                    values[i].$1,
-                    style: context
-                        .appTypography(AppFontSet.caption)
-                        .textStyle
-                        .copyWith(
-                          color: context.appColor(AppColorSet.textSecondary),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: state.loading
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: AppSpacing.xxl * 2,
                         ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _menuCard(BuildContext context, AppLocalizations l10n) {
-    final items = [
-      (l10n.profileWorks, AppIcons.video, false),
-      (l10n.profileFavorites, AppIcons.favorite, false),
-      (l10n.profileHistory, AppIcons.history, false),
-      (l10n.profileMessages, AppIcons.message, false),
-      (l10n.profileSettings, AppIcons.settings, true),
-    ];
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            InkWell(
-              onTap: () => _openSecondaryPage(i),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm + AppSpacing.xs / 2,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      items[i].$2,
-                      size: AppSpacing.xl,
-                      color: context.appColor(AppColorSet.textSecondary),
-                    ),
-                    SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        items[i].$1,
-                        style: context.appTypography(AppFontSet.body).textStyle,
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    : state.errorMessage != null
+                    ? ErrorState(
+                        message: state.errorMessage!,
+                        onRetry: controller.loadProfile,
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ProfileStatsBanner(
+                            followers: '${state.bestScore}',
+                            fans: '${state.rank}',
+                            likes: '${state.unreadNotifications}',
+                          ),
+                          SizedBox(height: AppSpacing.md),
+                          ProfileCheckInCard(onTap: _openWelfare),
+                          SizedBox(height: AppSpacing.md),
+                          ProfileColorGridCard(
+                            onWorks: () => _openSecondaryPage(0),
+                            onFavorites: () => _openSecondaryPage(1),
+                            onHistory: () => _openSecondaryPage(2),
+                            onMessages: () => _openSecondaryPage(3),
+                          ),
+                          SizedBox(height: AppSpacing.md),
+                          ProfileHonorBanner(
+                            bestScore: state.bestScore,
+                            rank: state.rank,
+                            onTap: () => _openSecondaryPage(0),
+                          ),
+                        ],
                       ),
-                    ),
-                    Icon(
-                      AppIcons.chevronRight,
-                      size: AppSpacing.xl,
-                      color: context.appColor(AppColorSet.textTertiary),
-                    ),
-                  ],
-                ),
               ),
-            ),
-            if (i < items.length - 1)
-              Divider(
-                height: 1,
-                indent: AppSpacing.md + AppSpacing.xl + AppSpacing.md,
-                endIndent: AppSpacing.md,
-                color: context.appColor(AppColorSet.border),
-              ),
-          ],
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -447,8 +267,6 @@ class _AvatarAction {
 }
 
 abstract class _Constants {
-  static const int avatarAnimMs = 600;
   static const double avatarMaxSize = 512;
   static const int avatarImageQuality = 85;
-  static const double loadingSize = 64;
 }

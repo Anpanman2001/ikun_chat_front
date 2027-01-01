@@ -65,6 +65,10 @@ abstract final class AppPalette {
   // ---------- 固定色 ----------
   static const Color gold = Color(0xFFFFD700);
   static const Color brown = Color(0xFF8D6E63);
+  static const Color gameNight = Color(0xFF131024);
+  static const Color gameNightCard = Color(0xFF221B3D);
+  static const Color pink500 = Color(0xFFEC4899);
+  static const Color teal600 = Color(0xFF0D9488);
   static const Color transparent = Color(0x00000000);
 
   // ---------- Alpha 叠加 ----------

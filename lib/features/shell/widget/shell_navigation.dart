@@ -8,6 +8,8 @@ class ShellNavigationData {
 
   final int index;
   final List<ShellNavigationItemData> items;
+
+  bool get dark => index == 1;
 }
 
 class ShellNavigationItemData {
@@ -32,10 +34,9 @@ class ShellNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppTabBar(
       index: data.index,
+      dark: data.dark,
       items: data.items
-          .map(
-            (item) => AppTabItem(icon: item.icon, label: item.label),
-          )
+          .map((item) => AppTabItem(icon: item.icon, label: item.label))
           .toList(),
       onTap: onChange,
     );

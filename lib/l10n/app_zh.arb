@@ -794,5 +794,28 @@
   },
   "mathIncompleteAi": "智能对手先完成了 10 题，下次加油",
   "mathIncompleteTarget": "未能在目标用时内答对 10 题",
-  "authBrandMark": "IK"
+  "authBrandMark": "IK",
+  "chatHomeGreeting": "嗨，{name}",
+  "@chatHomeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHomeSubtitle": "今天想和谁聊聊？",
+  "chatFeaturedGroupsTitle": "精选群聊圈子",
+  "chatRecentChatsTitle": "最近会话",
+  "gameHeroTag": "热门玩法",
+  "gameFilterAll": "全部",
+  "gameFilterDuel": "竞技对决",
+  "gameFilterCasual": "休闲益智",
+  "gamePopularModesTitle": "人气玩法",
+  "gameRankShortAction": "去冲榜",
+  "videoFeaturedTag": "精选",
+  "videoGuessYouLike": "猜你喜欢",
+  "profileCheckInTitle": "签到领金币，连签赢好礼",
+  "profileCheckInSubtitle": "每日签到与刮奖，好礼等你解锁",
+  "profileCheckInAction": "去签到",
+  "chatDirectTag": "好友"
 }

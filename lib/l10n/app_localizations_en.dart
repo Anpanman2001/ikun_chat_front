@@ -1272,4 +1272,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authBrandMark => 'IK';
+
+  @override
+  String chatHomeGreeting(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get chatHomeSubtitle => 'Who would you like to chat with today?';
+
+  @override
+  String get chatFeaturedGroupsTitle => 'Featured group chats';
+
+  @override
+  String get chatRecentChatsTitle => 'Recent chats';
+
+  @override
+  String get gameHeroTag => 'Popular games';
+
+  @override
+  String get gameFilterAll => 'All';
+
+  @override
+  String get gameFilterDuel => 'Duel';
+
+  @override
+  String get gameFilterCasual => 'Casual';
+
+  @override
+  String get gamePopularModesTitle => 'Popular modes';
+
+  @override
+  String get gameRankShortAction => 'Ranks';
+
+  @override
+  String get videoFeaturedTag => 'Featured';
+
+  @override
+  String get videoGuessYouLike => 'You may like';
+
+  @override
+  String get profileCheckInTitle => 'Check in for coin rewards';
+
+  @override
+  String get profileCheckInSubtitle =>
+      'Daily check-in and scratch card rewards await';
+
+  @override
+  String get profileCheckInAction => 'Check in';
+
+  @override
+  String get chatDirectTag => 'Friend';
 }
