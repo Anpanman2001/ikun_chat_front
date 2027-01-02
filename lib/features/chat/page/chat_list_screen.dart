@@ -638,9 +638,6 @@ class _ChatListViewState extends State<ChatListView> {
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: ChatSessionTile(
                     session: visible[i],
-                    thumbAsset:
-                        AppAssets.sessionThumbAssets[i %
-                            AppAssets.sessionThumbAssets.length],
                     timeLabel: _timeLabel(visible[i]),
                     subtitle: visible[i].lastMessage.trim().isEmpty
                         ? l10n.chatSayHiFallback

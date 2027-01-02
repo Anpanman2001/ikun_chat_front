@@ -17,6 +17,7 @@ class ChatSessionSummary {
     required this.lastMessage,
     required this.lastAt,
     required this.unread,
+    this.avatarUrl = '',
   });
 
   final int userId;
@@ -24,13 +25,19 @@ class ChatSessionSummary {
   final String lastMessage;
   final String? lastAt;
   final int unread;
+  final String avatarUrl;
 
-  factory ChatSessionSummary.fromJson(Map<String, dynamic> json) =>
-      ChatSessionSummary(
-        userId: (json['userId'] as num?)?.toInt() ?? 0,
-        username: json['username'] as String? ?? '',
-        lastMessage: json['lastMessage'] as String? ?? '',
-        lastAt: json['lastAt'] as String?,
-        unread: (json['unread'] as num?)?.toInt() ?? 0,
-      );
+  factory ChatSessionSummary.fromJson(Map<String, dynamic> json) {
+    final rawUserId = json['user_id'] ?? json['userId'];
+    final userId = num.tryParse('${rawUserId ?? ''}')?.toInt() ?? 0;
+    return ChatSessionSummary(
+      userId: userId,
+      username: json['username'] as String? ?? '',
+      lastMessage:
+          (json['last_message'] ?? json['lastMessage']) as String? ?? '',
+      lastAt: (json['last_at'] ?? json['lastAt']) as String?,
+      unread: (json['unread'] as num?)?.toInt() ?? 0,
+      avatarUrl: (json['avatar_url'] ?? json['avatarUrl']) as String? ?? '',
+    );
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:chatfront/features/chat/model/chat_insight.dart';
 import 'package:chatfront/models/chat_message.dart';
 import 'package:chatfront/models/game_score.dart';
 import 'package:chatfront/models/user_model.dart';
@@ -45,5 +46,38 @@ void main() {
     expect(dto.createdAtTime.year, 2026);
     expect(dto.createdAtTime.millisecond, 228);
     expect(dto.createdAtTime.microsecondsSinceEpoch % 1000000, 228507);
+  });
+
+  test('ChatSessionSummary 解析 snake_case 会话字段与 avatar_url', () {
+    final session = ChatSessionSummary.fromJson({
+      'user_id': 15,
+      'username': '用户5739',
+      'last_message': '你好',
+      'last_at': '2026-12-20T23:26:41.173196',
+      'unread': 2,
+      'avatar_url': '/uploads/a.jpg',
+    });
+
+    expect(session.userId, 15);
+    expect(session.username, '用户5739');
+    expect(session.lastMessage, '你好');
+    expect(session.lastAt, '2026-12-20T23:26:41.173196');
+    expect(session.unread, 2);
+    expect(session.avatarUrl, '/uploads/a.jpg');
+  });
+
+  test('ChatSessionSummary 兼容驼峰字段且头像默认空串', () {
+    final session = ChatSessionSummary.fromJson({
+      'userId': '7',
+      'username': 'tester',
+      'lastMessage': 'hi',
+      'lastAt': null,
+      'unread': 0,
+      'avatar_url': null,
+    });
+
+    expect(session.userId, 7);
+    expect(session.lastMessage, 'hi');
+    expect(session.avatarUrl, '');
   });
 }

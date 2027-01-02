@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../uikit/theme/app_color_set.dart';
 import '../../../uikit/theme/app_font_set.dart';
@@ -10,7 +11,14 @@ import '../../../uikit/widgets/app_network_image.dart';
 import '../../../utils/app_assets.dart';
 import '../model/chat_insight.dart';
 
-/// 会话故事光环横排：「我的状态」+ 4 位好友（真实会话优先，不足时用本地头像占位补齐 5 槽位）。
+/// 将后端相对头像路径（如 `/uploads/...`）解析为可访问的完整 URL。
+String resolveChatAvatarUrl(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return '';
+  final value = raw.trim();
+  return value.startsWith('http') ? value : '${AppConfig.baseUrl}$value';
+}
+
+/// 会话故事光环横排：「我的状态」+ 最多 4 位真实会话好友（不足槽位用中性图标占位，不展示假头像）。
 class ChatStoryStrip extends StatelessWidget {
   const ChatStoryStrip({
     super.key,
@@ -30,12 +38,6 @@ class ChatStoryStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final demoNames = [
-      l10n.chatStoryDemoName1,
-      l10n.chatStoryDemoName2,
-      l10n.chatStoryDemoName3,
-      l10n.chatStoryDemoName4,
-    ];
     final selfInitial = userName.isNotEmpty ? userName[0] : '?';
 
     return SizedBox(
@@ -124,9 +126,7 @@ class ChatStoryStrip extends StatelessWidget {
             for (var i = 0; i < 4; i++)
               _contactItem(
                 context,
-                index: i,
                 session: i < sessions.length ? sessions[i] : null,
-                fallbackName: demoNames[i],
               ),
           ],
         ),
@@ -136,23 +136,16 @@ class ChatStoryStrip extends StatelessWidget {
 
   Widget _contactItem(
     BuildContext context, {
-    required int index,
     required ChatSessionSummary? session,
-    required String fallbackName,
   }) {
-    final label = session?.username ?? fallbackName;
-    final showOnline = session != null || index < 2;
-    final highlight = session == null && index == 0;
+    final label = session?.username ?? '';
 
     return SizedBox(
       width: 64,
       child: GestureDetector(
         onTap: () {
-          if (session != null) {
-            onTapSession(session);
-          } else if (sessions.isNotEmpty) {
-            onTapSession(sessions.first);
-          }
+          final target = session;
+          if (target != null) onTapSession(target);
         },
         behavior: HitTestBehavior.opaque,
         child: Column(
@@ -183,14 +176,31 @@ class ChatStoryStrip extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: context.appColor(AppColorSet.surface),
                       ),
-                      child: AppAvatar(
-                        initial: label.isNotEmpty ? label[0] : '?',
-                        fallbackAsset: AppAssets.storyFaceAssets[index],
-                        diameter: 44,
-                      ),
+                      child: session != null
+                          ? AppAvatar(
+                              initial: label.isNotEmpty ? label[0] : '?',
+                              imageUrl: resolveChatAvatarUrl(session.avatarUrl),
+                              diameter: 44,
+                            )
+                          : Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: context.appColor(
+                                  AppColorSet.fillPrimarySubtle,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.person_outline_rounded,
+                                size: 22,
+                                color: context.appColor(
+                                  AppColorSet.fillPrimary,
+                                ),
+                              ),
+                            ),
                     ),
                   ),
-                  if (showOnline)
+                  if (session != null)
                     Positioned(
                       right: 1,
                       bottom: 4,
@@ -211,24 +221,23 @@ class ChatStoryStrip extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: context
-                  .appTypography(AppFontSet.caption)
-                  .textStyle
-                  .copyWith(
-                    color: context.appColor(
-                      highlight
-                          ? AppColorSet.fillPrimary
-                          : AppColorSet.textMuted,
+            SizedBox(
+              height: 15,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: context
+                    .appTypography(AppFontSet.caption)
+                    .textStyle
+                    .copyWith(
+                      color: context.appColor(AppColorSet.textMuted),
+                      fontSize: 9.5,
+                      height: 15 / 9.5,
+                      fontWeight: FontWeight.w500,
                     ),
-                    fontSize: 9.5,
-                    height: 15 / 9.5,
-                    fontWeight: highlight ? FontWeight.w600 : FontWeight.w500,
-                  ),
+              ),
             ),
           ],
         ),
@@ -528,22 +537,60 @@ class ChatMiniGroupCard extends StatelessWidget {
   }
 }
 
-/// 会话列表行卡：对齐 P7-1 白底 72 高卡片、48×48 圆角缩略图、时间与紫色圆形未读角标。
+/// 会话列表行卡：对齐 P7-1 白底 72 高卡片、48×48 圆角真实头像（无头像回退首字母）、时间与未读角标。
 class ChatSessionTile extends StatelessWidget {
   const ChatSessionTile({
     super.key,
     required this.session,
-    required this.thumbAsset,
     required this.timeLabel,
     required this.onTap,
     this.subtitle,
   });
 
   final ChatSessionSummary session;
-  final String thumbAsset;
   final String timeLabel;
   final VoidCallback onTap;
   final String? subtitle;
+
+  Widget _buildThumb(BuildContext context) {
+    final url = resolveChatAvatarUrl(session.avatarUrl);
+    if (url.isEmpty) return _thumbPlaceholder(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppSpacing.md),
+      child: Image.network(
+        url,
+        width: 48,
+        height: 48,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : _thumbPlaceholder(context),
+        errorBuilder: (_, _, _) => _thumbPlaceholder(context),
+      ),
+    );
+  }
+
+  Widget _thumbPlaceholder(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: context.appColor(AppColorSet.fillPrimarySubtle),
+        borderRadius: BorderRadius.circular(AppSpacing.md),
+      ),
+      child: Text(
+        session.username.isNotEmpty ? session.username[0] : '?',
+        maxLines: 1,
+        style: context
+            .appTypography(AppFontSet.label)
+            .textStyle
+            .copyWith(
+              color: context.appColor(AppColorSet.fillPrimary),
+              fontWeight: FontWeight.w700,
+            ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -559,15 +606,7 @@ class ChatSessionTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppSpacing.md),
-                  child: Image.asset(
-                    thumbAsset,
-                    width: 48,
-                    height: 48,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+                _buildThumb(context),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
